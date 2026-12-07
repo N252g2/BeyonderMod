@@ -1,7 +1,9 @@
 package io.github.n252g2.beyonder.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.n252g2.beyonder.core.Abilities;
 import io.github.n252g2.beyonder.core.Ability;
+import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.net.BeyonderSyncPayload;
 import io.github.n252g2.beyonder.net.ClientInbox;
 import io.github.n252g2.beyonder.net.UseAbilityPayload;
@@ -31,10 +33,10 @@ public final class AbilityKeys {
     /** Abilities this player can use right now (creative players get all of them, for testing). */
     public static List<Ability> available(Player player) {
         if (player.isCreative()) {
-            return List.of(Ability.values());
+            return List.copyOf(Abilities.all());
         }
         BeyonderSyncPayload self = ClientInbox.get(player.getId());
-        return self == null ? List.of() : Ability.availableFor(self.pathway(), self.sequence());
+        return self == null ? List.of() : Abilities.availableFor(Pathway.byId(self.pathway()), self.sequence());
     }
 
     public static Ability current(Player player) {
@@ -45,16 +47,18 @@ public final class AbilityKeys {
         return selected != null && list.contains(selected) ? selected : list.get(0);
     }
 
-    /** The wheel's slots: Spirit Vision for Seers, then every ability you can use. */
+    /** The wheel's slots: Spirit Vision if your pathway has it, then every ability you can use. */
     static List<AbilityWheelScreen.WheelEntry> wheelEntries(Player player) {
         List<AbilityWheelScreen.WheelEntry> entries = new ArrayList<>();
         BeyonderSyncPayload self = ClientInbox.get(player.getId());
-        if (player.isCreative() || (self != null && "seer".equals(self.pathway()))) {
-            entries.add(new AbilityWheelScreen.WheelEntry("Spirit Vision",
-                    SpiritVision.isActive() ? "close" : "open", null, true));
+        if (player.isCreative() || (self != null && Pathway.byId(self.pathway()).hasSpiritVision(self.sequence()))) {
+            entries.add(new AbilityWheelScreen.WheelEntry(Component.translatable("key.beyonder.spirit_vision").getString(),
+                    Component.translatable(SpiritVision.isActive() ? "screen.beyonder.wheel.close" : "screen.beyonder.wheel.open").getString(),
+                    null, true));
         }
         for (Ability a : available(player)) {
-            entries.add(new AbilityWheelScreen.WheelEntry(a.displayName(), Math.round(a.cost()) + " Spirituality", a, false));
+            entries.add(new AbilityWheelScreen.WheelEntry(a.displayName().getString(),
+                    Component.translatable("screen.beyonder.wheel.cost", Math.round(a.cost())).getString(), a, false));
         }
         return entries;
     }
@@ -67,8 +71,8 @@ public final class AbilityKeys {
         }
         selected = entry.ability();
         if (mc.player != null) {
-            mc.player.displayClientMessage(Component.literal(entry.name() + " ready. Press "
-                    + USE.getTranslatedKeyMessage().getString() + " to use it.").withStyle(ChatFormatting.GOLD), true);
+            mc.player.displayClientMessage(Component.translatable("message.beyonder.ability.ready", entry.name(),
+                    USE.getTranslatedKeyMessage()).withStyle(ChatFormatting.GOLD), true);
         }
     }
 
@@ -90,7 +94,7 @@ public final class AbilityKeys {
             }
             List<AbilityWheelScreen.WheelEntry> entries = wheelEntries(player);
             if (entries.isEmpty()) {
-                player.displayClientMessage(Component.literal("You have no powers yet. Drink a Seer Potion.").withStyle(ChatFormatting.GRAY), true);
+                player.displayClientMessage(Component.translatable("message.beyonder.ability.no_powers").withStyle(ChatFormatting.GRAY), true);
                 continue;
             }
             mc.setScreen(new AbilityWheelScreen(entries));
@@ -105,7 +109,7 @@ public final class AbilityKeys {
             }
             Ability ability = current(player);
             if (ability == null) {
-                player.displayClientMessage(Component.literal("You have no abilities yet. Advance to Sequence 8.").withStyle(ChatFormatting.GRAY), true);
+                player.displayClientMessage(Component.translatable("message.beyonder.ability.none_yet").withStyle(ChatFormatting.GRAY), true);
                 continue;
             }
             if (mc.level.getGameTime() < readyAt) {

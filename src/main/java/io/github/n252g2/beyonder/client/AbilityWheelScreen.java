@@ -37,11 +37,11 @@ public class AbilityWheelScreen extends Screen {
     private int hovered = -1;
 
     public AbilityWheelScreen(List<WheelEntry> entries) {
-        super(Component.literal("Abilities"));
+        super(Component.translatable("screen.beyonder.wheel"));
         this.entries = entries;
     }
 
-    /** One slot on the wheel: an ability, or the Spirit Vision toggle. */
+    /** One slot on the wheel: an ability, or the Spirit Vision toggle. Text is already translated. */
     public record WheelEntry(String name, String detail, Ability ability, boolean spiritVision) {}
 
     @Override
@@ -93,7 +93,7 @@ public class AbilityWheelScreen extends Screen {
         int cy = height / 2;
         int n = entries.size();
         if (n == 0) {
-            g.drawCenteredString(font, "You have no powers yet.", cx, cy, MUTED);
+            g.drawCenteredString(font, Component.translatable("screen.beyonder.wheel.empty"), cx, cy, MUTED);
             return;
         }
 
@@ -129,8 +129,9 @@ public class AbilityWheelScreen extends Screen {
             g.drawCenteredString(font, focus.name(), cx, cy - 8, GOLD);
             g.drawCenteredString(font, focus.detail(), cx, cy + 3, MUTED);
         } else {
-            g.drawCenteredString(font, "Point and", cx, cy - 8, MUTED);
-            g.drawCenteredString(font, "release G", cx, cy + 3, MUTED);
+            g.drawCenteredString(font, Component.translatable("screen.beyonder.wheel.point"), cx, cy - 8, MUTED);
+            g.drawCenteredString(font, Component.translatable("screen.beyonder.wheel.release", AbilityKeys.NEXT.getTranslatedKeyMessage()),
+                    cx, cy + 3, MUTED);
         }
     }
 

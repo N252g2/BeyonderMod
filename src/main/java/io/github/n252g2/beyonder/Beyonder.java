@@ -6,7 +6,8 @@ import io.github.n252g2.beyonder.block.GasLampBlock;
 import io.github.n252g2.beyonder.block.LampPostBlock;
 import io.github.n252g2.beyonder.content.BeyonderContent;
 import io.github.n252g2.beyonder.content.CityBlocks;
-import io.github.n252g2.beyonder.core.Abilities;
+import io.github.n252g2.beyonder.core.BeyonderConfig;
+import io.github.n252g2.beyonder.pathway.seer.SeerPathway;
 import io.github.n252g2.beyonder.core.BeyonderAttachments;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.item.BeyonderPotionItem;
@@ -33,6 +34,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -176,7 +178,8 @@ public class Beyonder {
         modBus.addListener(BeyonderNetwork::register);
         BeyonderServerEvents.register();
         BeyonderLoot.register();
-        Abilities.registerEvents();
+        SeerPathway.init();
+        container.registerConfig(ModConfig.Type.SERVER, BeyonderConfig.SPEC);
         io.github.n252g2.beyonder.core.EquipmentRules.registerEvents();
         LOGGER.info("Beyonder loaded. The fog settles over Tingen.");
     }

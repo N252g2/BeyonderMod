@@ -2,7 +2,9 @@ package io.github.n252g2.beyonder.item;
 
 import io.github.n252g2.beyonder.content.BeyonderContent;
 import io.github.n252g2.beyonder.core.BeyonderData;
+import io.github.n252g2.beyonder.core.Acting;
 import io.github.n252g2.beyonder.core.Beyonders;
+import io.github.n252g2.beyonder.pathway.seer.SeerPathway;
 import io.github.n252g2.beyonder.core.Pathway;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -131,7 +133,7 @@ public class CoinItem extends Item {
                 ? "Heads: danger is near. Your spirit prickles."
                 : "Tails: no danger nearby. The coin is cool in your palm.")
                 .withStyle(answer ? ChatFormatting.RED : ChatFormatting.AQUA), true);
-        Beyonders.act(player, 9, 3.0F, "coin");
+        Acting.perform(player, SeerPathway.DIVINE_COIN);
         io.github.n252g2.beyonder.core.EquipmentRules.anim(player, io.github.n252g2.beyonder.core.PlayerAnim.CAST, io.github.n252g2.beyonder.core.PlayerAnim.CAST_DIVINE, true);
     }
 

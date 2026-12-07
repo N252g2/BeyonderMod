@@ -14,9 +14,12 @@ import io.github.n252g2.beyonder.Beyonder;
 
 /**
  * A silver staff crowned with a crescent moon around a spirit crystal. A long reach in a fight,
- * and in a Seer's hand it gathers Spirituality faster.
+ * and drawn in a Beyonder's hand it gathers Spirituality faster.
  */
 public class StaffItem extends Item {
+    /** Spirituality regenerates this much faster while the staff is drawn. */
+    public static final float REGEN_BONUS = 1.5F;
+
     public StaffItem(Properties properties) {
         super(properties.attributes(ItemAttributeModifiers.builder()
                 .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, 4.5, AttributeModifier.Operation.ADD_VALUE),
@@ -30,7 +33,8 @@ public class StaffItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal("Long reach.").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal("A Seer holding it gathers Spirituality 50% faster.").withStyle(ChatFormatting.DARK_AQUA));
+        tooltip.add(Component.translatable("tooltip.beyonder.crescent_staff.reach").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.beyonder.crescent_staff.regen", Math.round((REGEN_BONUS - 1.0F) * 100))
+                .withStyle(ChatFormatting.DARK_AQUA));
     }
 }

@@ -46,7 +46,7 @@ public final class BeyonderNetwork {
                 }));
         registrar.playToServer(UseAbilityPayload.TYPE, UseAbilityPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
-                    Ability ability = Ability.byId(payload.ability());
+                    Ability ability = Abilities.byId(payload.ability());
                     if (ability != null && context.player() instanceof ServerPlayer player) {
                         Abilities.use(player, ability);
                     }

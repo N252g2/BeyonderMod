@@ -82,28 +82,32 @@ public class BeyonderPotionItem extends Item {
         return stack;
     }
 
-    public static String qualityName(int quality) {
-        return switch (quality) {
-            case 0 -> "Rough";
-            case 2 -> "Fine";
-            case 3 -> "Perfect";
-            default -> "Ordinary";
-        };
+    private static final String[] QUALITY = {"rough", "ordinary", "fine", "perfect"};
+
+    public static Component qualityName(int quality) {
+        return Component.translatable("quality.beyonder." + QUALITY[Math.max(0, Math.min(3, quality))]);
+    }
+
+    public Pathway pathway() {
+        return pathway;
+    }
+
+    public int sequence() {
+        return sequence;
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         int q = quality(stack);
-        tooltip.add(Component.literal("Quality: " + qualityName(q)).withStyle(switch (q) {
+        tooltip.add(Component.translatable("tooltip.beyonder.potion.quality", qualityName(q)).withStyle(switch (q) {
             case 0 -> ChatFormatting.DARK_GRAY;
             case 2 -> ChatFormatting.AQUA;
             case 3 -> ChatFormatting.LIGHT_PURPLE;
             default -> ChatFormatting.GRAY;
         }));
-        tooltip.add(Component.literal("Sequence " + sequence + ": " + pathway.sequenceName(sequence))
+        tooltip.add(Component.translatable("tooltip.beyonder.potion.sequence", sequence, pathway.sequenceName(sequence))
                 .withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal(sequence == 9
-                ? "Becomes a Beyonder of the " + pathway.sequenceName(9) + " pathway."
-                : "Digest your current potion fully before drinking.").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable(sequence == 9 ? "tooltip.beyonder.potion.first" : "tooltip.beyonder.potion.next",
+                pathway.displayName()).withStyle(ChatFormatting.GRAY));
     }
 }

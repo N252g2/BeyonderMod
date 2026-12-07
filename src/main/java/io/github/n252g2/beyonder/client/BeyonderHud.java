@@ -2,12 +2,14 @@ package io.github.n252g2.beyonder.client;
 
 import io.github.n252g2.beyonder.core.Ability;
 import io.github.n252g2.beyonder.core.Pathway;
+import java.util.Locale;
 import io.github.n252g2.beyonder.net.BeyonderSyncPayload;
 import io.github.n252g2.beyonder.net.ClientInbox;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.util.Mth;
 
 /**
@@ -53,7 +55,7 @@ public final class BeyonderHud {
         frame(g, x, y, x + width, y + height, BRASS);
 
         // header: the Sequence's name, and its number on a brass tag
-        String title = pathway.sequenceName(self.sequence()).toUpperCase();
+        String title = pathway.sequenceName(self.sequence()).getString().toUpperCase(Locale.ROOT);
         g.drawString(font, title, x + 6, y + 6, GOLD, true);
         String seq = String.valueOf(self.sequence());
         int tagW = font.width(seq) + 8;
@@ -63,12 +65,12 @@ public final class BeyonderHud {
         g.fill(x + 4, y + 18, x + width - 4, y + 19, 0x808A7140);
 
         int row = y + 22;
-        bar(g, font, x + 6, row, width - 12, "Spirituality",
+        bar(g, font, x + 6, row, width - 12, I18n.get("hud.beyonder.spirituality"),
                 Mth.floor(self.spirituality()) + "/" + Mth.floor(self.maxSpirituality()),
                 self.maxSpirituality() > 0 ? self.spirituality() / self.maxSpirituality() : 0, SPIRITUALITY);
         row += 17;
         boolean digested = self.digestion() >= 100.0F;
-        bar(g, font, x + 6, row, width - 12, digested ? "Digested" : "Digestion", Mth.floor(self.digestion()) + "%",
+        bar(g, font, x + 6, row, width - 12, I18n.get(digested ? "hud.beyonder.digested" : "hud.beyonder.digestion"), Mth.floor(self.digestion()) + "%",
                 self.digestion() / 100.0F, digested ? GOLD : DIGESTION);
         if (showLoss) {
             row += 17;
@@ -78,7 +80,7 @@ public final class BeyonderHud {
                 float pulse = 0.5F + 0.5F * Mth.sin((mc.level.getGameTime() + delta.getGameTimeDeltaPartialTick(false)) * 0.35F);
                 colour = lerpColour(LOSS, 0xFFFF5060, pulse);
             }
-            bar(g, font, x + 6, row, width - 12, "Loss of control", Mth.floor(self.lossOfControl()) + "%",
+            bar(g, font, x + 6, row, width - 12, I18n.get("hud.beyonder.loss_of_control"), Mth.floor(self.lossOfControl()) + "%",
                     self.lossOfControl() / 100.0F, colour);
         }
         if (ability != null) {
@@ -99,7 +101,7 @@ public final class BeyonderHud {
             frame(g, cx + 3, row + 3, cx + 3 + kw, row + 15, cooldown > 0 ? BRASS : GOLD);
             g.drawString(font, keyName, cx + 3 + (kw - font.width(keyName)) / 2, row + 5, cooldown > 0 ? MUTED : GOLD, false);
             g.drawString(font, ability.displayName(), cx + kw + 7, row + 5, cooldown > 0 ? MUTED : TEXT, false);
-            String cost = Mth.floor(ability.cost()) + " sp";
+            String cost = I18n.get("hud.beyonder.ability_cost", Mth.floor(ability.cost()));
             g.drawString(font, cost, cx + cw - 4 - font.width(cost), row + 5, MUTED, false);
         }
     }

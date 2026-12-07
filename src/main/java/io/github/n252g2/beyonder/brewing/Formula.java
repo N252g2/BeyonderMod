@@ -2,6 +2,7 @@ package io.github.n252g2.beyonder.brewing;
 
 import io.github.n252g2.beyonder.Beyonder;
 import io.github.n252g2.beyonder.content.BeyonderContent;
+import io.github.n252g2.beyonder.core.Pathway;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -13,31 +14,37 @@ import net.minecraft.world.item.Item;
  * are registered.
  */
 public enum Formula {
-    SEER(9, 0x6C7FD6, () -> Beyonder.SEER_POTION.get(), ingredients(
+    SEER(Pathway.SEER, 9, 0x6C7FD6, () -> Beyonder.SEER_POTION.get(), ingredients(
             BeyonderContent.STARLIT_LAVENDER, 1,
             BeyonderContent.DREAM_MOSS, 2,
             BeyonderContent.WRAITH_ASH, 1)),
-    CLOWN(8, 0xC8403F, () -> Beyonder.CLOWN_POTION.get(), ingredients(
+    CLOWN(Pathway.SEER, 8, 0xC8403F, () -> Beyonder.CLOWN_POTION.get(), ingredients(
             BeyonderContent.SHADOW_SILK, 2,
             BeyonderContent.PHANTOM_EYE, 1,
             BeyonderContent.WRAITH_ASH, 1,
             BeyonderContent.STARLIT_LAVENDER, 1)),
-    MAGICIAN(7, 0x9B5FD0, () -> Beyonder.MAGICIAN_POTION.get(), ingredients(
+    MAGICIAN(Pathway.SEER, 7, 0x9B5FD0, () -> Beyonder.MAGICIAN_POTION.get(), ingredients(
             BeyonderContent.MIRROR_SHARD, 2,
             BeyonderContent.PHANTOM_EYE, 1,
             BeyonderContent.CRIMSON_SPORE, 1,
             BeyonderContent.DREAM_MOSS, 1));
 
+    private final Pathway pathway;
     private final int sequence;
     private final int smokeColor;
     private final Supplier<Item> result;
     private final Map<Supplier<? extends Item>, Integer> ingredients;
 
-    Formula(int sequence, int smokeColor, Supplier<Item> result, Map<Supplier<? extends Item>, Integer> ingredients) {
+    Formula(Pathway pathway, int sequence, int smokeColor, Supplier<Item> result, Map<Supplier<? extends Item>, Integer> ingredients) {
+        this.pathway = pathway;
         this.sequence = sequence;
         this.smokeColor = smokeColor;
         this.result = result;
         this.ingredients = ingredients;
+    }
+
+    public Pathway pathway() {
+        return pathway;
     }
 
     public int sequence() {

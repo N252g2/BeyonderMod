@@ -41,7 +41,7 @@ public final class BeyonderCommands {
                 .then(Commands.literal("set").requires(s -> s.hasPermission(2))
                         .then(Commands.argument("players", EntityArgument.players())
                                 .then(Commands.argument("pathway", StringArgumentType.word())
-                                        .suggests((ctx, b) -> SharedSuggestionProvider.suggest(new String[] {"seer", "none"}, b))
+                                        .suggests((ctx, b) -> SharedSuggestionProvider.suggest(Pathway.playableIds(), b))
                                         .executes(ctx -> set(ctx, 9))
                                         .then(Commands.argument("sequence", IntegerArgumentType.integer(0, 9))
                                                 .executes(ctx -> set(ctx, IntegerArgumentType.getInteger(ctx, "sequence")))))))
@@ -58,8 +58,8 @@ public final class BeyonderCommands {
                                 .executes(ctx -> {
                                     ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
                                     io.github.n252g2.beyonder.core.Characters.reset(target);
-                                    ctx.getSource().sendSuccess(() -> Component.literal(target.getGameProfile().getName()
-                                            + " will make their character again."), true);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.beyonder.character.reset",
+                                            target.getGameProfile().getName()), true);
                                     return 1;
                                 }))))
                 .then(Commands.literal("calm").requires(s -> s.hasPermission(2))
@@ -77,12 +77,18 @@ public final class BeyonderCommands {
             change.apply(p);
             Beyonders.sync(p);
         }
-        ctx.getSource().sendSuccess(() -> Component.literal("Updated " + players.size() + " player(s)."), true);
+        ctx.getSource().sendSuccess(() -> Component.translatable("command.beyonder.updated", players.size()), true);
         return players.size();
     }
 
     private static int set(CommandContext<CommandSourceStack> ctx, int sequence) throws CommandSyntaxException {
-        Pathway pathway = Pathway.byId(StringArgumentType.getString(ctx, "pathway"));
+        String id = StringArgumentType.getString(ctx, "pathway");
+        Pathway pathway = Pathway.byId(id);
+        if (pathway == Pathway.NONE && !id.equals("none")) {
+            ctx.getSource().sendFailure(Component.translatable("command.beyonder.unknown_pathway", id,
+                    String.join(", ", Pathway.playableIds())));
+            return 0;
+        }
         return each(ctx, p -> {
             BeyonderData data = Beyonders.get(p);
             data.become(pathway, sequence);
@@ -93,12 +99,12 @@ public final class BeyonderCommands {
 
     private static int status(CommandSourceStack source, ServerPlayer player) {
         BeyonderData d = Beyonders.get(player);
-        String text = d.isBeyonder()
-                ? String.format("%s: %s, Sequence %d (%s pathway). Spirituality %.0f/%.0f, digested %.0f%%, loss of control %.0f%%.",
-                        player.getName().getString(), d.pathway().sequenceName(d.sequence()), d.sequence(),
-                        d.pathway().sequenceName(9), d.spirituality(), d.maxSpirituality(), d.digestion(), d.lossOfControl())
-                : player.getName().getString() + " is not a Beyonder.";
-        source.sendSuccess(() -> Component.literal(text), false);
+        Component text = d.isBeyonder()
+                ? Component.translatable("command.beyonder.status", player.getName(), d.pathway().sequenceName(d.sequence()),
+                        d.sequence(), d.pathway().displayName(), Math.round(d.spirituality()), Math.round(d.maxSpirituality()),
+                        Math.round(d.digestion()), Math.round(d.lossOfControl()))
+                : Component.translatable("command.beyonder.status.mortal", player.getName());
+        source.sendSuccess(() -> text, false);
         return 1;
     }
 }

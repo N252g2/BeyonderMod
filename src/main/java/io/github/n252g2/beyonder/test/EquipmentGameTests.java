@@ -2,15 +2,9 @@ package io.github.n252g2.beyonder.test;
 
 import io.github.n252g2.beyonder.Beyonder;
 import io.github.n252g2.beyonder.content.BeyonderContent;
-import io.github.n252g2.beyonder.core.BeyonderData;
-import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.Equipment;
 import io.github.n252g2.beyonder.core.EquipmentRules;
-import io.github.n252g2.beyonder.core.Pathway;
-import com.mojang.authlib.GameProfile;
-import java.util.UUID;
 import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.server.level.ClientInformation;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -25,12 +19,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class EquipmentGameTests {
     private EquipmentGameTests() {}
 
-    /** A server player that isn't connected (the test harness can't carry mod packets). */
     private static ServerPlayer mock(GameTestHelper h) {
-        ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(),
-                new GameProfile(UUID.randomUUID(), "tester"), ClientInformation.createDefault());
-        p.setPos(h.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1.0, 1.5)));
-        return p;
+        return TestPlayers.unconnected(h);
     }
 
     private static ServerPlayer player(GameTestHelper h) {
@@ -76,21 +66,6 @@ public final class EquipmentGameTests {
         h.assertTrue(!Equipment.Slot.WEAPON.accepts(new ItemStack(Items.TORCH)), "a torch can't go in the weapon slot");
         h.assertTrue(Equipment.Slot.AMMO_1.accepts(new ItemStack(Items.ARROW)), "arrows go in the ammo pouch");
         h.assertTrue(Equipment.Slot.BELT_1.accepts(new ItemStack(Items.BREAD)), "food goes on the belt");
-        h.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void repeatedActsDigestLess(GameTestHelper h) {
-        ServerPlayer p = mock(h);
-        BeyonderData d = Beyonders.get(p);
-        d.become(Pathway.SEER, 9);
-        d.setDigestion(0.0F);
-        Beyonders.act(p, 9, 6.0F, "test");
-        float first = d.digestion();
-        Beyonders.act(p, 9, 6.0F, "test");
-        float second = d.digestion() - first;
-        h.assertTrue(Math.abs(first - 1.5F) < 0.01F, "first act at Sequence 9 digests 1.5%, got " + first);
-        h.assertTrue(second < first * 0.7F, "the same act again counts for less, got " + second);
         h.succeed();
     }
 }

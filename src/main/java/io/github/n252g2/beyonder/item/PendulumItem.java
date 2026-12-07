@@ -1,7 +1,9 @@
 package io.github.n252g2.beyonder.item;
 
 import io.github.n252g2.beyonder.core.BeyonderData;
+import io.github.n252g2.beyonder.core.Acting;
 import io.github.n252g2.beyonder.core.Beyonders;
+import io.github.n252g2.beyonder.pathway.seer.SeerPathway;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.net.SpiritMarkerPayload;
 import java.util.List;
@@ -67,7 +69,7 @@ public class PendulumItem extends Item {
         sp.getCooldowns().addCooldown(this, COOLDOWN_TICKS);
         String question = customName.getString().trim();
         divine(sp, data, question);
-        Beyonders.act(sp, 9, 6.0F, "pendulum"); // divining is a Seer's act
+        Acting.perform(sp, SeerPathway.DIVINE_PENDULUM);
         io.github.n252g2.beyonder.core.EquipmentRules.anim(sp, io.github.n252g2.beyonder.core.PlayerAnim.CAST, io.github.n252g2.beyonder.core.PlayerAnim.CAST_DIVINE, true);
         return InteractionResultHolder.consume(stack);
     }

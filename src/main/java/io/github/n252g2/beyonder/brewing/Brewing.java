@@ -60,8 +60,7 @@ public final class Brewing {
             level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 1.3, pos.getZ() + 0.5, 20, 0.2, 0.3, 0.2, 0.02);
             level.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1.0F, 0.9F);
             level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.7F, 0.8F);
-            player.displayClientMessage(Component.literal("The flask cracks. The ingredients are lost.")
-                    .withStyle(ChatFormatting.RED), true);
+            player.displayClientMessage(Component.translatable("message.beyonder.brew.ruined").withStyle(ChatFormatting.RED), true);
             return;
         }
 
@@ -80,8 +79,8 @@ public final class Brewing {
         if (!player.getInventory().add(potion)) {
             player.drop(potion, false);
         }
-        player.displayClientMessage(Component.literal(BeyonderPotionItem.qualityName(q) + " ")
-                .append(potion.getHoverName()).append(". The potion settles.").withStyle(ChatFormatting.GOLD), true);
+        player.displayClientMessage(Component.translatable("message.beyonder.brew.done", BeyonderPotionItem.qualityName(q),
+                potion.getHoverName()).withStyle(ChatFormatting.GOLD), true);
     }
 
     public static void forget(Player player) {

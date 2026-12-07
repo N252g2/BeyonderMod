@@ -52,7 +52,7 @@ public final class BeyonderData {
     }
 
     public float maxSpirituality() {
-        return Pathway.maxSpirituality(sequence);
+        return Balance.maxSpirituality(sequence);
     }
 
     /** 0..100: how far the current potion has been digested through acting. */
