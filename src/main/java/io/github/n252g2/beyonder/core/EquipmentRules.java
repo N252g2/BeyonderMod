@@ -113,7 +113,7 @@ public final class EquipmentRules {
     public static void swap(ServerPlayer player) {
         ItemStack off = player.getOffhandItem();
         if (!off.isEmpty() && !Equipment.Slot.WEAPON.accepts(off)) {
-            player.displayClientMessage(Component.literal("Only a weapon can go in the weapon slot.")
+            player.displayClientMessage(Component.translatable("message.beyonder.equip.weapon_only")
                     .withStyle(ChatFormatting.GRAY), true);
             return;
         }
@@ -136,7 +136,7 @@ public final class EquipmentRules {
     private static void useBelt(ServerPlayer player, Equipment.Slot slot) {
         ItemStack stack = Equipment.item(player, slot);
         if (stack.isEmpty()) {
-            player.displayClientMessage(Component.literal("Nothing in that belt slot. Put potions or food there in your inventory (E).")
+            player.displayClientMessage(Component.translatable("message.beyonder.equip.belt_empty")
                     .withStyle(ChatFormatting.GRAY), true);
             return;
         }
@@ -145,7 +145,7 @@ public final class EquipmentRules {
         }
         boolean food = stack.has(net.minecraft.core.component.DataComponents.FOOD);
         if (food && !player.canEat(false)) {
-            player.displayClientMessage(Component.literal("You aren't hungry.").withStyle(ChatFormatting.GRAY), true);
+            player.displayClientMessage(Component.translatable("message.beyonder.equip.not_hungry").withStyle(ChatFormatting.GRAY), true);
             return;
         }
         player.stopUsingItem();
@@ -262,7 +262,7 @@ public final class EquipmentRules {
 
     private static void refuse(Player player) {
         if (!player.level().isClientSide) {
-            player.displayClientMessage(Component.literal("Weapons only work from the weapon slot: equip it (E), then draw it (X).")
+            player.displayClientMessage(Component.translatable("message.beyonder.equip.draw_first")
                     .withStyle(ChatFormatting.GRAY), true);
         }
     }

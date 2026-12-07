@@ -1,5 +1,7 @@
 package io.github.n252g2.beyonder.item;
 
+import io.github.n252g2.beyonder.core.PlayerAnim;
+import io.github.n252g2.beyonder.core.EquipmentRules;
 import io.github.n252g2.beyonder.content.BeyonderContent;
 import io.github.n252g2.beyonder.core.BeyonderData;
 import io.github.n252g2.beyonder.core.Acting;
@@ -78,7 +80,7 @@ public class CoinItem extends Item {
                 if (sneaking) {
                     exchange(sp, stack, 1, new ItemStack(BeyonderContent.SILVER_SOLI.get(), 20));
                 } else {
-                    sp.displayClientMessage(Component.literal("Sneak and use to break a pound into 20 soli.")
+                    sp.displayClientMessage(Component.translatable("message.beyonder.coin.break_pound")
                             .withStyle(ChatFormatting.GRAY), true);
                 }
             }
@@ -88,7 +90,7 @@ public class CoinItem extends Item {
 
     private static void exchange(ServerPlayer player, ItemStack stack, int cost, ItemStack result) {
         if (stack.getCount() < cost) {
-            player.displayClientMessage(Component.literal("You need " + cost + " of these to change them.")
+            player.displayClientMessage(Component.translatable("message.beyonder.coin.need", cost)
                     .withStyle(ChatFormatting.GRAY), true);
             return;
         }
@@ -116,7 +118,7 @@ public class CoinItem extends Item {
         BeyonderData data = Beyonders.get(player);
         if (data.pathway() != Pathway.SEER) {
             boolean heads = level.random.nextBoolean();
-            player.displayClientMessage(Component.literal(heads ? "Heads." : "Tails.").withStyle(ChatFormatting.GRAY), true);
+            player.displayClientMessage(Component.translatable(heads ? "message.beyonder.coin.heads" : "message.beyonder.coin.tails").withStyle(ChatFormatting.GRAY), true);
             return;
         }
         if (!Beyonders.trySpend(player, FLIP_COST)) {
@@ -129,26 +131,24 @@ public class CoinItem extends Item {
         // Sequence 9 reads the coin right 70% of the time, Sequence 7 90%.
         float accuracy = 0.7F + 0.1F * (9 - Math.max(7, Math.min(9, data.sequence())));
         boolean answer = level.random.nextFloat() < accuracy ? danger : !danger;
-        player.displayClientMessage(Component.literal(answer
-                ? "Heads: danger is near. Your spirit prickles."
-                : "Tails: no danger nearby. The coin is cool in your palm.")
+        player.displayClientMessage(Component.translatable(answer ? "message.beyonder.coin.danger" : "message.beyonder.coin.safe")
                 .withStyle(answer ? ChatFormatting.RED : ChatFormatting.AQUA), true);
         Acting.perform(player, SeerPathway.DIVINE_COIN);
-        io.github.n252g2.beyonder.core.EquipmentRules.anim(player, io.github.n252g2.beyonder.core.PlayerAnim.CAST, io.github.n252g2.beyonder.core.PlayerAnim.CAST_DIVINE, true);
+        EquipmentRules.anim(player, PlayerAnim.CAST, PlayerAnim.CAST_DIVINE, true);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         switch (denomination) {
-            case PENNY -> tooltip.add(Component.literal("12 pence = 1 soli. Use with 12 in hand to change them.")
+            case PENNY -> tooltip.add(Component.translatable("tooltip.beyonder.copper_penny")
                     .withStyle(ChatFormatting.GRAY));
             case SOLI -> {
-                tooltip.add(Component.literal("20 soli = 1 pound. Sneak-use to change 20, or to break one into pence.")
+                tooltip.add(Component.translatable("tooltip.beyonder.silver_soli")
                         .withStyle(ChatFormatting.GRAY));
-                tooltip.add(Component.literal("Use to flip it. A Seer's coin answers: is danger near?")
+                tooltip.add(Component.translatable("tooltip.beyonder.silver_soli.flip")
                         .withStyle(ChatFormatting.DARK_AQUA));
             }
-            case POUND -> tooltip.add(Component.literal("Sneak-use to break it into 20 soli.").withStyle(ChatFormatting.GRAY));
+            case POUND -> tooltip.add(Component.translatable("tooltip.beyonder.gold_pound").withStyle(ChatFormatting.GRAY));
         }
     }
 }

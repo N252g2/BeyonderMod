@@ -34,7 +34,7 @@ public class CharacterCreatorScreen extends Screen {
     private int background;
     private EditBox nameBox;
     private Button begin;
-    private String problem = "";
+    private Component problem;
     private boolean waiting;
     private int versionAtSubmit;
     /** How far the preview is turned (degrees); dragged with the mouse. */
@@ -42,7 +42,7 @@ public class CharacterCreatorScreen extends Screen {
     private boolean spinning;
 
     public CharacterCreatorScreen() {
-        super(Component.literal("Who are you?"));
+        super(Component.translatable("screen.beyonder.creator"));
         this.appearance = Appearance.random(RandomSource.create());
         CharacterSkins.setPreview(appearance);
     }
@@ -81,11 +81,11 @@ public class CharacterCreatorScreen extends Screen {
         int x = panelX();
         int y = 34;
         String keep = nameBox == null ? "" : nameBox.getValue();
-        nameBox = new EditBox(font, x, y, 170, 18, Component.literal("Name"));
+        nameBox = new EditBox(font, x, y, 170, 18, Component.translatable("screen.beyonder.creator.name"));
         nameBox.setMaxLength(24);
-        nameBox.setHint(Component.literal("Your character's name"));
+        nameBox.setHint(Component.translatable("screen.beyonder.creator.name_hint"));
         nameBox.setValue(keep);
-        nameBox.setResponder(s -> problem = "");
+        nameBox.setResponder(s -> problem = null);
         addRenderableWidget(nameBox);
         y += 30;
 
@@ -103,8 +103,8 @@ public class CharacterCreatorScreen extends Screen {
                 .bounds(x + 190, bgRow, 16, 16).build());
 
         int by = height - 30;
-        addRenderableWidget(Button.builder(Component.literal("Randomise look"), b -> randomise()).bounds(x, by, 100, 20).build());
-        begin = addRenderableWidget(Button.builder(Component.literal("Begin in Tingen"), b -> submit()).bounds(x + 106, by, 120, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("screen.beyonder.creator.randomise"), b -> randomise()).bounds(x, by, 100, 20).build());
+        begin = addRenderableWidget(Button.builder(Component.translatable("screen.beyonder.creator.begin"), b -> submit()).bounds(x + 106, by, 120, 20).build());
         setInitialFocus(nameBox);
     }
 
@@ -123,11 +123,11 @@ public class CharacterCreatorScreen extends Screen {
     private void submit() {
         String name = nameBox.getValue().trim().replaceAll("\\s+", " ");
         if (name.length() < 2 || name.length() > 24) {
-            problem = "A name must be 2 to 24 letters long.";
+            problem = Component.translatable("screen.beyonder.creator.name_length");
             return;
         }
         if (!NAME.matcher(name).matches()) {
-            problem = "Letters, spaces, hyphens and apostrophes only (up to three words).";
+            problem = Component.translatable("screen.beyonder.creator.name_letters");
             return;
         }
         waiting = true;
@@ -148,10 +148,10 @@ public class CharacterCreatorScreen extends Screen {
         }
         if (waiting && ClientInbox.characterVersion() != versionAtSubmit) {
             waiting = false;
-            problem = "That name can't be used. Try another (see chat for why).";
+            problem = Component.translatable("screen.beyonder.creator.name_refused");
         }
         begin.active = !waiting;
-        begin.setMessage(Component.literal(waiting ? "…" : "Begin in Tingen"));
+        begin.setMessage(waiting ? Component.literal("…") : Component.translatable("screen.beyonder.creator.begin"));
     }
 
     @Override
@@ -172,7 +172,7 @@ public class CharacterCreatorScreen extends Screen {
         super.render(g, mouseX, mouseY, partial);
         int x = panelX();
 
-        g.drawCenteredString(font, "Who are you?", width / 2, 10, GOLD);
+        g.drawCenteredString(font, getTitle(), width / 2, 10, GOLD);
         g.fill(width / 2 - 70, 22, width / 2 + 70, 23, BRASS);
 
         // the character, facing us (drag to turn)
@@ -185,35 +185,35 @@ public class CharacterCreatorScreen extends Screen {
             int size = Math.min(80, (height - 90) / 2);
             renderPreview(g, px0, 30, px1, height - 40, size, mc.player);
         }
-        g.drawCenteredString(font, "drag to turn", (px0 + px1) / 2, 34, 0xFF6E665A);
-        String shown = nameBox.getValue().isBlank() ? "Unnamed" : nameBox.getValue().trim();
+        g.drawCenteredString(font, Component.translatable("screen.beyonder.creator.drag"), (px0 + px1) / 2, 34, 0xFF6E665A);
+        Component shown = nameBox.getValue().isBlank() ? Component.translatable("screen.beyonder.creator.unnamed")
+                : Component.literal(nameBox.getValue().trim());
         g.drawCenteredString(font, shown, (px0 + px1) / 2, height - 54, TEXT);
 
-        g.drawString(font, "Name", x, 24, MUTED, false);
+        g.drawString(font, Component.translatable("screen.beyonder.creator.name"), x, 24, MUTED, false);
         int y = 64;
         for (Slot slot : Appearance.ORDER) {
             g.drawString(font, slot.label(), x, y + 4, MUTED, false);
-            String value = slot.options().get(Appearance.get(appearance, slot));
+            Component value = slot.option(Appearance.get(appearance, slot));
             g.drawCenteredString(font, value, x + 138, y + 4, TEXT);
             y += 18;
         }
         y += 8;
         Background bg = Background.values()[background];
-        g.drawString(font, "Background", x, y + 4, MUTED, false);
+        g.drawString(font, Component.translatable("screen.beyonder.creator.background"), x, y + 4, MUTED, false);
         g.drawCenteredString(font, bg.title(), x + 138, y + 4, GOLD);
         y += 22;
         int wrap = Math.min(260, width - x - 10);
-        for (FormattedCharSequence line : font.split(Component.literal(bg.story()).withStyle(s -> s.withItalic(true)), wrap)) {
+        for (FormattedCharSequence line : font.split(bg.story().copy().withStyle(s -> s.withItalic(true)), wrap)) {
             g.drawString(font, line, x, y, 0xFFB8AE9A, false);
             y += 10;
         }
         y += 3;
-        List<String> perks = bg.perks();
-        for (String perk : perks) {
-            g.drawString(font, "• " + perk, x, y, 0xFF9BD08C, false);
+        for (Component perk : bg.perks()) {
+            g.drawString(font, Component.literal("• ").append(perk), x, y, 0xFF9BD08C, false);
             y += 10;
         }
-        if (!problem.isEmpty()) {
+        if (problem != null) {
             g.drawString(font, problem, x, height - 44, RED, false);
         }
     }

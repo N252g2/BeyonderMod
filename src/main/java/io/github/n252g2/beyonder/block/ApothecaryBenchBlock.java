@@ -70,7 +70,7 @@ public class ApothecaryBenchBlock extends Block {
             return ItemInteractionResult.SUCCESS;
         }
         if (Brewing.isBrewing(sp)) {
-            sp.displayClientMessage(Component.literal("You are already brewing.").withStyle(ChatFormatting.GRAY), true);
+            sp.displayClientMessage(Component.translatable("message.beyonder.brew.busy").withStyle(ChatFormatting.GRAY), true);
             return ItemInteractionResult.CONSUME;
         }
         brew(sp, (ServerLevel) level, pos, formulaItem);
@@ -80,7 +80,7 @@ public class ApothecaryBenchBlock extends Block {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
-            player.displayClientMessage(Component.literal("Hold a potion formula to brew. Bring a water bottle and its ingredients.")
+            player.displayClientMessage(Component.translatable("message.beyonder.brew.need_formula")
                     .withStyle(ChatFormatting.GRAY), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
@@ -94,7 +94,7 @@ public class ApothecaryBenchBlock extends Block {
         if (!free) {
             List<MutableComponent> missing = new ArrayList<>();
             if (count(inv, ApothecaryBenchBlock::isWaterBottle) < 1) {
-                missing.add(Component.literal("1 × Water Bottle"));
+                missing.add(Component.literal("1 × ").append(Component.translatable("item.minecraft.potion.effect.water")));
             }
             for (Map.Entry<Supplier<? extends Item>, Integer> e : formula.ingredients().entrySet()) {
                 Item item = e.getKey().get();
@@ -104,7 +104,7 @@ public class ApothecaryBenchBlock extends Block {
                 }
             }
             if (!missing.isEmpty()) {
-                MutableComponent msg = Component.literal("Still missing: ").withStyle(ChatFormatting.GRAY);
+                MutableComponent msg = Component.translatable("message.beyonder.brew.missing").append(" ").withStyle(ChatFormatting.GRAY);
                 for (int i = 0; i < missing.size(); i++) {
                     if (i > 0) {
                         msg.append(", ");

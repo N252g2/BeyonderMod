@@ -87,7 +87,8 @@ public final class EquipmentClient {
             PlayerAnimator.start(player, PlayerAnim.SHEATHE, kind);
         } else {
             if (weapon.isEmpty() && !Equipment.isWeapon(player.getOffhandItem())) {
-                player.displayClientMessage(Component.literal("Fists raised. Put a weapon in your weapon slot (E) to draw it.")
+                player.displayClientMessage(Component.translatable("message.beyonder.draw.fists",
+                        Minecraft.getInstance().options.keyInventory.getTranslatedKeyMessage())
                         .withStyle(ChatFormatting.GRAY), true);
             }
             player.stopUsingItem();
@@ -122,8 +123,9 @@ public final class EquipmentClient {
             long now = System.currentTimeMillis();
             if (now - lastRefusal > 1500 && event.getHand() == InteractionHand.MAIN_HAND) {
                 lastRefusal = now;
-                player.displayClientMessage(Component.literal("Weapons only work from the weapon slot: equip it (E), then draw it ("
-                        + DRAW.getTranslatedKeyMessage().getString() + ").").withStyle(ChatFormatting.GRAY), true);
+                player.displayClientMessage(Component.translatable("message.beyonder.draw.from_slot",
+                        Minecraft.getInstance().options.keyInventory.getTranslatedKeyMessage(), DRAW.getTranslatedKeyMessage())
+                        .withStyle(ChatFormatting.GRAY), true);
             }
         }
     }

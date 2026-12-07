@@ -1,5 +1,6 @@
 package io.github.n252g2.beyonder.client;
 
+import io.github.n252g2.beyonder.core.PlayerAnim;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.n252g2.beyonder.item.RevolverItem;
@@ -95,13 +96,13 @@ public final class GunClient {
         }
         if (RevolverItem.cylinder(stack).isEmpty()) {
             player.playSound(SoundEvents.DISPENSER_FAIL, 0.5F, 1.8F);
-            player.displayClientMessage(Component.literal("Empty. Press " + AbilityKeys.USE.getTranslatedKeyMessage().getString()
-                    + " to reload.").withStyle(ChatFormatting.GRAY), true);
+            player.displayClientMessage(Component.translatable("message.beyonder.gun.empty", AbilityKeys.USE.getTranslatedKeyMessage())
+                    .withStyle(ChatFormatting.GRAY), true);
             return;
         }
         boolean aiming = RevolverItem.isAiming(player);
         recoil = 1.0F;
-        PlayerAnimator.start(player, io.github.n252g2.beyonder.core.PlayerAnim.RECOIL, 0);
+        PlayerAnimator.start(player, PlayerAnim.RECOIL, 0);
         float kick = RevolverItem.kick(stack, aiming);
         player.setXRot(player.getXRot() - kick);
         player.setYRot(player.getYRot() + (player.getRandom().nextFloat() - 0.5F) * kick * 0.5F);
@@ -115,11 +116,11 @@ public final class GunClient {
             return;
         }
         if (RevolverItem.cylinder(stack).length() >= RevolverItem.stats(stack).capacity()) {
-            player.displayClientMessage(Component.literal("The cylinder is full.").withStyle(ChatFormatting.GRAY), true);
+            player.displayClientMessage(Component.translatable("message.beyonder.gun.full").withStyle(ChatFormatting.GRAY), true);
             return;
         }
         if (RevolverItem.reserve(player) == 0) {
-            player.displayClientMessage(Component.literal("You have no rounds.").withStyle(ChatFormatting.GRAY), true);
+            player.displayClientMessage(Component.translatable("message.beyonder.gun.no_rounds").withStyle(ChatFormatting.GRAY), true);
             return;
         }
         reloadAnim = RevolverItem.stats(stack).reloadTicks();

@@ -2,6 +2,8 @@ package io.github.n252g2.beyonder.core;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 
 /**
@@ -31,12 +33,27 @@ public final class Appearance {
             this.options = options;
         }
 
-        public String label() {
+        /** The choice's name, as the player's language has it (English if no translation). */
+        public Component label() {
+            return Component.translatableWithFallback("appearance.beyonder." + key(), label);
+        }
+
+        /** One option's name. Options are stored by index, so their order never changes. */
+        public Component option(int index) {
+            return Component.translatableWithFallback("appearance.beyonder." + key() + "." + index, options.get(index));
+        }
+
+        /** The English names, for the lang file generator and logs. */
+        public List<String> optionsEnglish() {
+            return options;
+        }
+
+        public String labelEnglish() {
             return label;
         }
 
-        public List<String> options() {
-            return options;
+        private String key() {
+            return name().toLowerCase(Locale.ROOT);
         }
 
         public int count() {

@@ -212,7 +212,7 @@ public class RevolverItem extends Item {
             }
         }
         if (loaded.length() == cylinder.length()) {
-            player.displayClientMessage(Component.literal("You have no rounds.").withStyle(ChatFormatting.GRAY), true);
+            player.displayClientMessage(Component.translatable("message.beyonder.gun.no_rounds").withStyle(ChatFormatting.GRAY), true);
             return;
         }
         setCylinder(gun, loaded.toString());
@@ -279,10 +279,12 @@ public class RevolverItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         String cylinder = cylinder(stack);
         long silver = cylinder.chars().filter(c -> c == 'S').count();
-        tooltip.add(Component.literal("Cylinder: " + cylinder.length() + "/" + stats.capacity()
-                + (silver > 0 ? " (" + silver + " silver)" : "")).withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("Left click fire · hold right click aim · R reload").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal("Off-hand rounds load first. Silver sears the undead.").withStyle(ChatFormatting.DARK_AQUA));
+        tooltip.add((silver > 0
+                ? Component.translatable("tooltip.beyonder.revolver.cylinder_silver", cylinder.length(), stats.capacity(), silver)
+                : Component.translatable("tooltip.beyonder.revolver.cylinder", cylinder.length(), stats.capacity()))
+                .withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.translatable("tooltip.beyonder.revolver.controls").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.beyonder.revolver.rounds").withStyle(ChatFormatting.DARK_AQUA));
     }
 
     @Override

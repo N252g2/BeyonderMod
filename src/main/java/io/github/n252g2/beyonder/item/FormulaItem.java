@@ -25,12 +25,12 @@ public class FormulaItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal("Sequence " + formula.sequence()).withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("Water bottle as the base, then:").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.beyonder.potion.sequence", formula.sequence(), formula.pathway().sequenceName(formula.sequence())).withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.translatable("tooltip.beyonder.formula.base").withStyle(ChatFormatting.GRAY));
         for (Map.Entry<Supplier<? extends Item>, Integer> e : formula.ingredients().entrySet()) {
             tooltip.add(Component.literal("  " + e.getValue() + " × ").withStyle(ChatFormatting.DARK_GRAY)
                     .append(e.getKey().get().getDescription().copy().withStyle(ChatFormatting.GRAY)));
         }
-        tooltip.add(Component.literal("Hold it and use an Apothecary Bench.").withStyle(ChatFormatting.DARK_AQUA));
+        tooltip.add(Component.translatable("tooltip.beyonder.formula.use").withStyle(ChatFormatting.DARK_AQUA));
     }
 }

@@ -1,5 +1,8 @@
 package io.github.n252g2.beyonder.core;
 
+import java.util.Locale;
+import net.minecraft.network.chat.Component;
+
 import io.github.n252g2.beyonder.Beyonder;
 import io.github.n252g2.beyonder.item.BeyonderPotionItem;
 import io.github.n252g2.beyonder.item.RevolverItem;
@@ -74,8 +77,9 @@ public final class Equipment {
             this.y = y;
         }
 
-        public String label() {
-            return label;
+        /** The slot's name, as the player's language has it. */
+        public Component label() {
+            return Component.translatableWithFallback("slot.beyonder." + name().toLowerCase(Locale.ROOT), label);
         }
 
         public ResourceLocation icon() {

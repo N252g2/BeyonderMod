@@ -44,7 +44,7 @@ public final class TingenAmbience {
 
         if (crimson && night > 0.6F && !crimsonAnnounced) {
             crimsonAnnounced = true;
-            player.displayClientMessage(Component.literal("The moon turns crimson. Something stirs in Tingen tonight.")
+            player.displayClientMessage(Component.translatable("message.beyonder.crimson_night")
                     .withStyle(ChatFormatting.DARK_RED), true);
         } else if (night < 0.2F) {
             crimsonAnnounced = false;

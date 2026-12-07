@@ -1,0 +1,105 @@
+"""Checks that every translation key the mod uses has an English line in en_us.json.
+
+Run from the repo root:  python3 tools/check_lang.py
+Exits non-zero (and lists the keys) if any are missing. CI runs it before building.
+
+Keys come from three places:
+  * string literals in the Java sources that look like Beyonder keys
+    (message.beyonder.x, tooltip.beyonder.x, screen.beyonder.x and so on);
+  * keys the code builds from ids: abilities (ability.beyonder.<id>), Sequence names
+    (pathway.beyonder.<pathway>.<n>), acting hints for implemented Sequences, enum labels
+    (slots, appearance, backgrounds), compass points and distances;
+  * every registered block and item (block.beyonder.x / item.beyonder.x).
+"""
+import glob
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+JAVA = os.path.join(ROOT, "src", "main", "java")
+LANG = os.path.join(ROOT, "src", "main", "resources", "assets", "beyonder", "lang", "en_us.json")
+
+PREFIXES = ("message", "tooltip", "screen", "hud", "command", "ability", "pathway", "acting", "quality",
+            "slot", "appearance", "background", "vision", "marker", "direction", "distance", "key")
+
+
+def java_sources():
+    out = {}
+    for path in glob.glob(os.path.join(JAVA, "**", "*.java"), recursive=True):
+        with open(path, encoding="utf-8") as f:
+            out[os.path.relpath(path, ROOT)] = f.read()
+    return out
+
+
+def literal_keys(src):
+    pattern = re.compile(r'"((?:%s)\.beyonder\.[a-z0-9_.]*[a-z0-9_])"' % "|".join(PREFIXES))
+    keys = set()
+    for text in src.values():
+        for k in pattern.findall(text):
+            if not k.endswith("."):
+                keys.add(k)
+    return keys
+
+
+def built_keys(src):
+    keys = set()
+    every = "\n".join(src.values())
+    # abilities: super("card_throw", Pathway.SEER, 8, ...)
+    for ability in re.findall(r'super\("([a-z0-9_]+)",\s*Pathway\.[A-Z_]+,\s*\d', every):
+        keys.add(f"ability.beyonder.{ability}")
+    # pathways: NAME("id", colour, List.of(names...), lowestImplemented, spiritVisionFrom)
+    pathway_src = src[os.path.join("src", "main", "java", "io", "github", "n252g2", "beyonder", "core", "Pathway.java")]
+    for pid, names, lowest in re.findall(r'[A-Z_]+\("([a-z_]+)",\s*0x[0-9A-Fa-f]+,\s*List\.of\(([^)]*)\),\s*(\d+|Pathway\.MORTAL)',
+                                         pathway_src, re.S):
+        count = len(re.findall(r'"[^"]+"', names))
+        for i in range(count):
+            keys.add(f"pathway.beyonder.{pid}.{9 - i}")
+        if lowest.isdigit():
+            for seq in range(int(lowest), 10):
+                keys.add(f"acting.beyonder.{pid}.{seq}")
+    keys.add("pathway.beyonder.mortal")
+    for q in ("rough", "ordinary", "fine", "perfect"):
+        keys.add(f"quality.beyonder.{q}")
+    for d in ("east", "south_east", "south", "south_west", "west", "north_west", "north", "north_east"):
+        keys.add(f"direction.beyonder.{d}")
+    for d in ("very_close", "nearby", "some_way", "far"):
+        keys.add(f"distance.beyonder.{d}")
+    for phase in range(1, 5):
+        keys.add(f"command.beyonder.city.phase.{phase}")
+    return keys
+
+
+def registered_keys(src):
+    keys = set()
+    every = "\n".join(src.values())
+    for name in re.findall(r'register(?:Item|SimpleBlockItem)\("([a-z0-9_]+)"', every):
+        keys.add(("item", name))
+    for name in re.findall(r'register(?:Block|SimpleBlock)\("([a-z0-9_]+)"', every):
+        keys.add(("block", name))
+    for name in re.findall(r'(?:ingredient|formula|clothing)\("([a-z0-9_]+)"', every):
+        keys.add(("item", name))
+    return keys
+
+
+def main():
+    src = java_sources()
+    lang = json.load(open(LANG, encoding="utf-8"))
+    wanted = literal_keys(src) | built_keys(src)
+    missing = sorted(k for k in wanted if k not in lang)
+    for kind, name in sorted(registered_keys(src)):
+        if f"item.beyonder.{name}" not in lang and f"block.beyonder.{name}" not in lang:
+            missing.append(f"{kind}.beyonder.{name}")
+    empty = sorted(k for k, v in lang.items() if not str(v).strip())
+    if missing or empty:
+        for k in missing:
+            print("missing:", k)
+        for k in empty:
+            print("empty:", k)
+        sys.exit(1)
+    print(f"lang ok: {len(wanted)} keys used in code, {len(lang)} lines in en_us.json")
+
+
+if __name__ == "__main__":
+    main()

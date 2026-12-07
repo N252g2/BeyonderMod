@@ -1,5 +1,7 @@
 package io.github.n252g2.beyonder.item;
 
+import io.github.n252g2.beyonder.core.PlayerAnim;
+import io.github.n252g2.beyonder.core.EquipmentRules;
 import io.github.n252g2.beyonder.core.BeyonderData;
 import io.github.n252g2.beyonder.core.Acting;
 import io.github.n252g2.beyonder.core.Beyonders;
@@ -14,6 +16,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -53,14 +56,13 @@ public class PendulumItem extends Item {
         }
         BeyonderData data = Beyonders.get(sp);
         if (data.pathway() != Pathway.SEER && !sp.isCreative()) {
-            sp.displayClientMessage(Component.literal("The pendulum hangs still. Divination needs a Seer's spirit.")
+            sp.displayClientMessage(Component.translatable("message.beyonder.pendulum.not_seer")
                     .withStyle(ChatFormatting.GRAY), true);
             return InteractionResultHolder.fail(stack);
         }
         Component customName = stack.get(DataComponents.CUSTOM_NAME);
         if (customName == null) {
-            sp.displayClientMessage(Component.literal("Ask a question first: rename the pendulum in an anvil "
-                    + "(a player's name, \"village\", \"home\" or an ore like \"diamond\").").withStyle(ChatFormatting.GRAY), false);
+            sp.displayClientMessage(Component.translatable("message.beyonder.pendulum.ask").withStyle(ChatFormatting.GRAY), false);
             return InteractionResultHolder.fail(stack);
         }
         if (!Beyonders.trySpend(sp, COST)) {
@@ -70,7 +72,7 @@ public class PendulumItem extends Item {
         String question = customName.getString().trim();
         divine(sp, data, question);
         Acting.perform(sp, SeerPathway.DIVINE_PENDULUM);
-        io.github.n252g2.beyonder.core.EquipmentRules.anim(sp, io.github.n252g2.beyonder.core.PlayerAnim.CAST, io.github.n252g2.beyonder.core.PlayerAnim.CAST_DIVINE, true);
+        EquipmentRules.anim(sp, PlayerAnim.CAST, PlayerAnim.CAST_DIVINE, true);
         return InteractionResultHolder.consume(stack);
     }
 
@@ -84,14 +86,14 @@ public class PendulumItem extends Item {
         float failChance = 0.04F * (sequence - 6); // 12% at Sequence 9, 4% at Sequence 7
         float errorDegrees = 6.0F * (sequence - 5); // +-24 deg at Sequence 9, +-12 at Sequence 7
         if (player.getRandom().nextFloat() < failChance) {
-            player.displayClientMessage(Component.literal("The pendulum circles without purpose. Your spirit is clouded.")
+            player.displayClientMessage(Component.translatable("message.beyonder.pendulum.clouded")
                     .withStyle(ChatFormatting.DARK_PURPLE), true);
             return;
         }
 
         Vec3 target = find(player, level, question.toLowerCase(Locale.ROOT));
         if (target == null) {
-            player.displayClientMessage(Component.literal("The pendulum hangs still. \"" + question + "\" is beyond its reach.")
+            player.displayClientMessage(Component.translatable("message.beyonder.pendulum.beyond", question)
                     .withStyle(ChatFormatting.GRAY), true);
             return;
         }
@@ -110,15 +112,15 @@ public class PendulumItem extends Item {
         double surface = surfaceY(level, mx, mz, from.y);
         PacketDistributor.sendToPlayer(player, new SpiritMarkerPayload(mx, surface, mz, question, 0xFFC860));
 
-        String depth = "";
+        MutableComponent message = Component.translatable("message.beyonder.pendulum.swings", compass(angle), howFar(distance));
         if (distance < 160) {
             int below = (int) Math.round(surfaceY(level, target.x, target.z, target.y) - target.y);
             if (below > 4) {
-                depth = " It lies " + below + " blocks below the surface.";
+                message.append(" ").append(Component.translatable("message.beyonder.pendulum.depth", below));
             }
         }
-        player.displayClientMessage(Component.literal("The pendulum swings " + compass(angle) + ". The answer lies "
-                + howFar(distance) + "." + depth + " Open your Spirit Vision to follow it.").withStyle(ChatFormatting.GOLD), false);
+        message.append(" ").append(Component.translatable("message.beyonder.pendulum.follow"));
+        player.displayClientMessage(message.withStyle(ChatFormatting.GOLD), false);
     }
 
     /** The surface height at a spot, if that chunk is loaded; otherwise the fallback. */
@@ -166,30 +168,22 @@ public class PendulumItem extends Item {
         return best == null ? null : Vec3.atCenterOf(best);
     }
 
-    private static String compass(double angle) {
+    private static Component compass(double angle) {
         // Minecraft: +x east, +z south.
-        String[] names = {"east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"};
+        String[] names = {"east", "south_east", "south", "south_west", "west", "north_west", "north", "north_east"};
         int index = Math.floorMod(Math.round((float) (angle / (Math.PI / 4))), 8);
-        return names[index];
+        return Component.translatable("direction.beyonder." + names[index]);
     }
 
-    private static String howFar(double distance) {
-        if (distance < 24) {
-            return "very close";
-        }
-        if (distance < 100) {
-            return "nearby";
-        }
-        if (distance < 500) {
-            return "some way off";
-        }
-        return "far away";
+    private static Component howFar(double distance) {
+        String key = distance < 24 ? "very_close" : distance < 100 ? "nearby" : distance < 500 ? "some_way" : "far";
+        return Component.translatable("distance.beyonder." + key);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal("Seer divination. Costs " + Mth.floor(COST) + " Spirituality.").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("Rename it in an anvil to ask: a player, \"village\", \"home\", \"diamond\"...")
+        tooltip.add(Component.translatable("tooltip.beyonder.spirit_pendulum", Mth.floor(COST)).withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.translatable("tooltip.beyonder.spirit_pendulum.ask")
                 .withStyle(ChatFormatting.GRAY));
     }
 }

@@ -1,5 +1,7 @@
 package io.github.n252g2.beyonder.client;
 
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.ChatFormatting;
 import io.github.n252g2.beyonder.core.Equipment;
 import io.github.n252g2.beyonder.core.EquipmentMenuSlot;
 import io.github.n252g2.beyonder.net.EquipActionPayload;
@@ -32,7 +34,7 @@ public class BeyonderInventoryScreen extends AbstractContainerScreen<InventoryMe
     private Button clothesButton;
 
     public BeyonderInventoryScreen(Player player) {
-        super(player.inventoryMenu, player.getInventory(), Component.literal("Inventory"));
+        super(player.inventoryMenu, player.getInventory(), Component.translatable("container.inventory"));
         this.player = player;
         this.imageWidth = 176;
         this.imageHeight = 166;
@@ -49,13 +51,13 @@ public class BeyonderInventoryScreen extends AbstractContainerScreen<InventoryMe
                     PacketDistributor.sendToServer(new EquipActionPayload(EquipActionPayload.TOGGLE_CLOTHES));
                 })
                 .bounds(leftPos + LEFT[0], topPos + LEFT[3] + 3, LEFT[2] - LEFT[0], 14)
-                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
-                        "Show your clothing instead of the armour worn over it. Armour still protects you.")))
+                .tooltip(Tooltip.create(Component.translatable("screen.beyonder.inventory.clothes_over_armour.tooltip")))
                 .build());
     }
 
     private Component clothesLabel() {
-        return Component.literal(Equipment.get(player).clothesOverArmour() ? "Clothes ✔" : "Clothes");
+        return Component.translatable(Equipment.get(player).clothesOverArmour()
+                ? "screen.beyonder.inventory.clothes_over_armour.on" : "screen.beyonder.inventory.clothes_over_armour");
     }
 
     @Override
@@ -81,30 +83,30 @@ public class BeyonderInventoryScreen extends AbstractContainerScreen<InventoryMe
     @Override
     protected void renderTooltip(GuiGraphics g, int mouseX, int mouseY) {
         if (menu.getCarried().isEmpty() && hoveredSlot instanceof EquipmentMenuSlot slot && !slot.hasItem()) {
-            g.renderComponentTooltip(font, List.of(Component.literal(slot.kind().label()),
-                    Component.literal(hint(slot.kind())).withStyle(net.minecraft.ChatFormatting.GRAY)), mouseX, mouseY);
+            g.renderComponentTooltip(font, List.of(slot.kind().label(),
+                    hint(slot.kind()).copy().withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
             return;
         }
         if (menu.getCarried().isEmpty() && hoveredSlot != null && hoveredSlot.index == 45 && !hoveredSlot.hasItem()) {
-            g.renderComponentTooltip(font, List.of(Component.literal("Sidearm / off hand"),
-                    Component.literal("A second weapon, drawn with your main one.").withStyle(net.minecraft.ChatFormatting.GRAY),
-                    Component.literal("Or anything you'd hold in your off hand.").withStyle(net.minecraft.ChatFormatting.GRAY)),
+            g.renderComponentTooltip(font, List.of(Component.translatable("slot.beyonder.sidearm"),
+                    Component.translatable("slot.beyonder.sidearm.hint").withStyle(ChatFormatting.GRAY),
+                    Component.translatable("slot.beyonder.sidearm.hint2").withStyle(ChatFormatting.GRAY)),
                     mouseX, mouseY);
             return;
         }
         super.renderTooltip(g, mouseX, mouseY);
     }
 
-    private static String hint(Equipment.Slot kind) {
+    private static Component hint(Equipment.Slot kind) {
         return switch (kind) {
-            case WEAPON -> "Draw with " + EquipmentClient.DRAW.getTranslatedKeyMessage().getString()
-                    + ", swap with the sidearm with " + EquipmentClient.SWAP.getTranslatedKeyMessage().getString() + ".";
-            case AMMO_1, AMMO_2 -> "Rounds and arrows. Reloads take from here first.";
-            case BELT_1 -> "Potions or food. Use with " + EquipmentClient.BELT[0].getTranslatedKeyMessage().getString() + ".";
-            case BELT_2 -> "Potions or food. Use with " + EquipmentClient.BELT[1].getTranslatedKeyMessage().getString() + ".";
-            case BELT_3 -> "Potions or food. Use with " + EquipmentClient.BELT[2].getTranslatedKeyMessage().getString() + ".";
-            case ARTIFACT -> "A worn Sealed Artifact. Mind its drawback.";
-            default -> "Worn under armour.";
+            case WEAPON -> Component.translatable("slot.beyonder.weapon.hint", EquipmentClient.DRAW.getTranslatedKeyMessage(),
+                    EquipmentClient.SWAP.getTranslatedKeyMessage());
+            case AMMO_1, AMMO_2 -> Component.translatable("slot.beyonder.ammo.hint");
+            case BELT_1 -> Component.translatable("slot.beyonder.belt.hint", EquipmentClient.BELT[0].getTranslatedKeyMessage());
+            case BELT_2 -> Component.translatable("slot.beyonder.belt.hint", EquipmentClient.BELT[1].getTranslatedKeyMessage());
+            case BELT_3 -> Component.translatable("slot.beyonder.belt.hint", EquipmentClient.BELT[2].getTranslatedKeyMessage());
+            case ARTIFACT -> Component.translatable("slot.beyonder.artifact.hint");
+            default -> Component.translatable("slot.beyonder.clothing.hint");
         };
     }
 
@@ -132,11 +134,11 @@ public class BeyonderInventoryScreen extends AbstractContainerScreen<InventoryMe
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        g.drawString(font, "Crafting", 97, 6, MUTED, false);
-        g.drawString(font, "Clothing", LEFT[0] + 3, -10, GOLD, false);
-        g.drawString(font, "Kit", RIGHT[0] + 3, -10, GOLD, false);
-        g.drawString(font, "Arms", 78, 54, MUTED, false);
-        g.drawString(font, "Ammo", 128, 54, MUTED, false);
+        g.drawString(font, Component.translatable("container.crafting"), 97, 6, MUTED, false);
+        g.drawString(font, Component.translatable("screen.beyonder.inventory.clothing"), LEFT[0] + 3, -10, GOLD, false);
+        g.drawString(font, Component.translatable("screen.beyonder.inventory.kit"), RIGHT[0] + 3, -10, GOLD, false);
+        g.drawString(font, Component.translatable("screen.beyonder.inventory.arms"), 78, 54, MUTED, false);
+        g.drawString(font, Component.translatable("screen.beyonder.inventory.ammo"), 128, 54, MUTED, false);
         String keys = EquipmentClient.DRAW.getTranslatedKeyMessage().getString() + " draw  "
                 + EquipmentClient.SWAP.getTranslatedKeyMessage().getString() + " swap";
         g.drawString(font, keys, RIGHT[0] + 2, RIGHT[3] + 4, MUTED, false);

@@ -1,6 +1,8 @@
 package io.github.n252g2.beyonder.core;
 
+import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.network.chat.Component;
 
 /**
  * The life a character led in Tingen before the story begins. Each gives a small, lasting perk
@@ -42,16 +44,27 @@ public enum Background {
         return id;
     }
 
-    public String title() {
-        return title;
+    public Component title() {
+        return Component.translatableWithFallback("background.beyonder." + id, title);
     }
 
-    public String story() {
-        return story;
+    public Component story() {
+        return Component.translatableWithFallback("background.beyonder." + id + ".story", story);
     }
 
-    public List<String> perks() {
-        return perks;
+    public List<Component> perks() {
+        List<Component> list = new ArrayList<>();
+        for (int i = 0; i < perks.size(); i++) {
+            list.add(Component.translatableWithFallback("background.beyonder." + id + ".perk." + i, perks.get(i)));
+        }
+        return list;
+    }
+
+    /** The English text (title, story, then perks), for the lang file generator. */
+    public List<String> english() {
+        List<String> list = new ArrayList<>(List.of(title, story));
+        list.addAll(perks);
+        return list;
     }
 
     public static Background byId(String id) {

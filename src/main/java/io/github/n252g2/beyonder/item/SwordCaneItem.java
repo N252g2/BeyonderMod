@@ -50,7 +50,7 @@ public class SwordCaneItem extends SwordItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal(isDrawn(stack) ? "Blade drawn." : "Blade sheathed.").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("Use to draw or sheathe the hidden blade.").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable(isDrawn(stack) ? "tooltip.beyonder.sword_cane.drawn" : "tooltip.beyonder.sword_cane.sheathed").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.translatable("tooltip.beyonder.sword_cane").withStyle(ChatFormatting.GRAY));
     }
 }

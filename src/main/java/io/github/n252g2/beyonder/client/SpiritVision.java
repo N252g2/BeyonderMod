@@ -1,5 +1,6 @@
 package io.github.n252g2.beyonder.client;
 
+import io.github.n252g2.beyonder.core.Pathway;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -90,7 +91,7 @@ public final class SpiritVision {
             return true;
         }
         BeyonderSyncPayload self = ClientInbox.get(player.getId());
-        return self != null && "seer".equals(self.pathway()) && self.spirituality() >= 2.0F;
+        return self != null && Pathway.byId(self.pathway()).hasSpiritVision(self.sequence()) && self.spirituality() >= 2.0F;
     }
 
     static void toggle(Minecraft mc) {
@@ -100,10 +101,9 @@ public final class SpiritVision {
         }
         if (!active && !canOpen(player)) {
             BeyonderSyncPayload self = ClientInbox.get(player.getId());
-            boolean seer = self != null && "seer".equals(self.pathway());
-            player.displayClientMessage(Component.literal(seer
-                    ? "Your Spirituality is too low to open your Spirit Vision."
-                    : "You have no Spirit Vision. Only a Seer can open it.").withStyle(ChatFormatting.GRAY), true);
+            boolean has = self != null && Pathway.byId(self.pathway()).hasSpiritVision(self.sequence());
+            player.displayClientMessage(Component.translatable(has ? "message.beyonder.spirit_vision.low"
+                    : "message.beyonder.spirit_vision.none").withStyle(ChatFormatting.GRAY), true);
             return;
         }
         active = !active;

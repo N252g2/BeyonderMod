@@ -9,6 +9,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -75,7 +76,7 @@ public class BrewingScreen extends Screen {
     private final List<float[]> steam = new ArrayList<>();
 
     public BrewingScreen(Formula formula, int nonce) {
-        super(Component.literal("Brewing"));
+        super(Component.translatable("screen.beyonder.brewing"));
         this.formula = formula;
         this.nonce = nonce;
         this.random = RandomSource.create(nonce);
@@ -184,7 +185,7 @@ public class BrewingScreen extends Screen {
                     progress += 1.0F / Formula.HEAT_TICKS;
                 }
                 if (progress >= 1.0F) {
-                    say("The water is ready. Add the first ingredient.", GOLD);
+                    say(I18n.get("screen.beyonder.brewing.ready"), GOLD);
                     sound(SoundEvents.BREWING_STAND_BREW, 1.2F, 0.5F);
                     startAdd();
                 }
@@ -204,7 +205,7 @@ public class BrewingScreen extends Screen {
                         phaseTicks = 0;
                         progress = 0.0F;
                         bandBase = 0.2F;
-                        say("Ease off the bellows. Let it settle.", GOLD);
+                        say(I18n.get("screen.beyonder.brewing.ease"), GOLD);
                     }
                 }
             }
@@ -249,7 +250,7 @@ public class BrewingScreen extends Screen {
             gained = 1;
         } else {
             stability -= 0.16F;
-            say("Too early or too late. The flask shudders!", 0xFFE0604A);
+            say(I18n.get("screen.beyonder.brewing.mistimed"), 0xFFE0604A);
             sound(SoundEvents.GLASS_HIT, 0.6F, 0.9F);
             zoneCenter = 0.22F + random.nextFloat() * 0.56F;
             if (stability <= 0.0F) {
@@ -259,12 +260,12 @@ public class BrewingScreen extends Screen {
         }
         if (!inBand) {
             gained--;
-            say(heat > bandCenter ? "In it goes, but the flask was too hot." : "In it goes, but the flask was too cold.", 0xFFE0A84A);
+            say(I18n.get(heat > bandCenter ? "screen.beyonder.brewing.too_hot" : "screen.beyonder.brewing.too_cold"), 0xFFE0A84A);
         } else if (gained == 2) {
-            say("Perfect!", 0xFFB894FF);
+            say(I18n.get("screen.beyonder.brewing.perfect"), 0xFFB894FF);
             sound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.4F, 0.9F);
         } else {
-            say("Good.", 0xFFB8E0A0);
+            say(I18n.get("screen.beyonder.brewing.good"), 0xFFB8E0A0);
         }
         points += Math.max(0, gained);
         sound(SoundEvents.BOTTLE_FILL, 1.0F + step * 0.1F, 0.8F);
@@ -438,7 +439,7 @@ public class BrewingScreen extends Screen {
         g.fill(x0 + W - 1, y0, x0 + W, y0 + H, BRASS);
         g.fill(x0 + 3, y0 + 3, x0 + W - 3, y0 + 4, 0x608A7140);
 
-        String title = "Brewing: " + Component.translatable(formula.result().getDescriptionId()).getString();
+        String title = I18n.get("screen.beyonder.brewing.title", I18n.get(formula.result().getDescriptionId()));
         g.drawCenteredString(font, title, x0 + W / 2, y0 + 8, GOLD);
         g.drawCenteredString(font, phaseText(), x0 + W / 2, y0 + 20, MUTED);
 
@@ -457,34 +458,34 @@ public class BrewingScreen extends Screen {
         }
 
         if (flashTicks > 0 || phase == Phase.DONE || phase == Phase.FAILED) {
-            String text = phase == Phase.DONE ? qualityText() : phase == Phase.FAILED ? "The flask cracks!" : flash;
+            String text = phase == Phase.DONE ? qualityText() : phase == Phase.FAILED ? I18n.get("screen.beyonder.brewing.cracks") : flash;
             int color = phase == Phase.DONE ? 0xFFB894FF : phase == Phase.FAILED ? 0xFFE0604A : flashColor;
             int alpha = phase == Phase.DONE || phase == Phase.FAILED ? 255 : (int) (255 * Math.min(1.0F, flashTicks / 10.0F));
             g.drawCenteredString(font, text, x0 + W / 2, y0 + 58, (alpha << 24) | (color & 0xFFFFFF));
         }
 
-        g.drawCenteredString(font, "Hold SPACE / right mouse: bellows   ·   Click / ENTER: add   ·   ESC: abandon",
+        g.drawCenteredString(font, I18n.get("screen.beyonder.brewing.controls"),
                 x0 + W / 2, y0 + H - 14, 0xFF6E6658);
     }
 
     private String phaseText() {
         return switch (phase) {
-            case HEAT -> "Warm the water. Keep the heat in the gold band.";
-            case ADD -> "Add " + steps.get(step).count() + " × " + steps.get(step).stack().getHoverName().getString()
-                    + " when the marker is in the gold.";
-            case DISSOLVE -> "Hold the heat while it dissolves.";
-            case SETTLE -> "Let it settle. Keep the heat low.";
-            case DONE -> "The potion is ready.";
-            case FAILED -> "The ingredients are lost.";
+            case HEAT -> I18n.get("screen.beyonder.brewing.phase.heat");
+            case ADD -> I18n.get("screen.beyonder.brewing.phase.add", steps.get(step).count(),
+                    steps.get(step).stack().getHoverName().getString());
+            case DISSOLVE -> I18n.get("screen.beyonder.brewing.phase.dissolve");
+            case SETTLE -> I18n.get("screen.beyonder.brewing.phase.settle");
+            case DONE -> I18n.get("screen.beyonder.brewing.phase.done");
+            case FAILED -> I18n.get("screen.beyonder.brewing.phase.failed");
         };
     }
 
     private String qualityText() {
         return switch (quality) {
-            case 0 -> "Rough brew";
-            case 2 -> "Fine brew";
-            case 3 -> "Perfect brew!";
-            default -> "Ordinary brew";
+            case 0 -> I18n.get("screen.beyonder.brewing.quality.rough");
+            case 2 -> I18n.get("screen.beyonder.brewing.quality.fine");
+            case 3 -> I18n.get("screen.beyonder.brewing.quality.perfect");
+            default -> I18n.get("screen.beyonder.brewing.quality.ordinary");
         };
     }
 
@@ -511,7 +512,7 @@ public class BrewingScreen extends Screen {
 
     private void drawThermometer(GuiGraphics g, int x, int y, float h, float band) {
         int height = 96;
-        g.drawCenteredString(font, "Heat", x + 5, y - 11, MUTED);
+        g.drawCenteredString(font, I18n.get("screen.beyonder.brewing.heat"), x + 5, y - 11, MUTED);
         g.fill(x - 1, y - 1, x + 11, y + height + 1, BRASS);
         g.fill(x, y, x + 10, y + height, 0xFF0E0C12);
         float half = bandHalf(formula);
@@ -534,7 +535,7 @@ public class BrewingScreen extends Screen {
 
     private void drawStability(GuiGraphics g, int x, int y, float st) {
         int height = 96;
-        g.drawCenteredString(font, "Stability", x + 5, y - 11, MUTED);
+        g.drawCenteredString(font, I18n.get("screen.beyonder.brewing.stability"), x + 5, y - 11, MUTED);
         g.fill(x - 1, y - 1, x + 11, y + height + 1, BRASS);
         g.fill(x, y, x + 10, y + height, 0xFF0E0C12);
         int color = st > 0.6F ? 0xFF6FB36A : st > 0.3F ? 0xFFD8A23A : 0xFFC8302C;

@@ -27,6 +27,6 @@ public class CrimsonGreatswordItem extends SwordItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal("Its cuts fester: a chance to wither what it strikes.").withStyle(ChatFormatting.DARK_RED));
+        tooltip.add(Component.translatable("tooltip.beyonder.crimson_greatsword").withStyle(ChatFormatting.DARK_RED));
     }
 }

@@ -107,28 +107,23 @@ public final class CityBuilder extends SavedData {
         setDirty();
     }
 
-    public String status(MinecraftServer server) {
+    public Component status(MinecraftServer server) {
         try {
             CityData c = CityData.load(server, city);
             int total = c.chunksX * c.chunksZ;
             if (!active) {
-                return built ? "The city of " + c.name + " is built (streets at y=" + (oy + c.street) + ")."
-                        : "No city is being built.";
+                return built ? Component.translatable("command.beyonder.city.built", c.name, oy + c.street)
+                        : Component.translatable("command.beyonder.city.idle");
             }
-            String what = switch (phase) {
-                case 1 -> "laying blocks";
-                case 2 -> "pouring water and joining stairs, fences and walls";
-                case 3 -> "easing the land around the city";
-                default -> "writing signs";
-            };
+            Component what = Component.translatable("command.beyonder.city.phase." + Math.min(phase, 4));
             if (phase == 3) {
                 long ring = (long) (c.w + 2 * BORDER) * (c.d + 2 * BORDER);
-                return String.format("Building %s: %s, %d%%.", c.name, what, (int) (chunk * 100L / ring));
+                return Component.translatable("command.beyonder.city.progress", c.name, what, (int) (chunk * 100L / ring));
             }
-            return String.format("Building %s: %s, %d%% (%d of %d columns, %,d blocks placed).", c.name, what,
-                    chunk * 100 / Math.max(1, total), chunk, total, placed);
+            return Component.translatable("command.beyonder.city.progress_blocks", c.name, what,
+                    chunk * 100 / Math.max(1, total), chunk, total, String.format("%,d", placed));
         } catch (Exception e) {
-            return "City data could not be read: " + e.getMessage();
+            return Component.translatable("command.beyonder.city.unreadable", String.valueOf(e.getMessage()));
         }
     }
 
@@ -144,7 +139,7 @@ public final class CityBuilder extends SavedData {
             LOG.error("City building stopped", e);
             b.active = false;
             b.setDirty();
-            server.getPlayerList().broadcastSystemMessage(Component.literal("City building stopped: " + e), false);
+            server.getPlayerList().broadcastSystemMessage(Component.translatable("command.beyonder.city.stopped", e.toString()), false);
         }
     }
 
@@ -322,7 +317,7 @@ public final class CityBuilder extends SavedData {
             LOG.info("City test: done, stopping the server");
             server.halt(false);
         }
-        server.getPlayerList().broadcastSystemMessage(Component.literal("The city of " + c.name + " is finished."), false);
+        server.getPlayerList().broadcastSystemMessage(Component.translatable("command.beyonder.city.finished", c.name), false);
     }
 
     public BlockPos mark(MinecraftServer server, String name) {

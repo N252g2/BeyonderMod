@@ -1,5 +1,6 @@
 package io.github.n252g2.beyonder.server.city;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -36,17 +37,17 @@ public final class CityCommand {
                                                         IntegerArgumentType.getInteger(ctx, "streetY")))))))
                 .then(Commands.literal("status").executes(ctx -> {
                     MinecraftServer server = ctx.getSource().getServer();
-                    ctx.getSource().sendSuccess(() -> Component.literal(CityBuilder.get(server).status(server)), false);
+                    ctx.getSource().sendSuccess(() -> CityBuilder.get(server).status(server), false);
                     return 1;
                 }))
                 .then(Commands.literal("pause").requires(s -> s.hasPermission(2)).executes(ctx -> {
                     CityBuilder.get(ctx.getSource().getServer()).pause();
-                    ctx.getSource().sendSuccess(() -> Component.literal("City building paused."), true);
+                    ctx.getSource().sendSuccess(() -> Component.translatable("command.beyonder.city.paused"), true);
                     return 1;
                 }))
                 .then(Commands.literal("resume").requires(s -> s.hasPermission(2)).executes(ctx -> {
                     CityBuilder.get(ctx.getSource().getServer()).resume();
-                    ctx.getSource().sendSuccess(() -> Component.literal("City building resumed."), true);
+                    ctx.getSource().sendSuccess(() -> Component.translatable("command.beyonder.city.resumed"), true);
                     return 1;
                 }))
                 .then(Commands.literal("goto").requires(s -> s.hasPermission(2))
@@ -68,21 +69,20 @@ public final class CityCommand {
         try {
             CityBuilder.get(server).start(server, "tingen", x, y, z);
         } catch (Exception e) {
-            ctx.getSource().sendFailure(Component.literal("Could not start the city: " + e.getMessage()));
+            ctx.getSource().sendFailure(Component.translatable("command.beyonder.city.cannot_start", String.valueOf(e.getMessage())));
             return 0;
         }
-        ctx.getSource().sendSuccess(() -> Component.literal("Building Tingen around " + x + ", " + z + " with its streets at y="
-                + y + ". This takes a few minutes; /beyonder city status shows progress."), true);
+        ctx.getSource().sendSuccess(() -> Component.translatable("command.beyonder.city.started", x, z, y), true);
         return 1;
     }
 
-    private static int go(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+    private static int go(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         MinecraftServer server = ctx.getSource().getServer();
         String name = StringArgumentType.getString(ctx, "place");
         BlockPos p = CityBuilder.get(server).mark(server, name);
         if (p == null) {
-            ctx.getSource().sendFailure(Component.literal("No place called " + name));
+            ctx.getSource().sendFailure(Component.translatable("command.beyonder.city.no_place", name));
             return 0;
         }
         player.teleportTo(server.overworld(), p.getX() + 0.5, p.getY(), p.getZ() + 0.5, player.getYRot(), player.getXRot());

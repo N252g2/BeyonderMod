@@ -42,16 +42,16 @@ public class DeathKnellItem extends RevolverItem {
                 && Beyonders.trySpend(player, SPIRITUALITY_COST);
         if (!paid && !player.isCreative()) {
             player.hurt(player.damageSources().magic(), 2.0F);
-            player.displayClientMessage(Component.literal("The knell takes its toll from you.")
+            player.displayClientMessage(Component.translatable("message.beyonder.death_knell.toll")
                     .withStyle(ChatFormatting.DARK_RED), true);
         }
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal("Sealed Artifact").withStyle(ChatFormatting.DARK_PURPLE));
-        tooltip.add(Component.literal("Every shot finds a weakness and lands as a fatal blow.").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal("Price: 4 Spirituality a shot, or your blood.").withStyle(ChatFormatting.DARK_RED));
+        tooltip.add(Component.translatable("tooltip.beyonder.sealed_artifact").withStyle(ChatFormatting.DARK_PURPLE));
+        tooltip.add(Component.translatable("tooltip.beyonder.death_knell").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.beyonder.death_knell.price").withStyle(ChatFormatting.DARK_RED));
         super.appendHoverText(stack, context, tooltip, flag);
     }
 }

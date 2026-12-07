@@ -1,5 +1,6 @@
 package io.github.n252g2.beyonder.client;
 
+import net.minecraft.network.chat.Component;
 import io.github.n252g2.beyonder.net.ClientInbox;
 import io.github.n252g2.beyonder.net.PotionVisionPayload;
 import java.util.List;
@@ -227,7 +228,7 @@ public final class PotionVision {
         if (!dark() && t > PotionVisionPayload.CLIMAX_TICKS + 8 && t < PotionVisionPayload.LENGTH_TICKS) {
             float life = t - PotionVisionPayload.CLIMAX_TICKS - 8;
             int a = Mth.clamp((int) (Mth.sin(life / 52.0F * Mth.PI) * 230), 4, 255);
-            g.drawCenteredString(font, kind == PotionVisionPayload.AWAKEN ? "You see." : "You see further.",
+            g.drawCenteredString(font, Component.translatable(kind == PotionVisionPayload.AWAKEN ? "vision.beyonder.awaken" : "vision.beyonder.advance"),
                     w / 2, h / 2 + 30, (a << 24) | 0xF2E6C8);
         }
     }

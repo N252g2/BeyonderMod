@@ -70,9 +70,15 @@ public final class Characters {
             }
         }
         applyPerks(player);
-        if (!created(player)) {
+        if (created(player)) {
+            // characters made before names were registered take theirs now, if nobody beat them to it
+            CharacterNames names = CharacterNames.get(player.server);
+            if (!names.takenByOther(get(player).name(), player.getUUID())) {
+                names.claim(get(player).name(), player.getUUID());
+            }
+        } else {
             HELD.put(player.getUUID(), player.position());
-            player.displayClientMessage(Component.literal("Before you step into Tingen, tell us who you are.")
+            player.displayClientMessage(Component.translatable("message.beyonder.character.make")
                     .withStyle(ChatFormatting.GOLD), false);
         }
         player.refreshDisplayName();
@@ -107,9 +113,9 @@ public final class Characters {
             return;
         }
         String name = request.name().trim().replaceAll("\\s+", " ");
-        String problem = nameProblem(player, name);
+        Component problem = nameProblem(player, name);
         if (problem != null) {
-            player.displayClientMessage(Component.literal(problem).withStyle(ChatFormatting.RED), false);
+            player.displayClientMessage(problem.copy().withStyle(ChatFormatting.RED), false);
             sync(player); // reopens the creator with the problem shown
             return;
         }
@@ -118,6 +124,7 @@ public final class Characters {
             background = Background.HISTORY_GRADUATE;
         }
         data.create(name, background, Appearance.sanitize(request.appearance()));
+        CharacterNames.get(player.server).claim(name, player.getUUID());
         player.setData(BeyonderAttachments.CHARACTER, data);
         HELD.remove(player.getUUID());
 
@@ -131,23 +138,26 @@ public final class Characters {
                 SoundSource.PLAYERS, 0.6F, 1.2F);
         player.serverLevel().sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(),
                 20, 0.4, 0.8, 0.4, 0.02);
-        player.displayClientMessage(Component.literal("Welcome to Tingen, " + name + ".").withStyle(ChatFormatting.GOLD), false);
-        player.server.getPlayerList().broadcastSystemMessage(Component.literal(name + " (" + player.getGameProfile().getName()
-                + ") has arrived in Tingen.").withStyle(ChatFormatting.GRAY), false);
+        player.displayClientMessage(Component.translatable("message.beyonder.character.welcome", name).withStyle(ChatFormatting.GOLD), false);
+        player.server.getPlayerList().broadcastSystemMessage(Component.translatable("message.beyonder.character.arrived", name,
+                player.getGameProfile().getName()).withStyle(ChatFormatting.GRAY), false);
     }
 
     /** Why a name can't be used, or null if it can. */
-    public static String nameProblem(Player player, String name) {
+    public static Component nameProblem(Player player, String name) {
         if (name.length() < 2 || name.length() > 24) {
-            return "A name must be between 2 and 24 letters long.";
+            return Component.translatable("screen.beyonder.creator.name_length");
         }
         if (!NAME.matcher(name).matches()) {
-            return "Names may use letters, spaces, hyphens and apostrophes (up to three words).";
+            return Component.translatable("screen.beyonder.creator.name_letters");
         }
         if (player.getServer() != null) {
+            if (CharacterNames.get(player.getServer()).takenByOther(name, player.getUUID())) {
+                return Component.translatable("message.beyonder.character.name_taken");
+            }
             for (ServerPlayer other : player.getServer().getPlayerList().getPlayers()) {
                 if (other != player && created(other) && get(other).name().equalsIgnoreCase(name)) {
-                    return "Someone in Tingen already goes by that name.";
+                    return Component.translatable("message.beyonder.character.name_taken");
                 }
             }
         }
@@ -156,6 +166,7 @@ public final class Characters {
 
     /** For staff: make a player go through character creation again. */
     public static void reset(ServerPlayer player) {
+        CharacterNames.get(player.server).release(player.getUUID());
         CharacterData data = get(player);
         data.reset();
         player.setData(BeyonderAttachments.CHARACTER, data);

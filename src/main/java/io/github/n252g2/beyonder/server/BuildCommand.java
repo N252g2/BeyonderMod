@@ -5,6 +5,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.n252g2.beyonder.Beyonder;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.commands.CommandSourceStack;
@@ -13,6 +14,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Rotation;
@@ -21,20 +23,32 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 /**
- * /beyonder build <building>: places a Tingen building in front of you, its front facing you.
- * The buildings are designed in tools/gen_structures.py. Ops only.
+ * /beyonder build <building>: places one Tingen building in front of you, its front facing you.
+ * The buildings are the city's own designs (tools/city), exported one by one as structures under
+ * data/beyonder/structure/tingen/ by tools/city/export_buildings.py. Ops only.
  */
 public final class BuildCommand {
-    static final List<String> BUILDINGS = List.of(
-            "terrace_house", "terrace_house_b", "corner_shop", "street", "chapel", "tingen_street");
+    private static final String FOLDER = "structure/tingen";
 
     private BuildCommand() {}
 
     static LiteralArgumentBuilder<CommandSourceStack> node() {
         return Commands.literal("build").requires(s -> s.hasPermission(2))
                 .then(Commands.argument("building", StringArgumentType.word())
-                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(BUILDINGS, builder))
+                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(buildings(ctx.getSource().getServer()), builder))
                         .executes(BuildCommand::build));
+    }
+
+    /** The buildings there are structures for, by name. */
+    static List<String> buildings(MinecraftServer server) {
+        List<String> names = new ArrayList<>();
+        server.getResourceManager().listResources(FOLDER, id -> id.getNamespace().equals(Beyonder.MODID)
+                && id.getPath().endsWith(".nbt")).keySet().forEach(id -> {
+            String path = id.getPath();
+            names.add(path.substring(FOLDER.length() + 1, path.length() - 4));
+        });
+        names.sort(null);
+        return names;
     }
 
     private static int build(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
@@ -43,7 +57,8 @@ public final class BuildCommand {
         ServerLevel level = player.serverLevel();
         Optional<StructureTemplate> found = level.getStructureManager().get(Beyonder.id("tingen/" + name));
         if (found.isEmpty()) {
-            ctx.getSource().sendFailure(Component.literal("No building called \"" + name + "\". Try: " + String.join(", ", BUILDINGS)));
+            ctx.getSource().sendFailure(Component.translatable("command.beyonder.build.unknown", name,
+                    String.join(", ", buildings(ctx.getSource().getServer()))));
             return 0;
         }
         StructureTemplate template = found.get();
@@ -73,7 +88,7 @@ public final class BuildCommand {
         }
         BlockPos origin = new BlockPos(minX - box.minX(), feet.getY() - 1 - box.minY(), minZ - box.minZ());
         template.placeInWorld(level, origin, origin, settings, level.getRandom(), 2);
-        ctx.getSource().sendSuccess(() -> Component.literal("Built " + name + " (" + width + " x " + depth + ")."), true);
+        ctx.getSource().sendSuccess(() -> Component.translatable("command.beyonder.build.done", name, width, depth), true);
         return 1;
     }
 }

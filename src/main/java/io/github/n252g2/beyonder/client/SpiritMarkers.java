@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -68,7 +69,7 @@ public final class SpiritMarkers {
                 }))
                 .then(Commands.argument("name", StringArgumentType.greedyString()).executes(ctx ->
                         mark(StringArgumentType.getString(ctx, "name"))))
-                .executes(ctx -> mark("Waypoint")));
+                .executes(ctx -> mark(I18n.get("marker.beyonder.waypoint"))));
     }
 
     private static int mark(String name) {
