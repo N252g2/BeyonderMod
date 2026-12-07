@@ -3,16 +3,17 @@ package io.github.n252g2.beyonder.client;
 import io.github.n252g2.beyonder.brewing.Formula;
 import io.github.n252g2.beyonder.net.BrewResultPayload;
 import io.github.n252g2.beyonder.net.BrewStartPayload;
+import io.github.n252g2.beyonder.net.CharacterSyncPayload;
 import io.github.n252g2.beyonder.net.ClientInbox;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
@@ -91,7 +92,7 @@ public class BrewingScreen extends Screen {
     /** Apothecary's Apprentices find the heat band a quarter wider. */
     private static float bandHalf(Formula formula) {
         Minecraft mc = Minecraft.getInstance();
-        io.github.n252g2.beyonder.net.CharacterSyncPayload self =
+        CharacterSyncPayload self =
                 mc.player == null ? null : ClientInbox.character(mc.player.getId());
         boolean apothecary = self != null && "apothecary".equals(self.background());
         return formula.bandHalfWidth() * (apothecary ? 1.25F : 1.0F);

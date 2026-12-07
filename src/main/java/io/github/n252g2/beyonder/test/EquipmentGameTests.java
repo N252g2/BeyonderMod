@@ -1,7 +1,7 @@
 package io.github.n252g2.beyonder.test;
 
 import io.github.n252g2.beyonder.Beyonder;
-import io.github.n252g2.beyonder.content.BeyonderContent;
+import io.github.n252g2.beyonder.content.BeyonderItems;
 import io.github.n252g2.beyonder.core.Equipment;
 import io.github.n252g2.beyonder.core.EquipmentRules;
 import net.minecraft.gametest.framework.GameTest;
@@ -27,7 +27,7 @@ public final class EquipmentGameTests {
         ServerPlayer p = mock(h);
         p.getInventory().selected = 0;
         p.getInventory().items.set(0, new ItemStack(Items.BREAD, 3));
-        Equipment.get(p).items().set(Equipment.Slot.WEAPON.ordinal(), new ItemStack(BeyonderContent.LONGSWORD.get()));
+        Equipment.get(p).items().set(Equipment.Slot.WEAPON.ordinal(), new ItemStack(BeyonderItems.LONGSWORD.get()));
         return p;
     }
 
@@ -43,9 +43,9 @@ public final class EquipmentGameTests {
     public static void drawingPutsTheWeaponInHand(GameTestHelper h) {
         ServerPlayer p = player(h);
         h.assertTrue(p.getMainHandItem().is(Items.BREAD), "sheathed: the hotbar item is in hand");
-        h.assertTrue(!Equipment.mayUse(p, new ItemStack(BeyonderContent.LONGSWORD.get())), "sheathed weapons can't be used");
+        h.assertTrue(!Equipment.mayUse(p, new ItemStack(BeyonderItems.LONGSWORD.get())), "sheathed weapons can't be used");
         EquipmentRules.draw(p);
-        h.assertTrue(p.getMainHandItem().is(BeyonderContent.LONGSWORD.get()), "drawn: the weapon is in hand");
+        h.assertTrue(p.getMainHandItem().is(BeyonderItems.LONGSWORD.get()), "drawn: the weapon is in hand");
         h.assertTrue(p.getInventory().removeFromSelected(true).isEmpty(), "a drawn weapon can't be dropped with Q");
         // whatever replaces the main hand while drawn goes to the weapon slot, not the hotbar
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
@@ -59,10 +59,10 @@ public final class EquipmentGameTests {
     @GameTest(template = "empty")
     public static void swappingTradesWeaponAndSidearm(GameTestHelper h) {
         ServerPlayer p = player(h);
-        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(BeyonderContent.REVOLVER.get()));
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(BeyonderItems.REVOLVER.get()));
         EquipmentRules.swap(p);
-        h.assertTrue(Equipment.item(p, Equipment.Slot.WEAPON).is(BeyonderContent.REVOLVER.get()), "revolver now main");
-        h.assertTrue(p.getOffhandItem().is(BeyonderContent.LONGSWORD.get()), "longsword now sidearm");
+        h.assertTrue(Equipment.item(p, Equipment.Slot.WEAPON).is(BeyonderItems.REVOLVER.get()), "revolver now main");
+        h.assertTrue(p.getOffhandItem().is(BeyonderItems.LONGSWORD.get()), "longsword now sidearm");
         h.assertTrue(!Equipment.Slot.WEAPON.accepts(new ItemStack(Items.TORCH)), "a torch can't go in the weapon slot");
         h.assertTrue(Equipment.Slot.AMMO_1.accepts(new ItemStack(Items.ARROW)), "arrows go in the ammo pouch");
         h.assertTrue(Equipment.Slot.BELT_1.accepts(new ItemStack(Items.BREAD)), "food goes on the belt");

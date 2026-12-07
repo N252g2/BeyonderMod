@@ -1,17 +1,18 @@
 package io.github.n252g2.beyonder.client;
 
 import io.github.n252g2.beyonder.Beyonder;
+import io.github.n252g2.beyonder.content.BeyonderItems;
+import io.github.n252g2.beyonder.item.SwordCaneItem;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import io.github.n252g2.beyonder.content.BeyonderContent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
@@ -94,13 +95,13 @@ public class BeyonderClient {
 
     private static void onClientSetup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
         // The sword cane swaps to its drawn-blade model.
-        event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(BeyonderContent.SWORD_CANE.get(),
+        event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(BeyonderItems.SWORD_CANE.get(),
                 Beyonder.id("drawn"), (stack, level, entity, seed) ->
-                        io.github.n252g2.beyonder.item.SwordCaneItem.isDrawn(stack) ? 1.0F : 0.0F));
+                        SwordCaneItem.isDrawn(stack) ? 1.0F : 0.0F));
     }
 
     private static void onRegisterExtensions(RegisterClientExtensionsEvent event) {
-        event.registerItem(GunClient.EXTENSIONS, BeyonderContent.REVOLVER.get(), BeyonderContent.DEATH_KNELL.get());
+        event.registerItem(GunClient.EXTENSIONS, BeyonderItems.REVOLVER.get(), BeyonderItems.DEATH_KNELL.get());
     }
 
     private static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {

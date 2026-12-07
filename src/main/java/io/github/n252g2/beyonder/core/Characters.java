@@ -1,7 +1,7 @@
 package io.github.n252g2.beyonder.core;
 
 import io.github.n252g2.beyonder.Beyonder;
-import io.github.n252g2.beyonder.content.BeyonderContent;
+import io.github.n252g2.beyonder.content.BeyonderItems;
 import io.github.n252g2.beyonder.net.CharacterSyncPayload;
 import io.github.n252g2.beyonder.net.CreateCharacterPayload;
 import java.util.Map;
@@ -181,36 +181,36 @@ public final class Characters {
     private static void giveStart(ServerPlayer player, Background background) {
         switch (background) {
             case HISTORY_GRADUATE -> {
-                give(player, new ItemStack(BeyonderContent.SEER_FORMULA.get()));
+                give(player, new ItemStack(BeyonderItems.SEER_FORMULA.get()));
                 give(player, new ItemStack(Items.PAPER, 8));
-                give(player, new ItemStack(BeyonderContent.SILVER_SOLI.get(), 3));
+                give(player, new ItemStack(BeyonderItems.SILVER_SOLI.get(), 3));
             }
             case DOCK_WORKER -> {
                 give(player, new ItemStack(Items.BREAD, 6));
-                give(player, new ItemStack(BeyonderContent.COPPER_PENNY.get(), 18));
+                give(player, new ItemStack(BeyonderItems.COPPER_PENNY.get(), 18));
             }
             case CONSTABLE -> {
-                ItemStack gun = new ItemStack(BeyonderContent.REVOLVER.get());
+                ItemStack gun = new ItemStack(BeyonderItems.REVOLVER.get());
                 CompoundTag tag = new CompoundTag();
                 tag.putString("Cylinder", "LLLLLL");
                 gun.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
                 equip(player, Equipment.Slot.WEAPON, gun);
-                equip(player, Equipment.Slot.AMMO_1, new ItemStack(BeyonderContent.REVOLVER_ROUND.get(), 6));
-                give(player, new ItemStack(BeyonderContent.SILVER_SOLI.get(), 2));
+                equip(player, Equipment.Slot.AMMO_1, new ItemStack(BeyonderItems.REVOLVER_ROUND.get(), 6));
+                give(player, new ItemStack(BeyonderItems.SILVER_SOLI.get(), 2));
             }
             case APOTHECARY -> {
                 for (int i = 0; i < 2; i++) {
                     give(player, PotionContents.createItemStack(Items.POTION, Potions.WATER));
                 }
                 equip(player, Equipment.Slot.BELT_1, PotionContents.createItemStack(Items.POTION, Potions.HEALING));
-                give(player, new ItemStack(BeyonderContent.STARLIT_LAVENDER.get()));
-                give(player, new ItemStack(BeyonderContent.DREAM_MOSS.get(), 2));
-                give(player, new ItemStack(BeyonderContent.SILVER_SOLI.get()));
+                give(player, new ItemStack(BeyonderItems.STARLIT_LAVENDER.get()));
+                give(player, new ItemStack(BeyonderItems.DREAM_MOSS.get(), 2));
+                give(player, new ItemStack(BeyonderItems.SILVER_SOLI.get()));
             }
-            case STREET_URCHIN -> give(player, new ItemStack(BeyonderContent.COPPER_PENNY.get(), 30));
+            case STREET_URCHIN -> give(player, new ItemStack(BeyonderItems.COPPER_PENNY.get(), 30));
             case HEIR -> {
-                equip(player, Equipment.Slot.WEAPON, new ItemStack(BeyonderContent.SWORD_CANE.get()));
-                give(player, new ItemStack(BeyonderContent.GOLD_POUND.get()));
+                equip(player, Equipment.Slot.WEAPON, new ItemStack(BeyonderItems.SWORD_CANE.get()));
+                give(player, new ItemStack(BeyonderItems.GOLD_POUND.get()));
             }
         }
     }

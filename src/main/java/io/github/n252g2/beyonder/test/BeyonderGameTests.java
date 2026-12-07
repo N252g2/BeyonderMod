@@ -2,6 +2,7 @@ package io.github.n252g2.beyonder.test;
 
 import io.github.n252g2.beyonder.Beyonder;
 import io.github.n252g2.beyonder.brewing.Formula;
+import io.github.n252g2.beyonder.content.BeyonderItems;
 import io.github.n252g2.beyonder.core.Abilities;
 import io.github.n252g2.beyonder.core.Ability;
 import io.github.n252g2.beyonder.core.Act;
@@ -138,9 +139,9 @@ public final class BeyonderGameTests {
                     f + " brews the potion of its own Sequence");
             h.assertTrue(f.minBrewTicks() > 0, f + " can't be brewed instantly");
         }
-        ItemStack rough = BeyonderPotionItem.withQuality(new ItemStack(Beyonder.SEER_POTION.get()), 0);
+        ItemStack rough = BeyonderPotionItem.withQuality(new ItemStack(BeyonderItems.SEER_POTION.get()), 0);
         h.assertTrue(BeyonderPotionItem.quality(rough) == 0, "brewing quality is kept on the potion");
-        h.assertTrue(BeyonderPotionItem.quality(new ItemStack(Beyonder.SEER_POTION.get())) == 1, "unbrewed potions are ordinary");
+        h.assertTrue(BeyonderPotionItem.quality(new ItemStack(BeyonderItems.SEER_POTION.get())) == 1, "unbrewed potions are ordinary");
         h.succeed();
     }
 

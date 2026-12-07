@@ -1,7 +1,6 @@
 package io.github.n252g2.beyonder.brewing;
 
-import io.github.n252g2.beyonder.Beyonder;
-import io.github.n252g2.beyonder.content.BeyonderContent;
+import io.github.n252g2.beyonder.content.BeyonderItems;
 import io.github.n252g2.beyonder.core.Pathway;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -14,20 +13,20 @@ import net.minecraft.world.item.Item;
  * are registered.
  */
 public enum Formula {
-    SEER(Pathway.SEER, 9, 0x6C7FD6, () -> Beyonder.SEER_POTION.get(), ingredients(
-            BeyonderContent.STARLIT_LAVENDER, 1,
-            BeyonderContent.DREAM_MOSS, 2,
-            BeyonderContent.WRAITH_ASH, 1)),
-    CLOWN(Pathway.SEER, 8, 0xC8403F, () -> Beyonder.CLOWN_POTION.get(), ingredients(
-            BeyonderContent.SHADOW_SILK, 2,
-            BeyonderContent.PHANTOM_EYE, 1,
-            BeyonderContent.WRAITH_ASH, 1,
-            BeyonderContent.STARLIT_LAVENDER, 1)),
-    MAGICIAN(Pathway.SEER, 7, 0x9B5FD0, () -> Beyonder.MAGICIAN_POTION.get(), ingredients(
-            BeyonderContent.MIRROR_SHARD, 2,
-            BeyonderContent.PHANTOM_EYE, 1,
-            BeyonderContent.CRIMSON_SPORE, 1,
-            BeyonderContent.DREAM_MOSS, 1));
+    SEER(Pathway.SEER, 9, 0x6C7FD6, () -> BeyonderItems.SEER_POTION.get(), ingredients(
+            BeyonderItems.STARLIT_LAVENDER, 1,
+            BeyonderItems.DREAM_MOSS, 2,
+            BeyonderItems.WRAITH_ASH, 1)),
+    CLOWN(Pathway.SEER, 8, 0xC8403F, () -> BeyonderItems.CLOWN_POTION.get(), ingredients(
+            BeyonderItems.SHADOW_SILK, 2,
+            BeyonderItems.PHANTOM_EYE, 1,
+            BeyonderItems.WRAITH_ASH, 1,
+            BeyonderItems.STARLIT_LAVENDER, 1)),
+    MAGICIAN(Pathway.SEER, 7, 0x9B5FD0, () -> BeyonderItems.MAGICIAN_POTION.get(), ingredients(
+            BeyonderItems.MIRROR_SHARD, 2,
+            BeyonderItems.PHANTOM_EYE, 1,
+            BeyonderItems.CRIMSON_SPORE, 1,
+            BeyonderItems.DREAM_MOSS, 1));
 
     private final Pathway pathway;
     private final int sequence;

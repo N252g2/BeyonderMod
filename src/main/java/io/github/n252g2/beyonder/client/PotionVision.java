@@ -1,6 +1,5 @@
 package io.github.n252g2.beyonder.client;
 
-import net.minecraft.network.chat.Component;
 import io.github.n252g2.beyonder.net.ClientInbox;
 import io.github.n252g2.beyonder.net.PotionVisionPayload;
 import java.util.List;
@@ -9,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;

@@ -1,7 +1,11 @@
 package io.github.n252g2.beyonder.client;
 
-import io.github.n252g2.beyonder.core.Pathway;
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.n252g2.beyonder.core.Pathway;
+import io.github.n252g2.beyonder.net.BeyonderSyncPayload;
+import io.github.n252g2.beyonder.net.ClientInbox;
+import io.github.n252g2.beyonder.net.SpiritVisionPayload;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -12,14 +16,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import io.github.n252g2.beyonder.net.BeyonderSyncPayload;
-import io.github.n252g2.beyonder.net.ClientInbox;
-import io.github.n252g2.beyonder.net.SpiritVisionPayload;
-import net.minecraft.ChatFormatting;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
 

@@ -1,44 +1,44 @@
 package io.github.n252g2.beyonder.content;
 
-import io.github.n252g2.beyonder.core.Equipment;
-import io.github.n252g2.beyonder.item.ClothingItem;
-
 import io.github.n252g2.beyonder.Beyonder;
-import io.github.n252g2.beyonder.block.ApothecaryBenchBlock;
 import io.github.n252g2.beyonder.brewing.Formula;
+import io.github.n252g2.beyonder.core.Equipment;
+import io.github.n252g2.beyonder.core.Pathway;
+import io.github.n252g2.beyonder.item.BeyonderPotionItem;
+import io.github.n252g2.beyonder.item.ClothingItem;
 import io.github.n252g2.beyonder.item.CoinItem;
 import io.github.n252g2.beyonder.item.CrimsonGreatswordItem;
 import io.github.n252g2.beyonder.item.DeathKnellItem;
 import io.github.n252g2.beyonder.item.FormulaItem;
 import io.github.n252g2.beyonder.item.LoreItem;
+import io.github.n252g2.beyonder.item.PendulumItem;
 import io.github.n252g2.beyonder.item.RevolverItem;
 import io.github.n252g2.beyonder.item.StaffItem;
 import io.github.n252g2.beyonder.item.SwordCaneItem;
-import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.Tiers;
 import java.util.List;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.IronBarsBlock;
-import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.StairBlock;
-import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
-import net.minecraft.world.level.material.MapColor;
-import net.neoforged.neoforge.registries.DeferredBlock;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tiers;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
- * Mod 0.6.0 content: potion ingredients, formulas and the Apothecary Bench; Loen coinage;
- * firearms; and more of the Tingen block set. Registered on {@link Beyonder}'s registers.
+ * Every item that isn't a block: Beyonder potions and the pendulum, potion ingredients and formulas,
+ * Loen coinage, firearms and rounds, blades and staves, and clothing. Blocks and their items are in
+ * {@link TingenBlocks} and {@link CityBlocks}. Registered on {@link Beyonder}'s registers.
  */
-public final class BeyonderContent {
-    private BeyonderContent() {}
+public final class BeyonderItems {
+    private BeyonderItems() {}
 
-    // ------------------------------------------------------------------ ingredients
+    // ------------------------------------------------------------------ Beyonder potions and divination
+
+    public static final DeferredItem<BeyonderPotionItem> SEER_POTION = potion("seer_potion", Pathway.SEER, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> CLOWN_POTION = potion("clown_potion", Pathway.SEER, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> MAGICIAN_POTION = potion("magician_potion", Pathway.SEER, 7, Rarity.RARE);
+    public static final DeferredItem<PendulumItem> PENDULUM = Beyonder.ITEMS.registerItem("spirit_pendulum",
+            PendulumItem::new, new Item.Properties().stacksTo(1));
+
+    // ------------------------------------------------------------------ ingredients (declared before the formulas, which list them)
 
     public static final DeferredItem<LoreItem> STARLIT_LAVENDER = ingredient("starlit_lavender", Rarity.COMMON);
     public static final DeferredItem<LoreItem> DREAM_MOSS = ingredient("dream_moss", Rarity.COMMON);
@@ -87,36 +87,6 @@ public final class BeyonderContent {
     public static final DeferredItem<StaffItem> CRESCENT_STAFF = Beyonder.ITEMS.registerItem("crescent_staff",
             StaffItem::new, new Item.Properties().stacksTo(1).durability(500).rarity(Rarity.UNCOMMON));
 
-    // ------------------------------------------------------------------ blocks
-
-    public static final DeferredBlock<ApothecaryBenchBlock> APOTHECARY_BENCH = Beyonder.BLOCKS.registerBlock(
-            "apothecary_bench", ApothecaryBenchBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD)
-                    .noOcclusion().lightLevel(state -> 6));
-
-    public static final DeferredBlock<Block> SLATE_ROOF_TILES = Beyonder.BLOCKS.registerSimpleBlock("slate_roof_tiles",
-            stone(MapColor.COLOR_GRAY, SoundType.DEEPSLATE_TILES));
-    public static final DeferredBlock<StairBlock> SLATE_ROOF_STAIRS = Beyonder.BLOCKS.registerBlock("slate_roof_stairs",
-            p -> new StairBlock(SLATE_ROOF_TILES.get().defaultBlockState(), p), stone(MapColor.COLOR_GRAY, SoundType.DEEPSLATE_TILES));
-    public static final DeferredBlock<SlabBlock> SLATE_ROOF_SLAB = Beyonder.BLOCKS.registerBlock("slate_roof_slab",
-            SlabBlock::new, stone(MapColor.COLOR_GRAY, SoundType.DEEPSLATE_TILES));
-    public static final DeferredBlock<Block> WHITEWASHED_PLASTER = Beyonder.BLOCKS.registerSimpleBlock("whitewashed_plaster",
-            stone(MapColor.TERRACOTTA_WHITE, SoundType.CALCITE));
-    public static final DeferredBlock<Block> TIMBER_PLASTER = Beyonder.BLOCKS.registerSimpleBlock("timber_plaster",
-            stone(MapColor.TERRACOTTA_WHITE, SoundType.CALCITE));
-    public static final DeferredBlock<IronBarsBlock> IRON_RAILING = Beyonder.BLOCKS.registerBlock("iron_railing",
-            IronBarsBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(5.0F, 6.0F)
-                    .sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
-
-    public static final DeferredItem<BlockItem> APOTHECARY_BENCH_ITEM = Beyonder.ITEMS.registerSimpleBlockItem("apothecary_bench", APOTHECARY_BENCH);
-    public static final DeferredItem<BlockItem> SLATE_ROOF_TILES_ITEM = Beyonder.ITEMS.registerSimpleBlockItem("slate_roof_tiles", SLATE_ROOF_TILES);
-    public static final DeferredItem<BlockItem> SLATE_ROOF_STAIRS_ITEM = Beyonder.ITEMS.registerSimpleBlockItem("slate_roof_stairs", SLATE_ROOF_STAIRS);
-    public static final DeferredItem<BlockItem> SLATE_ROOF_SLAB_ITEM = Beyonder.ITEMS.registerSimpleBlockItem("slate_roof_slab", SLATE_ROOF_SLAB);
-    public static final DeferredItem<BlockItem> WHITEWASHED_PLASTER_ITEM = Beyonder.ITEMS.registerSimpleBlockItem("whitewashed_plaster", WHITEWASHED_PLASTER);
-    public static final DeferredItem<BlockItem> TIMBER_PLASTER_ITEM = Beyonder.ITEMS.registerSimpleBlockItem("timber_plaster", TIMBER_PLASTER);
-    public static final DeferredItem<BlockItem> IRON_RAILING_ITEM = Beyonder.ITEMS.registerSimpleBlockItem("iron_railing", IRON_RAILING);
-
-    /** Everything above, in creative-tab order. */
     // ---------------------------------------------------------------- clothing (tools/gen_clothing.py draws them)
     public static final DeferredItem<ClothingItem> TOP_HAT = clothing("top_hat", Equipment.Slot.HAT, ClothingItem.Hat.TOP_HAT, false);
     public static final DeferredItem<ClothingItem> BOWLER_HAT = clothing("bowler_hat", Equipment.Slot.HAT, ClothingItem.Hat.BOWLER, false);
@@ -142,8 +112,7 @@ public final class BeyonderContent {
     }
 
     public static List<DeferredItem<? extends Item>> tabItems() {
-        return List.of(SLATE_ROOF_TILES_ITEM, SLATE_ROOF_STAIRS_ITEM, SLATE_ROOF_SLAB_ITEM, WHITEWASHED_PLASTER_ITEM,
-                TIMBER_PLASTER_ITEM, IRON_RAILING_ITEM, APOTHECARY_BENCH_ITEM,
+        return List.of(SEER_POTION, CLOWN_POTION, MAGICIAN_POTION, PENDULUM,
                 SEER_FORMULA, CLOWN_FORMULA, MAGICIAN_FORMULA,
                 STARLIT_LAVENDER, DREAM_MOSS, WRAITH_ASH, SHADOW_SILK, PHANTOM_EYE, MIRROR_SHARD, CRIMSON_SPORE,
                 COPPER_PENNY, SILVER_SOLI, GOLD_POUND,
@@ -156,6 +125,11 @@ public final class BeyonderContent {
     /** Loads this class so its entries join the registers before they fire. */
     public static void init() {}
 
+    private static DeferredItem<BeyonderPotionItem> potion(String name, Pathway pathway, int sequence, Rarity rarity) {
+        return Beyonder.ITEMS.registerItem(name, p -> new BeyonderPotionItem(pathway, sequence, p),
+                new Item.Properties().stacksTo(1).rarity(rarity));
+    }
+
     private static DeferredItem<LoreItem> ingredient(String name, Rarity rarity) {
         return Beyonder.ITEMS.registerItem(name, LoreItem::new, new Item.Properties().stacksTo(64).rarity(rarity));
     }
@@ -163,14 +137,5 @@ public final class BeyonderContent {
     private static DeferredItem<FormulaItem> formula(String name, Formula formula) {
         return Beyonder.ITEMS.registerItem(name, p -> new FormulaItem(formula, p),
                 new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
-    }
-
-    private static BlockBehaviour.Properties stone(MapColor color, SoundType sound) {
-        return BlockBehaviour.Properties.of()
-                .mapColor(color)
-                .instrument(NoteBlockInstrument.BASEDRUM)
-                .strength(2.0F, 6.0F)
-                .sound(sound)
-                .requiresCorrectToolForDrops();
     }
 }

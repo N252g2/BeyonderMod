@@ -1,6 +1,6 @@
 package io.github.n252g2.beyonder.server;
 
-import io.github.n252g2.beyonder.content.BeyonderContent;
+import io.github.n252g2.beyonder.content.BeyonderItems;
 import io.github.n252g2.beyonder.item.FormulaItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -57,17 +57,17 @@ public final class BeyonderLoot {
         boolean crimson = isCrimsonNight(level);
 
         if (type.is(EntityTypeTags.UNDEAD) && r.nextFloat() < 0.15F) {
-            drop(event, dead, BeyonderContent.WRAITH_ASH.get(), 1 + r.nextInt(2));
+            drop(event, dead, BeyonderItems.WRAITH_ASH.get(), 1 + r.nextInt(2));
         }
         if ((type == EntityType.SPIDER || type == EntityType.CAVE_SPIDER) && r.nextFloat() < 0.25F) {
-            drop(event, dead, BeyonderContent.SHADOW_SILK.get(), 1);
+            drop(event, dead, BeyonderItems.SHADOW_SILK.get(), 1);
         }
         if (type == EntityType.PHANTOM && r.nextFloat() < 0.4F) {
-            drop(event, dead, BeyonderContent.PHANTOM_EYE.get(), 1);
+            drop(event, dead, BeyonderItems.PHANTOM_EYE.get(), 1);
         }
         if (type == EntityType.WITCH) {
             if (r.nextFloat() < 0.5F) {
-                drop(event, dead, BeyonderContent.MIRROR_SHARD.get(), 1);
+                drop(event, dead, BeyonderItems.MIRROR_SHARD.get(), 1);
             }
             if (r.nextFloat() < 0.1F) {
                 drop(event, dead, randomFormula(r), 1);
@@ -75,15 +75,15 @@ public final class BeyonderLoot {
         }
         if (dead instanceof Enemy) {
             if (crimson && r.nextFloat() < 0.2F) {
-                drop(event, dead, BeyonderContent.CRIMSON_SPORE.get(), 1);
+                drop(event, dead, BeyonderItems.CRIMSON_SPORE.get(), 1);
             }
             if (r.nextFloat() < 0.35F) {
-                drop(event, dead, BeyonderContent.COPPER_PENNY.get(), 1 + r.nextInt(3));
+                drop(event, dead, BeyonderItems.COPPER_PENNY.get(), 1 + r.nextInt(3));
             }
             boolean wellOff = type == EntityType.WITCH || type == EntityType.PILLAGER || type == EntityType.VINDICATOR
                     || type == EntityType.EVOKER;
             if (wellOff && r.nextFloat() < 0.3F) {
-                drop(event, dead, BeyonderContent.SILVER_SOLI.get(), 1);
+                drop(event, dead, BeyonderItems.SILVER_SOLI.get(), 1);
             }
         }
     }
@@ -91,9 +91,9 @@ public final class BeyonderLoot {
     /** Mostly the Seer formula; the higher ones are rarer. */
     private static Item randomFormula(RandomSource r) {
         float roll = r.nextFloat();
-        FormulaItem item = roll < 0.6F ? BeyonderContent.SEER_FORMULA.get()
-                : roll < 0.9F ? BeyonderContent.CLOWN_FORMULA.get()
-                : BeyonderContent.MAGICIAN_FORMULA.get();
+        FormulaItem item = roll < 0.6F ? BeyonderItems.SEER_FORMULA.get()
+                : roll < 0.9F ? BeyonderItems.CLOWN_FORMULA.get()
+                : BeyonderItems.MAGICIAN_FORMULA.get();
         return item;
     }
 
@@ -112,13 +112,13 @@ public final class BeyonderLoot {
 
         boolean bloom = state.is(BlockTags.FLOWERS) || state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS);
         if (bloom && level.isNight() && level.canSeeSky(pos) && r.nextFloat() < 0.1F * boost) {
-            Block.popResource(level, pos, new ItemStack(BeyonderContent.STARLIT_LAVENDER.get()));
+            Block.popResource(level, pos, new ItemStack(BeyonderItems.STARLIT_LAVENDER.get()));
         }
         float mossChance = state.is(Blocks.MOSS_BLOCK) || state.is(Blocks.MOSS_CARPET) ? 0.2F
                 : state.is(Blocks.VINE) || state.is(Blocks.CAVE_VINES) || state.is(Blocks.CAVE_VINES_PLANT) ? 0.1F
                 : state.is(BlockTags.LEAVES) ? 0.02F : 0.0F;
         if (mossChance > 0 && r.nextFloat() < mossChance * boost) {
-            Block.popResource(level, pos, new ItemStack(BeyonderContent.DREAM_MOSS.get()));
+            Block.popResource(level, pos, new ItemStack(BeyonderItems.DREAM_MOSS.get()));
         }
     }
 }

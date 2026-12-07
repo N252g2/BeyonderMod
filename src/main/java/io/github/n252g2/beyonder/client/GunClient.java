@@ -1,8 +1,9 @@
 package io.github.n252g2.beyonder.client;
 
-import io.github.n252g2.beyonder.core.PlayerAnim;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import io.github.n252g2.beyonder.core.Equipment;
+import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.item.RevolverItem;
 import io.github.n252g2.beyonder.net.GunActionPayload;
 import net.minecraft.ChatFormatting;
@@ -52,7 +53,7 @@ public final class GunClient {
     private static boolean holdingGun(LocalPlayer player) {
         // only a drawn gun (from the weapon slot) handles like a gun
         return player != null && player.getMainHandItem().getItem() instanceof RevolverItem
-                && io.github.n252g2.beyonder.core.Equipment.isDrawn(player);
+                && Equipment.isDrawn(player);
     }
 
     // ------------------------------------------------------------------ input
@@ -125,7 +126,7 @@ public final class GunClient {
         }
         reloadAnim = RevolverItem.stats(stack).reloadTicks();
         reloadTicks = reloadAnim;
-        PlayerAnimator.start(player, io.github.n252g2.beyonder.core.PlayerAnim.RELOAD, reloadAnim);
+        PlayerAnimator.start(player, PlayerAnim.RELOAD, reloadAnim);
         PacketDistributor.sendToServer(new GunActionPayload(GunActionPayload.RELOAD));
     }
 

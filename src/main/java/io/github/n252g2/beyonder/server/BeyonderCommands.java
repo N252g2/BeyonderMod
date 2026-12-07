@@ -8,7 +8,9 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.n252g2.beyonder.core.BeyonderData;
 import io.github.n252g2.beyonder.core.Beyonders;
+import io.github.n252g2.beyonder.core.Characters;
 import io.github.n252g2.beyonder.core.Pathway;
+import io.github.n252g2.beyonder.server.city.CityCommand;
 import java.util.Collection;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -33,7 +35,7 @@ public final class BeyonderCommands {
         CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
         d.register(Commands.literal("beyonder")
                 .then(BuildCommand.node())
-                .then(io.github.n252g2.beyonder.server.city.CityCommand.node())
+                .then(CityCommand.node())
                 .then(Commands.literal("status")
                         .executes(ctx -> status(ctx.getSource(), ctx.getSource().getPlayerOrException()))
                         .then(Commands.argument("player", EntityArgument.player()).requires(s -> s.hasPermission(2))
@@ -57,7 +59,7 @@ public final class BeyonderCommands {
                         .then(Commands.literal("reset").then(Commands.argument("player", EntityArgument.player())
                                 .executes(ctx -> {
                                     ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
-                                    io.github.n252g2.beyonder.core.Characters.reset(target);
+                                    Characters.reset(target);
                                     ctx.getSource().sendSuccess(() -> Component.translatable("command.beyonder.character.reset",
                                             target.getGameProfile().getName()), true);
                                     return 1;

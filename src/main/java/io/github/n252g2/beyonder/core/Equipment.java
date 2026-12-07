@@ -1,15 +1,13 @@
 package io.github.n252g2.beyonder.core;
 
-import java.util.Locale;
-import net.minecraft.network.chat.Component;
-
 import io.github.n252g2.beyonder.Beyonder;
 import io.github.n252g2.beyonder.item.BeyonderPotionItem;
+import io.github.n252g2.beyonder.item.CrimsonGreatswordItem;
 import io.github.n252g2.beyonder.item.RevolverItem;
 import io.github.n252g2.beyonder.item.StaffItem;
-import net.minecraft.core.NonNullList;
+import java.util.Locale;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
@@ -24,7 +22,6 @@ import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.PotionItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TridentItem;
-import io.github.n252g2.beyonder.item.CrimsonGreatswordItem;
 
 /**
  * The Beyonder equipment beside the vanilla inventory: clothing (worn under armour, which stays in

@@ -1,13 +1,13 @@
 package io.github.n252g2.beyonder.client;
 
-import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.ChatFormatting;
 import io.github.n252g2.beyonder.core.Equipment;
 import io.github.n252g2.beyonder.core.EquipmentMenuSlot;
 import io.github.n252g2.beyonder.net.EquipActionPayload;
 import java.util.List;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;

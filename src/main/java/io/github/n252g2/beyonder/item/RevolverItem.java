@@ -1,6 +1,10 @@
 package io.github.n252g2.beyonder.item;
 
-import io.github.n252g2.beyonder.content.BeyonderContent;
+import io.github.n252g2.beyonder.content.BeyonderItems;
+import io.github.n252g2.beyonder.core.Beyonders;
+import io.github.n252g2.beyonder.core.Equipment;
+import io.github.n252g2.beyonder.core.EquipmentRules;
+import io.github.n252g2.beyonder.core.PlayerAnim;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -121,7 +125,7 @@ public class RevolverItem extends Item {
         setCylinder(stack, cylinder.substring(1));
         Stats st = item.stats;
         player.getCooldowns().addCooldown(item, st.fireTicks());
-        io.github.n252g2.beyonder.core.EquipmentRules.anim(player, io.github.n252g2.beyonder.core.PlayerAnim.RECOIL, 0, false);
+        EquipmentRules.anim(player, PlayerAnim.RECOIL, 0, false);
 
         // Hip fire scatters; aimed shots go nearly where the sights are.
         float spread = isAiming(player) ? st.adsSpread() : st.hipSpread();
@@ -200,10 +204,10 @@ public class RevolverItem extends Item {
         StringBuilder loaded = new StringBuilder(cylinder);
         loadFrom(player.getOffhandItem(), loaded, capacity);
         // the ammo pouch next, then the bag
-        loadFrom(io.github.n252g2.beyonder.core.Equipment.item(player, io.github.n252g2.beyonder.core.Equipment.Slot.AMMO_1), loaded, capacity);
-        loadFrom(io.github.n252g2.beyonder.core.Equipment.item(player, io.github.n252g2.beyonder.core.Equipment.Slot.AMMO_2), loaded, capacity);
+        loadFrom(Equipment.item(player, Equipment.Slot.AMMO_1), loaded, capacity);
+        loadFrom(Equipment.item(player, Equipment.Slot.AMMO_2), loaded, capacity);
         for (int pass = 0; pass < 2 && loaded.length() < capacity; pass++) {
-            Item want = pass == 0 ? BeyonderContent.REVOLVER_ROUND.get() : BeyonderContent.SILVER_ROUND.get();
+            Item want = pass == 0 ? BeyonderItems.REVOLVER_ROUND.get() : BeyonderItems.SILVER_ROUND.get();
             for (int i = 0; i < inv.getContainerSize() && loaded.length() < capacity; i++) {
                 ItemStack s = inv.getItem(i);
                 if (s.is(want)) {
@@ -220,19 +224,19 @@ public class RevolverItem extends Item {
         player.getCooldowns().addCooldown(item, item.stats.reloadTicks());
         player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.CHAIN_PLACE,
                 SoundSource.PLAYERS, 0.8F, 1.5F);
-        io.github.n252g2.beyonder.core.EquipmentRules.anim(player, io.github.n252g2.beyonder.core.PlayerAnim.RELOAD,
+        EquipmentRules.anim(player, PlayerAnim.RELOAD,
                 item.stats.reloadTicks(), false);
         // The cylinder swings back in near the end of the reload.
-        io.github.n252g2.beyonder.core.Beyonders.later(player, item.stats.reloadTicks() - 8, () ->
+        Beyonders.later(player, item.stats.reloadTicks() - 8, () ->
                 player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.IRON_DOOR_CLOSE,
                         SoundSource.PLAYERS, 0.45F, 2.0F));
     }
 
     private static void loadFrom(ItemStack source, StringBuilder loaded, int capacity) {
         char kind;
-        if (source.is(BeyonderContent.SILVER_ROUND.get())) {
+        if (source.is(BeyonderItems.SILVER_ROUND.get())) {
             kind = 'S';
-        } else if (source.is(BeyonderContent.REVOLVER_ROUND.get())) {
+        } else if (source.is(BeyonderItems.REVOLVER_ROUND.get())) {
             kind = 'L';
         } else {
             return;
@@ -258,17 +262,17 @@ public class RevolverItem extends Item {
     /** Rounds this player could load: ordinary and silver, in the ammo pouch or anywhere in the inventory. */
     public static int reserve(Player player) {
         int n = 0;
-        for (var slot : new io.github.n252g2.beyonder.core.Equipment.Slot[] {
-                io.github.n252g2.beyonder.core.Equipment.Slot.AMMO_1, io.github.n252g2.beyonder.core.Equipment.Slot.AMMO_2}) {
-            ItemStack s = io.github.n252g2.beyonder.core.Equipment.item(player, slot);
-            if (s.is(BeyonderContent.REVOLVER_ROUND.get()) || s.is(BeyonderContent.SILVER_ROUND.get())) {
+        for (var slot : new Equipment.Slot[] {
+                Equipment.Slot.AMMO_1, Equipment.Slot.AMMO_2}) {
+            ItemStack s = Equipment.item(player, slot);
+            if (s.is(BeyonderItems.REVOLVER_ROUND.get()) || s.is(BeyonderItems.SILVER_ROUND.get())) {
                 n += s.getCount();
             }
         }
         Inventory inv = player.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = inv.getItem(i);
-            if (s.is(BeyonderContent.REVOLVER_ROUND.get()) || s.is(BeyonderContent.SILVER_ROUND.get())) {
+            if (s.is(BeyonderItems.REVOLVER_ROUND.get()) || s.is(BeyonderItems.SILVER_ROUND.get())) {
                 n += s.getCount();
             }
         }

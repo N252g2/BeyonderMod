@@ -1,9 +1,13 @@
 package io.github.n252g2.beyonder.client;
 
-import io.github.n252g2.beyonder.content.BeyonderContent;
+import io.github.n252g2.beyonder.content.BeyonderItems;
 import io.github.n252g2.beyonder.core.Appearance;
 import io.github.n252g2.beyonder.core.Background;
+import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.Characters;
+import io.github.n252g2.beyonder.core.Equipment;
+import io.github.n252g2.beyonder.core.Pathway;
+import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.net.CreateCharacterPayload;
 import io.github.n252g2.beyonder.net.EquipActionPayload;
 import net.minecraft.client.CameraType;
@@ -55,7 +59,7 @@ public final class SelfTest {
                 }
                 int[] look = Appearance.defaults();
                 Characters.create(sp, new CreateCharacterPayload("Klein Test", Background.CONSTABLE.id(), look));
-                sp.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(BeyonderContent.LONGSWORD.get()));
+                sp.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(BeyonderItems.LONGSWORD.get()));
                 var src = server.createCommandSourceStack().withSuppressedOutput();
                 server.getCommands().performPrefixedCommand(src, "time set noon");
                 server.getCommands().performPrefixedCommand(src, "weather clear");
@@ -64,22 +68,22 @@ public final class SelfTest {
                 sp.setYRot(0.0F);
                 sp.setXRot(0.0F);
                 server.getCommands().performPrefixedCommand(src, "item replace entity @a armor.feet with minecraft:iron_boots");
-                var eq = io.github.n252g2.beyonder.core.Equipment.get(sp).items();
-                eq.set(io.github.n252g2.beyonder.core.Equipment.Slot.BELT_1.ordinal(), new ItemStack(net.minecraft.world.item.Items.BREAD, 5));
-                eq.set(io.github.n252g2.beyonder.core.Equipment.Slot.BELT_2.ordinal(),
+                var eq = Equipment.get(sp).items();
+                eq.set(Equipment.Slot.BELT_1.ordinal(), new ItemStack(net.minecraft.world.item.Items.BREAD, 5));
+                eq.set(Equipment.Slot.BELT_2.ordinal(),
                         net.minecraft.world.item.alchemy.PotionContents.createItemStack(net.minecraft.world.item.Items.POTION, net.minecraft.world.item.alchemy.Potions.HEALING));
-                eq.set(io.github.n252g2.beyonder.core.Equipment.Slot.BELT_3.ordinal(), new ItemStack(net.minecraft.world.item.Items.HONEY_BOTTLE, 2));
+                eq.set(Equipment.Slot.BELT_3.ordinal(), new ItemStack(net.minecraft.world.item.Items.HONEY_BOTTLE, 2));
                 // an outfit (the iron boots hide the shoes until "clothes over armour" is on)
-                eq.set(io.github.n252g2.beyonder.core.Equipment.Slot.HAT.ordinal(), new ItemStack(BeyonderContent.TOP_HAT.get()));
-                eq.set(io.github.n252g2.beyonder.core.Equipment.Slot.COAT.ordinal(), new ItemStack(BeyonderContent.FROCK_COAT.get()));
-                eq.set(io.github.n252g2.beyonder.core.Equipment.Slot.SHIRT.ordinal(), new ItemStack(BeyonderContent.BURGUNDY_WAISTCOAT.get()));
-                eq.set(io.github.n252g2.beyonder.core.Equipment.Slot.TROUSERS.ordinal(), new ItemStack(BeyonderContent.PINSTRIPE_TROUSERS.get()));
-                eq.set(io.github.n252g2.beyonder.core.Equipment.Slot.SHOES.ordinal(), new ItemStack(BeyonderContent.OXFORD_SHOES.get()));
-                eq.set(io.github.n252g2.beyonder.core.Equipment.Slot.GLOVES.ordinal(), new ItemStack(BeyonderContent.LEATHER_GLOVES.get()));
+                eq.set(Equipment.Slot.HAT.ordinal(), new ItemStack(BeyonderItems.TOP_HAT.get()));
+                eq.set(Equipment.Slot.COAT.ordinal(), new ItemStack(BeyonderItems.FROCK_COAT.get()));
+                eq.set(Equipment.Slot.SHIRT.ordinal(), new ItemStack(BeyonderItems.BURGUNDY_WAISTCOAT.get()));
+                eq.set(Equipment.Slot.TROUSERS.ordinal(), new ItemStack(BeyonderItems.PINSTRIPE_TROUSERS.get()));
+                eq.set(Equipment.Slot.SHOES.ordinal(), new ItemStack(BeyonderItems.OXFORD_SHOES.get()));
+                eq.set(Equipment.Slot.GLOVES.ordinal(), new ItemStack(BeyonderItems.LEATHER_GLOVES.get()));
                 sp.giveExperienceLevels(7);
-                io.github.n252g2.beyonder.core.Beyonders.get(sp).become(io.github.n252g2.beyonder.core.Pathway.SEER, 8);
-                io.github.n252g2.beyonder.core.Beyonders.get(sp).setDigestion(37.0F);
-                io.github.n252g2.beyonder.core.Beyonders.sync(sp);
+                Beyonders.get(sp).become(Pathway.SEER, 8);
+                Beyonders.get(sp).setDigestion(37.0F);
+                Beyonders.sync(sp);
                 sp.giveExperiencePoints(20);
             });
             case 80 -> {
@@ -108,7 +112,7 @@ public final class SelfTest {
                 mc.options.hideGui = true;
                 mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
             }
-            case 120 -> EquipmentClient.toggleDraw(mc.player, io.github.n252g2.beyonder.core.Equipment.get(mc.player));
+            case 120 -> EquipmentClient.toggleDraw(mc.player, Equipment.get(mc.player));
             case 123 -> shot(mc, "04_drawing_gun");
             case 135 -> shot(mc, "05_gun_stance");
             case 137 -> GunClient.tryFire(mc, mc.player);
@@ -116,7 +120,7 @@ public final class SelfTest {
             case 146 -> GunClient.tryReload(mc, mc.player);
             case 160 -> shot(mc, "07_reload");
             case 190 -> {
-                PlayerAnimator.start(mc.player, io.github.n252g2.beyonder.core.PlayerAnim.SWAP, 0);
+                PlayerAnimator.start(mc.player, PlayerAnim.SWAP, 0);
                 PacketDistributor.sendToServer(new EquipActionPayload(EquipActionPayload.SWAP));
             }
             case 205 -> shot(mc, "08_sword_stance");
@@ -124,7 +128,7 @@ public final class SelfTest {
             case 213 -> shot(mc, "09_slash_diagonal");
             case 225 -> shot(mc, "10_slash_sweep");
             case 237 -> shot(mc, "11_thrust");
-            case 250 -> EquipmentClient.toggleDraw(mc.player, io.github.n252g2.beyonder.core.Equipment.get(mc.player));
+            case 250 -> EquipmentClient.toggleDraw(mc.player, Equipment.get(mc.player));
             case 253 -> shot(mc, "12_sheathing");
             case 268 -> shot(mc, "13_sheathed_sword_on_hip");
             case 270 -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -133,14 +137,14 @@ public final class SelfTest {
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
                 mc.options.hideGui = false; // F1 also hides the hand
             }
-            case 284 -> EquipmentClient.toggleDraw(mc.player, io.github.n252g2.beyonder.core.Equipment.get(mc.player));
+            case 284 -> EquipmentClient.toggleDraw(mc.player, Equipment.get(mc.player));
             case 289 -> shot(mc, "15_first_person_drawing");
             case 300 -> shot(mc, "16_first_person_drawn");
             case 301 -> mc.player.swing(InteractionHand.MAIN_HAND);
             case 303 -> shot(mc, "16b_first_person_swing");
             case 302 -> {
                 mc.options.hideGui = false;
-                PlayerAnimator.start(mc.player, io.github.n252g2.beyonder.core.PlayerAnim.CAST, io.github.n252g2.beyonder.core.PlayerAnim.CAST_CARD);
+                PlayerAnimator.start(mc.player, PlayerAnim.CAST, PlayerAnim.CAST_CARD);
                 mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
             }
             case 306 -> shot(mc, "17_cast_card");
@@ -153,13 +157,13 @@ public final class SelfTest {
             });
             case 310 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
             case 313 -> shot(mc, "18_hud_drawn_after_hit");
-            case 316 -> EquipmentClient.toggleDraw(mc.player, io.github.n252g2.beyonder.core.Equipment.get(mc.player));
+            case 316 -> EquipmentClient.toggleDraw(mc.player, Equipment.get(mc.player));
             case 340 -> shot(mc, "19_hud_sheathed");
             case 342 -> {
                 mc.options.hideGui = true;
                 mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
                 PacketDistributor.sendToServer(new EquipActionPayload(EquipActionPayload.TOGGLE_CLOTHES));
-                io.github.n252g2.beyonder.core.Equipment.get(mc.player).setClothesOverArmour(true);
+                Equipment.get(mc.player).setClothesOverArmour(true);
             }
             case 352 -> shot(mc, "20_outfit_front_clothes_over_armour");
             case 354 -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -167,13 +171,13 @@ public final class SelfTest {
             case 364 -> server.execute(() -> {
                 ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
                 if (sp != null) {
-                    var eq = io.github.n252g2.beyonder.core.Equipment.get(sp).items();
-                    eq.set(io.github.n252g2.beyonder.core.Equipment.Slot.HAT.ordinal(), new ItemStack(BeyonderContent.BOWLER_HAT.get()));
-                    eq.set(io.github.n252g2.beyonder.core.Equipment.Slot.COAT.ordinal(), new ItemStack(BeyonderContent.OVERCOAT.get()));
-                    eq.set(io.github.n252g2.beyonder.core.Equipment.Slot.SHIRT.ordinal(), new ItemStack(BeyonderContent.BROCADE_WAISTCOAT.get()));
-                    eq.set(io.github.n252g2.beyonder.core.Equipment.Slot.TROUSERS.ordinal(), new ItemStack(BeyonderContent.BLACK_TROUSERS.get()));
-                    eq.set(io.github.n252g2.beyonder.core.Equipment.Slot.SHOES.ordinal(), new ItemStack(BeyonderContent.RIDING_BOOTS.get()));
-                    eq.set(io.github.n252g2.beyonder.core.Equipment.Slot.GLOVES.ordinal(), new ItemStack(BeyonderContent.WHITE_GLOVES.get()));
+                    var eq = Equipment.get(sp).items();
+                    eq.set(Equipment.Slot.HAT.ordinal(), new ItemStack(BeyonderItems.BOWLER_HAT.get()));
+                    eq.set(Equipment.Slot.COAT.ordinal(), new ItemStack(BeyonderItems.OVERCOAT.get()));
+                    eq.set(Equipment.Slot.SHIRT.ordinal(), new ItemStack(BeyonderItems.BROCADE_WAISTCOAT.get()));
+                    eq.set(Equipment.Slot.TROUSERS.ordinal(), new ItemStack(BeyonderItems.BLACK_TROUSERS.get()));
+                    eq.set(Equipment.Slot.SHOES.ordinal(), new ItemStack(BeyonderItems.RIDING_BOOTS.get()));
+                    eq.set(Equipment.Slot.GLOVES.ordinal(), new ItemStack(BeyonderItems.WHITE_GLOVES.get()));
                 }
             });
             case 366 -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
@@ -181,9 +185,9 @@ public final class SelfTest {
             case 378 -> server.execute(() -> {
                 ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
                 if (sp != null) {
-                    var eq = io.github.n252g2.beyonder.core.Equipment.get(sp).items();
-                    eq.set(io.github.n252g2.beyonder.core.Equipment.Slot.HAT.ordinal(), new ItemStack(BeyonderContent.FLAT_CAP.get()));
-                    eq.set(io.github.n252g2.beyonder.core.Equipment.Slot.COAT.ordinal(), new ItemStack(BeyonderContent.TWEED_JACKET.get()));
+                    var eq = Equipment.get(sp).items();
+                    eq.set(Equipment.Slot.HAT.ordinal(), new ItemStack(BeyonderItems.FLAT_CAP.get()));
+                    eq.set(Equipment.Slot.COAT.ordinal(), new ItemStack(BeyonderItems.TWEED_JACKET.get()));
                 }
             });
             case 388 -> shot(mc, "23_outfit3_front");

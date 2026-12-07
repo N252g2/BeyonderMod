@@ -1,6 +1,6 @@
 package io.github.n252g2.beyonder.pathway.seer;
 
-import io.github.n252g2.beyonder.Beyonder;
+import io.github.n252g2.beyonder.content.TingenBlocks;
 import io.github.n252g2.beyonder.core.Ability;
 import io.github.n252g2.beyonder.core.Acting;
 import io.github.n252g2.beyonder.core.BeyonderData;
@@ -86,7 +86,7 @@ public final class FlameJump extends Ability {
     static boolean isFlame(BlockState state) {
         if (state.is(Blocks.FIRE) || state.is(Blocks.SOUL_FIRE) || state.is(Blocks.TORCH) || state.is(Blocks.WALL_TORCH)
                 || state.is(Blocks.SOUL_TORCH) || state.is(Blocks.SOUL_WALL_TORCH) || state.is(Blocks.LANTERN)
-                || state.is(Blocks.SOUL_LANTERN) || state.is(Beyonder.GAS_LAMP.get())) {
+                || state.is(Blocks.SOUL_LANTERN) || state.is(TingenBlocks.GAS_LAMP.get())) {
             return true;
         }
         boolean litBlock = state.is(BlockTags.CAMPFIRES) || state.is(BlockTags.CANDLES);

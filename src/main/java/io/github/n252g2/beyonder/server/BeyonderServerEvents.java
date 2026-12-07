@@ -1,8 +1,10 @@
 package io.github.n252g2.beyonder.server;
 
+import io.github.n252g2.beyonder.brewing.Brewing;
 import io.github.n252g2.beyonder.core.Abilities;
 import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.Characters;
+import io.github.n252g2.beyonder.server.city.CityBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,10 +29,10 @@ public final class BeyonderServerEvents {
         NeoForge.EVENT_BUS.addListener(BeyonderServerEvents::onChangeDimension);
         NeoForge.EVENT_BUS.addListener(BeyonderServerEvents::onStartTracking);
         NeoForge.EVENT_BUS.addListener(BeyonderCommands::register);
-        NeoForge.EVENT_BUS.addListener(io.github.n252g2.beyonder.server.city.CityBuilder::onTick);
-        NeoForge.EVENT_BUS.addListener(io.github.n252g2.beyonder.server.city.CityBuilder::onSpawnCheck);
-        NeoForge.EVENT_BUS.addListener(io.github.n252g2.beyonder.server.city.CityBuilder::onServerStarted);
-        NeoForge.EVENT_BUS.addListener(io.github.n252g2.beyonder.server.city.CityBuilder::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(CityBuilder::onTick);
+        NeoForge.EVENT_BUS.addListener(CityBuilder::onSpawnCheck);
+        NeoForge.EVENT_BUS.addListener(CityBuilder::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(CityBuilder::onServerStopped);
         NeoForge.EVENT_BUS.addListener(BeyonderServerEvents::onNameFormat);
         NeoForge.EVENT_BUS.addListener(BeyonderServerEvents::onTabListName);
         NeoForge.EVENT_BUS.addListener(BeyonderServerEvents::onIncomingDamage);
@@ -105,7 +107,7 @@ public final class BeyonderServerEvents {
         Beyonders.forget(event.getEntity());
         Characters.onLogout(event.getEntity());
         Abilities.forget(event.getEntity());
-        io.github.n252g2.beyonder.brewing.Brewing.forget(event.getEntity());
+        Brewing.forget(event.getEntity());
     }
 
     private static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {

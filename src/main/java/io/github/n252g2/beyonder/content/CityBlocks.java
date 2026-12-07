@@ -2,6 +2,10 @@ package io.github.n252g2.beyonder.content;
 
 import io.github.n252g2.beyonder.Beyonder;
 import io.github.n252g2.beyonder.block.TingenFacingBlock;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -17,11 +21,6 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Function;
-import java.util.function.Supplier;
 
 /**
  * The Tingen city block set (mod 0.11.0): London stock and red brick, Portland-style ashlar, clay roofs,

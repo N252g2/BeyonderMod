@@ -1,13 +1,13 @@
 package io.github.n252g2.beyonder.item;
 
-import io.github.n252g2.beyonder.core.PlayerAnim;
-import io.github.n252g2.beyonder.core.EquipmentRules;
-import io.github.n252g2.beyonder.core.BeyonderData;
 import io.github.n252g2.beyonder.core.Acting;
+import io.github.n252g2.beyonder.core.BeyonderData;
 import io.github.n252g2.beyonder.core.Beyonders;
-import io.github.n252g2.beyonder.pathway.seer.SeerPathway;
+import io.github.n252g2.beyonder.core.EquipmentRules;
 import io.github.n252g2.beyonder.core.Pathway;
+import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.net.SpiritMarkerPayload;
+import io.github.n252g2.beyonder.pathway.seer.SeerPathway;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;

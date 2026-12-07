@@ -1,13 +1,13 @@
 package io.github.n252g2.beyonder.item;
 
-import io.github.n252g2.beyonder.core.PlayerAnim;
-import io.github.n252g2.beyonder.core.EquipmentRules;
-import io.github.n252g2.beyonder.content.BeyonderContent;
-import io.github.n252g2.beyonder.core.BeyonderData;
+import io.github.n252g2.beyonder.content.BeyonderItems;
 import io.github.n252g2.beyonder.core.Acting;
+import io.github.n252g2.beyonder.core.BeyonderData;
 import io.github.n252g2.beyonder.core.Beyonders;
-import io.github.n252g2.beyonder.pathway.seer.SeerPathway;
+import io.github.n252g2.beyonder.core.EquipmentRules;
 import io.github.n252g2.beyonder.core.Pathway;
+import io.github.n252g2.beyonder.core.PlayerAnim;
+import io.github.n252g2.beyonder.pathway.seer.SeerPathway;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -66,19 +66,19 @@ public class CoinItem extends Item {
         }
         boolean sneaking = sp.isShiftKeyDown();
         switch (denomination) {
-            case PENNY -> exchange(sp, stack, 12, new ItemStack(BeyonderContent.SILVER_SOLI.get()));
+            case PENNY -> exchange(sp, stack, 12, new ItemStack(BeyonderItems.SILVER_SOLI.get()));
             case SOLI -> {
                 if (!sneaking) {
                     flip(sp);
                 } else if (stack.getCount() >= 20) {
-                    exchange(sp, stack, 20, new ItemStack(BeyonderContent.GOLD_POUND.get()));
+                    exchange(sp, stack, 20, new ItemStack(BeyonderItems.GOLD_POUND.get()));
                 } else {
-                    exchange(sp, stack, 1, new ItemStack(BeyonderContent.COPPER_PENNY.get(), 12));
+                    exchange(sp, stack, 1, new ItemStack(BeyonderItems.COPPER_PENNY.get(), 12));
                 }
             }
             case POUND -> {
                 if (sneaking) {
-                    exchange(sp, stack, 1, new ItemStack(BeyonderContent.SILVER_SOLI.get(), 20));
+                    exchange(sp, stack, 1, new ItemStack(BeyonderItems.SILVER_SOLI.get(), 20));
                 } else {
                     sp.displayClientMessage(Component.translatable("message.beyonder.coin.break_pound")
                             .withStyle(ChatFormatting.GRAY), true);

@@ -2,9 +2,9 @@ package io.github.n252g2.beyonder.client;
 
 import io.github.n252g2.beyonder.core.Ability;
 import io.github.n252g2.beyonder.core.Pathway;
-import java.util.Locale;
 import io.github.n252g2.beyonder.net.BeyonderSyncPayload;
 import io.github.n252g2.beyonder.net.ClientInbox;
+import java.util.Locale;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;

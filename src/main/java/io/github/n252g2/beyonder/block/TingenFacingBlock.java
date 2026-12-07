@@ -1,6 +1,8 @@
 package io.github.n252g2.beyonder.block;
 
 import com.mojang.serialization.MapCodec;
+import java.util.EnumMap;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -15,9 +17,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
-import java.util.EnumMap;
-import java.util.Map;
 
 /**
  * The city's facing blocks: shop awnings, the wall-bracket gas lamp, gravestones and the clock face.

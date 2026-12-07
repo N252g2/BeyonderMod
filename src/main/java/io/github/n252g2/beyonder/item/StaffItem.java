@@ -1,5 +1,6 @@
 package io.github.n252g2.beyonder.item;
 
+import io.github.n252g2.beyonder.Beyonder;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -10,7 +11,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
-import io.github.n252g2.beyonder.Beyonder;
 
 /**
  * A silver staff crowned with a crescent moon around a spirit crystal. A long reach in a fight,

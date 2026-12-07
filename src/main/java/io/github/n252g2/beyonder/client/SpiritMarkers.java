@@ -1,6 +1,8 @@
 package io.github.n252g2.beyonder.client;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
+import io.github.n252g2.beyonder.net.ClientInbox;
+import io.github.n252g2.beyonder.net.SpiritMarkerPayload;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -41,8 +43,8 @@ public final class SpiritMarkers {
     /** Takes divination results the server sent and turns them into markers in the current dimension. */
     static void drainInbox() {
         Minecraft mc = Minecraft.getInstance();
-        io.github.n252g2.beyonder.net.SpiritMarkerPayload p;
-        while ((p = io.github.n252g2.beyonder.net.ClientInbox.pollMarker()) != null) {
+        SpiritMarkerPayload p;
+        while ((p = ClientInbox.pollMarker()) != null) {
             if (mc.level == null) {
                 continue;
             }
