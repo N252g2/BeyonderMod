@@ -66,7 +66,11 @@ def lineart(size, draw_fn, glow=0.0, glow_radius=2.0):
 # ---------------------------------------------------------------- light
 
 def glow():
-    save(field(64, lambda u, v: (1.0, math.exp(-(u * u + v * v) * 4.2) * (1 - min(1, math.hypot(u, v))) ** 0.5)), "glow")
+    """Soft light: bright at the heart and thinning steadily to nothing, so it reads as a glow, not a ball."""
+    def f(u, v):
+        r = min(1.0, math.hypot(u, v))
+        return 1.0, (1 - r) ** 2.2 * (0.75 + 0.25 * math.exp(-r * r * 18))
+    save(field(64, f), "glow")
 
 
 def core():
