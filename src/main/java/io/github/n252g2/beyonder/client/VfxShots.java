@@ -117,7 +117,7 @@ final class VfxShots {
                 command(server, "gamerule doDaylightCycle false");
                 command(server, "gamerule doMobSpawning false");
                 command(server, "weather clear");
-                command(server, "time set 18000");
+                command(server, "time set 42000"); // the deepest hour of an ordinary night (not the crimson full moon)
                 command(server, "kill @e[type=!player]");
                 int x = sp.getBlockX();
                 int z = sp.getBlockZ();
@@ -155,7 +155,7 @@ final class VfxShots {
         Shot s = SHOTS.get(i);
         if (s.name().equals("day")) {
             if (k == 0) {
-                server.execute(() -> command(server, "time set 6000"));
+                server.execute(() -> command(server, "time set 30000"));
             }
             return;
         }

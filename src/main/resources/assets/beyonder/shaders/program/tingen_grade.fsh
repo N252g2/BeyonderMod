@@ -203,6 +203,10 @@ void main() {
         src = min(src + halation(texCoord) * Strength, vec3(1.0));
     }
     vec3 col = mix(src, grade(src, texCoord), Strength);
+    // Bright, saturated light (power effects, flames, lamp glass) keeps most of its own colour.
+    float peak = max(src.r, max(src.g, src.b));
+    float sat = (peak - min(src.r, min(src.g, src.b))) / max(peak, 0.001);
+    col = mix(col, src, smoothstep(0.55, 0.9, peak) * smoothstep(0.3, 0.65, sat) * 0.7 * Strength);
     if (Spirit > 0.001) {
         col = mix(col, watercolor(texCoord), Spirit);
     }

@@ -32,10 +32,12 @@ src/main/java/io/github/n252g2/beyonder/
     apprentice/ ... arbiter/   the other 21 pathways, Sequence 9 each: one <Id>Pathway class holding the
                            acts, the abilities (as nested classes), the passives and the traits
   brewing/               potion formulas and the brewing checks
+  vfx/                   Vfx: the server's side of visual effects (one packet per effect, a colour, a power)
   item/, block/          item and block classes
   net/                   packets, and ClientInbox (what the server has told this client)
   server/                commands, server events, loot; city/ builds Tingen in a world
   client/                everything only the game client does: HUD, screens, rendering, keys, sky and grading
+    vfx/                   VfxClient builds each effect from Beyonder's particle sprites; Fx and VfxParticle draw them
   mixin/                 the few vanilla changes that need mixins
   test/                  game tests (run in CI, never in normal play)
 tools/                   Python generators for art, models, lang lines and the city
@@ -164,6 +166,22 @@ the rooms. Lots are filled by `blocks.py`, landmarks by `specials.py`, the outer
 top-down preview; `/beyonder city build` places it. `python3 tools/city/export_buildings.py`
 writes one of each building as a structure for `/beyonder build <name>`; CI runs both.
 
+### Add or change a visual effect
+
+Effects are composed on the client from Beyonder's own sprites (`tools/gen_particles.py` draws them;
+`content/BeyonderParticles` registers one particle type per sprite family).
+
+1. Server side: `Vfx.of(player, Vfx.Kind.X, at, dir)` (the player's pathway colour and Sequence
+   strength), or `Vfx.play(level, kind, at, dir, colour, power)`. Travelling effects use `Vfx.lineOf`/`Vfx.line`.
+   Never `sendParticles` for a power.
+2. A new kind: add it to `Vfx.Kind`, then a method in `client/vfx/VfxClient` built from `Fx` pieces:
+   `Fx.of(Fx.GLOW).at(p).color(c).size(from, to).life(ticks).spawn()`. Light glows by default; `solid()`
+   for smoke, paper and leaves; `streak`, `plane` for sparks, rings and circles; `key()` for pieces that
+   must show even on the lowest particle setting.
+3. Keep the first Sequences modest: scale counts and sizes by `power` (0.6 at Sequence 9).
+4. Every ability already casts a magic circle (`Abilities.use`). The VFX check workflow photographs
+   every kind; add the new one to `client/VfxShots`.
+
 ### Add a message or any text
 
 Never `Component.literal` for words a player reads. Use `Component.translatable("message.beyonder.x", args...)`
@@ -179,6 +197,8 @@ Key families: `message`, `tooltip`, `screen`, `hud`, `command`, `ability`, `path
   (`test/`), and starts the client to the title screen. Started by hand it also plays the scripted
   self-test (`client/SelfTest`) and publishes screenshots to the `screens` branch.
 - **City** (by hand): builds Tingen on a server and tours it (`client/CityShots`), screenshots to `city-screens`.
+- **VFX check** (by hand, or a push to `vfx-check`): plays every effect on a stage (`client/VfxShots`),
+  plain and with Beyonder Shaders; animated strips and contact sheets to `vfx-screens-<branch>`.
 - Game tests use `TestPlayers.quiet(...)`: a server player whose connection swallows packets, so
   rules that message or sync can run without a client.
 

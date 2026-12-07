@@ -66,7 +66,7 @@ def lineart(size, draw_fn, glow=0.0, glow_radius=2.0):
 # ---------------------------------------------------------------- light
 
 def glow():
-    save(field(32, lambda u, v: (1.0, math.exp(-(u * u + v * v) * 4.2) * (1 - min(1, math.hypot(u, v))) ** 0.5)), "glow")
+    save(field(64, lambda u, v: (1.0, math.exp(-(u * u + v * v) * 4.2) * (1 - min(1, math.hypot(u, v))) ** 0.5)), "glow")
 
 
 def core():
@@ -171,7 +171,7 @@ def glyph():
     """A magic circle: a double rim with tick runes, a ring of small marks, and two crossed squares."""
     def draw(d, s):
         c = s / 2
-        lw = int(s * 0.022)
+        lw = int(s * 0.026)
 
         def circle(r, w):
             d.ellipse((c - r, c - r, c + r, c + r), outline=255, width=w)
@@ -195,7 +195,7 @@ def glyph():
             d.ellipse((x - r, y - r, x + r, y + r), fill=255)
         r = s * 0.06
         d.ellipse((c - r, c - r, c + r, c + r), outline=255, width=lw)
-    save(lineart(96, draw, glow=0.9, glow_radius=2.2), "glyph")
+    save(lineart(128, draw, glow=0.9, glow_radius=2.6), "glyph")
 
 
 def door():

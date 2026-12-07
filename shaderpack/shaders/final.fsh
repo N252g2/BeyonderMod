@@ -42,6 +42,11 @@ void main() {
     color = toGamma(tonemap(color));
     float night = 1.0 - dayFactor(sunAngle);
     float crimson = moonPhase == 0 ? night : 0.0; // full moon: the crimson night
-    color = mix(color, grade(color, texcoord, night, crimson), GRADE_STRENGTH);
+    vec3 graded = mix(color, grade(color, texcoord, night, crimson), GRADE_STRENGTH);
+    // Bright, saturated light (power effects, flames, lamp glass) keeps most of its own colour.
+    float peak = max(color.r, max(color.g, color.b));
+    float sat = (peak - min(color.r, min(color.g, color.b))) / max(peak, 0.001);
+    float keep = smoothstep(0.55, 0.9, peak) * smoothstep(0.3, 0.65, sat) * 0.7;
+    color = mix(graded, color, keep * GRADE_STRENGTH);
     gl_FragColor = vec4(color, 1.0);
 }

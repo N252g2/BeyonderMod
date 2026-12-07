@@ -216,6 +216,12 @@ public final class Fx {
         return this;
     }
 
+    /** Shows at full brightness even in the dark (a solid piece that should always read: cards, paper). */
+    public Fx bright() {
+        lit = false;
+        return this;
+    }
+
     /** Takes the world's light (a card in the dark is dark). */
     public Fx lit() {
         lit = true;

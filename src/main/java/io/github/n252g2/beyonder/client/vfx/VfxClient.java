@@ -172,20 +172,21 @@ public final class VfxClient {
         }
     }
 
-    /** A magic circle turning at the feet, a ring spreading from it and motes rising off its rim. */
+    /** A magic circle turning at the feet, a flash at its heart, a ring spreading from it and motes rising off its rim. */
     static void cast(Vec3 at, int c, float p) {
         Vec3 base = at.add(0.0, 0.06, 0.0);
-        float s = 0.45F + p * 0.35F;
-        Fx.of(Fx.GLYPH).at(base).plane(UP).turn(R.nextFloat() * TAU, 0.07F).color(light(c, 0.25F)).alpha(0.8F)
-                .size(s * 0.55F, s).easeOut().life(18).fadeIn(2).fadeOutFrom(0.45F).key().spawn();
-        Fx.of(Fx.RING).at(base.add(0.0, 0.01, 0.0)).plane(UP).color(c).alpha(0.6F)
-                .size(s * 0.3F, s * 1.3F).easeOut().life(10).fadeOutFrom(0.15F).key().spawn();
-        Fx.of(Fx.GLOW).at(base.add(0.0, 0.15, 0.0)).color(c).alpha(0.3F).size(s * 1.1F).life(8).spawn();
-        int n = count(3, 4, p);
+        float s = 0.55F + p * 0.35F;
+        Fx.of(Fx.GLYPH).at(base).plane(UP).turn(R.nextFloat() * TAU, 0.07F).color(light(c, 0.25F)).alpha(0.95F)
+                .size(s * 0.7F, s).easeOut().life(18).fadeIn(2).fadeOutFrom(0.45F).key().spawn();
+        Fx.of(Fx.RING).at(base.add(0.0, 0.01, 0.0)).plane(UP).color(c).alpha(0.7F)
+                .size(s * 0.3F, s * 1.35F).easeOut().life(10).fadeOutFrom(0.15F).key().spawn();
+        Fx.of(Fx.CORE).at(base.add(0.0, 0.15, 0.0)).color(light(c, 0.5F)).size(0.35F, 0.0F).life(4).key().spawn();
+        Fx.of(Fx.GLOW).at(base.add(0.0, 0.2, 0.0)).color(c).alpha(0.35F).size(s * 1.1F).life(8).spawn();
+        int n = count(4, 4, p);
         for (int i = 0; i < n; i++) {
             float a = TAU * i / n + R.nextFloat() * 0.5F;
             Vec3 rim = base.add(Math.cos(a) * s * 0.8, 0.0, Math.sin(a) * s * 0.8);
-            Fx.of(Fx.MOTE).at(rim).vel(0.0, f(0.04F, 0.09F), 0.0).color(light(c, 0.45F)).size(0.055F, 0.02F)
+            Fx.of(Fx.MOTE).at(rim).vel(0.0, f(0.05F, 0.1F), 0.0).color(light(c, 0.45F)).size(0.07F, 0.025F)
                     .life(14 + R.nextInt(10)).drag(0.95F).delay(R.nextInt(4)).spawn();
         }
     }
@@ -194,7 +195,7 @@ public final class VfxClient {
     static void divine(Vec3 eye, Vec3 dir, int c, float p) {
         Vec3 f = norm(dir, new Vec3(0, 0, 1));
         Vec3 spot = eye.add(f.scale(1.1)).add(0.0, 0.25, 0.0);
-        Fx.of(Fx.EYE).at(spot).color(light(c, 0.2F)).alpha(0.9F).size(0.14F + 0.06F * p, 0.2F + 0.1F * p).easeOut()
+        Fx.of(Fx.EYE).at(spot).color(light(c, 0.2F)).alpha(1.0F).size(0.2F + 0.06F * p, 0.28F + 0.1F * p).easeOut()
                 .life(16).fadeIn(3).fadeOutFrom(0.5F).key().spawn();
         Fx.of(Fx.RING).at(spot).plane(f).color(c).alpha(0.55F).size(0.05F, 0.35F + 0.2F * p).easeOut().life(10).spawn();
         for (int i = 0; i < 3; i++) {
@@ -203,7 +204,7 @@ public final class VfxClient {
         }
     }
 
-    /** A card flies to its mark, a thin streak of light behind it. */
+    /** A card flies to its mark, glowing, a streak of light behind it. */
     static void card(Vec3 from, Vec3 dir, int c, float p) {
         double dist = dir.length();
         if (dist < 0.1) {
@@ -211,17 +212,19 @@ public final class VfxClient {
         }
         Vec3 f = dir.scale(1.0 / dist);
         int ticks = Math.max(2, (int) Math.ceil(dist / 5.0));
-        Fx.of(Fx.CARD).at(from).vel(dir.scale(1.0 / ticks)).size(0.13F).life(ticks + 1).spin(0.9F).drag(1.0F)
-                .solid().fadeOutFrom(0.95F).key().spawn();
+        Vec3 v = dir.scale(1.0 / ticks);
+        Fx.of(Fx.CARD).at(from).vel(v).size(0.2F).life(ticks + 1).spin(0.9F).drag(1.0F).solid().bright()
+                .fadeOutFrom(0.95F).key().spawn();
+        Fx.of(Fx.GLOW).at(from).vel(v).color(c).alpha(0.55F).size(0.32F).life(ticks + 1).drag(1.0F).key().spawn();
         int segs = (int) Mth.clamp(dist / 1.6, 2, 14);
         for (int k = 0; k < segs; k++) {
             double along = dist * (k + 0.5) / segs;
-            Fx.of(Fx.SPARK).at(from.add(f.scale(along))).streakAlong(f, 0.1F).size((float) (dist / segs * 0.6))
-                    .color(light(c, 0.45F)).alpha(0.5F).life(5).delay((int) (ticks * along / dist)).fadeOutFrom(0.05F).spawn();
+            Fx.of(Fx.SPARK).at(from.add(f.scale(along))).streakAlong(f, 0.16F).size((float) (dist / segs * 0.6))
+                    .color(light(c, 0.45F)).alpha(0.8F).life(5).delay((int) (ticks * along / dist)).fadeOutFrom(0.05F).spawn();
         }
     }
 
-    /** A bullet of air: rings of pressure along its path and pale speed lines. */
+    /** A bullet of air: a ring of pressure flies with it, rings stay behind along its path, pale speed lines. */
     static void airBullet(Vec3 from, Vec3 dir, int c, float p) {
         double dist = dir.length();
         if (dist < 0.1) {
@@ -230,19 +233,22 @@ public final class VfxClient {
         Vec3 f = dir.scale(1.0 / dist);
         Vec3 side = norm(f.cross(UP), new Vec3(1, 0, 0));
         Vec3 lift = side.cross(f);
-        int air = light(c, 0.75F);
-        double ticks = Math.max(2.0, dist / 8.0);
-        Fx.of(Fx.SHOCK).at(from.add(f.scale(0.6))).plane(f).color(air).alpha(0.5F).size(0.1F, 0.45F + 0.2F * p).easeOut()
+        int air = light(c, 0.7F);
+        int ticks = (int) Math.max(2.0, Math.ceil(dist / 8.0));
+        Vec3 v = dir.scale(1.0 / ticks);
+        Fx.of(Fx.SHOCK).at(from.add(f.scale(0.6))).plane(f).color(air).alpha(0.65F).size(0.1F, 0.5F + 0.2F * p).easeOut()
                 .life(5).key().spawn();
+        Fx.of(Fx.SHOCK).at(from).vel(v).drag(1.0F).plane(f).color(air).alpha(0.7F).size(0.3F + 0.1F * p).life(ticks).key().spawn();
+        Fx.of(Fx.GLOW).at(from).vel(v).drag(1.0F).color(air).alpha(0.5F).size(0.3F).life(ticks).spawn();
         for (double d = 2.0; d < dist; d += 2.5) {
             int delay = (int) (ticks * d / dist);
-            Fx.of(Fx.SHOCK).at(from.add(f.scale(d))).plane(f).color(air).alpha(0.35F).size(0.08F, 0.3F + 0.15F * p).easeOut()
+            Fx.of(Fx.SHOCK).at(from.add(f.scale(d))).plane(f).color(air).alpha(0.5F).size(0.1F, 0.38F + 0.15F * p).easeOut()
                     .life(6).delay(delay).spawn();
         }
-        for (int i = 0; i < count(3, 4, p); i++) {
+        for (int i = 0; i < count(4, 4, p); i++) {
             double d = R.nextDouble() * dist;
             Vec3 off = side.scale(f(-0.3F, 0.3F)).add(lift.scale(f(-0.3F, 0.3F)));
-            Fx.of(Fx.SPARK).at(from.add(f.scale(d)).add(off)).streakAlong(f, 0.07F).size(0.9F).color(0xEAF4FF).alpha(0.4F)
+            Fx.of(Fx.SPARK).at(from.add(f.scale(d)).add(off)).streakAlong(f, 0.08F).size(1.0F).color(0xEAF4FF).alpha(0.6F)
                     .life(4).delay((int) (ticks * d / dist)).fadeOutFrom(0.1F).spawn();
         }
     }
@@ -250,8 +256,8 @@ public final class VfxClient {
     /** An impact: a jagged flash, a white star, a ring, and sparks thrown on along the blow. */
     static void hit(Vec3 at, Vec3 dir, int c, float p) {
         Vec3 f = norm(dir, UP);
-        Fx.of(Fx.IMPACT).at(at).roll(R.nextFloat() * TAU).color(light(c, 0.35F)).alpha(0.9F)
-                .size(0.2F + 0.12F * p, 0.42F + 0.2F * p).easeOut().life(5).fadeOutFrom(0.2F).key().spawn();
+        Fx.of(Fx.IMPACT).at(at).roll(R.nextFloat() * TAU).color(light(c, 0.35F)).alpha(1.0F)
+                .size(0.25F + 0.14F * p, 0.5F + 0.25F * p).easeOut().life(5).fadeOutFrom(0.2F).key().spawn();
         Fx.of(Fx.STAR).at(at).color(0xFFFFFF).alpha(0.9F).size(0.32F + 0.12F * p, 0.04F).life(4).key().spawn();
         Fx.of(Fx.RING).at(at).plane(f).color(c).alpha(0.6F).size(0.1F, 0.45F + 0.25F * p).easeOut().life(7)
                 .fadeOutFrom(0.1F).spawn();
@@ -285,7 +291,7 @@ public final class VfxClient {
     /** Paper scraps burst out and tumble down; a puff of white. */
     static void paper(Vec3 at, float p) {
         for (int i = 0; i < count(5, 5, p); i++) {
-            Fx.of(Fx.PAPER).solid().at(at.add(jitter(0.3))).vel(dir().scale(f(0.12F, 0.28F)).add(0.0, 0.08, 0.0))
+            Fx.of(Fx.PAPER).solid().bright().at(at.add(jitter(0.3))).vel(dir().scale(f(0.12F, 0.28F)).add(0.0, 0.08, 0.0))
                     .spin(f(-0.3F, 0.3F)).roll(R.nextFloat() * TAU).size(f(0.09F, 0.14F)).life(20 + R.nextInt(15))
                     .gravity(0.12F).drag(0.9F).physics().fadeOutFrom(0.7F).key().spawn();
         }
@@ -322,7 +328,7 @@ public final class VfxClient {
 
     /** An eye above a creature's head, a ring turning under it: its mind has been read. */
     static void mind(Vec3 at, int c, float p) {
-        Fx.of(Fx.EYE).at(at).color(light(c, 0.2F)).alpha(0.9F).size(0.12F, 0.2F + 0.06F * p).easeOut().life(26)
+        Fx.of(Fx.EYE).at(at).color(light(c, 0.2F)).alpha(1.0F).size(0.16F, 0.26F + 0.08F * p).easeOut().life(26)
                 .fadeIn(4).fadeOutFrom(0.6F).key().spawn();
         Fx.of(Fx.RING).at(at.add(0.0, -0.35, 0.0)).plane(UP).color(c).alpha(0.5F).size(0.2F, 0.45F).easeOut().life(18).spawn();
         for (int i = 0; i < 2; i++) {
@@ -378,7 +384,7 @@ public final class VfxClient {
         for (int i = 0; i < count(4, 4, p); i++) {
             double d = R.nextDouble() * dist;
             Fx.of(Fx.WISP).at(from.add(f.scale(d)).add(jitter(0.15))).vel(f.scale(0.05).add(0.0, 0.02, 0.0)).color(soul)
-                    .alpha(0.7F).size(0.1F, 0.04F).life(10 + R.nextInt(6)).delay((int) (ticks * d / dist)).spawn();
+                    .alpha(0.85F).size(0.15F, 0.06F).life(10 + R.nextInt(6)).delay((int) (ticks * d / dist)).spawn();
         }
         Vec3 end = from.add(dir);
         Fx.of(Fx.RING).at(end.add(0.0, 0.05, 0.0)).plane(UP).color(0x7FE6FF).alpha(0.6F).size(0.3F, 0.9F + 0.3F * p)
@@ -386,47 +392,51 @@ public final class VfxClient {
         Fx.of(Fx.STAR).at(end.add(0.0, 1.0, 0.0)).color(0xDFFBFF).size(0.35F, 0.0F).life(5).delay(ticks).key().spawn();
         for (int i = 0; i < count(3, 3, p); i++) {
             Fx.of(Fx.WISP).at(end.add(f(-0.35F, 0.35F), R.nextDouble() * 0.6, f(-0.35F, 0.35F)))
-                    .vel(0.0, f(0.05F, 0.08F), 0.0).color(soul).alpha(0.75F).size(0.12F, 0.05F).life(24)
+                    .vel(0.0, f(0.05F, 0.08F), 0.0).color(soul).alpha(0.9F).size(0.16F, 0.06F).life(24)
                     .delay(ticks + R.nextInt(5)).spawn();
         }
     }
 
-    /** A crescent sword-arc sweeps in front, an echo behind it, sparks off its edge. */
+    /**
+     * A crescent sword-arc cut diagonally across the view (drawn facing whoever watches, so it reads
+     * from every side), an echo just behind it, sparks off its edge.
+     */
     static void slash(Vec3 at, Vec3 dir, int c, float p) {
         Vec3 f = flat(dir);
+        float sign = R.nextBoolean() ? 1.0F : -1.0F;
+        float roll = f(0.5F, 0.9F) * sign;
+        Vec3 centre = at.add(f.scale(1.0));
+        float s = 0.9F + 0.7F * p;
+        Fx.of(Fx.SLASH).at(centre).roll(roll).spin(sign * 0.12F).color(light(c, 0.55F)).alpha(1.0F)
+                .size(s * 0.85F, s * 1.05F).easeOut().life(6).fadeOutFrom(0.3F).key().spawn();
+        Fx.of(Fx.SLASH).at(centre).roll(roll - sign * 0.35F).spin(sign * 0.12F).color(c).alpha(0.5F)
+                .size(s, s * 1.15F).easeOut().life(6).delay(1).fadeOutFrom(0.2F).spawn();
         Vec3 right = f.cross(UP).normalize();
-        // a diagonal cut, so the arc reads from every side and not only from above
-        float tilt = f(0.45F, 0.85F) * (R.nextBoolean() ? 1.0F : -1.0F);
-        Vec3 right2 = right.scale(Math.cos(tilt)).add(UP.scale(Math.sin(tilt)));
-        Vec3 centre = at.add(f.scale(1.2));
-        float s = 1.0F + 0.8F * p;
-        Fx.of(Fx.SLASH).at(centre).plane(right2, f).color(light(c, 0.55F)).alpha(0.95F).size(s * 0.9F, s * 1.05F).easeOut()
-                .life(6).fadeOutFrom(0.3F).key().spawn();
-        Fx.of(Fx.SLASH).at(centre.add(f.scale(-0.15))).plane(right2, f).color(c).alpha(0.45F).size(s * 1.05F, s * 1.2F)
-                .easeOut().life(6).delay(1).fadeOutFrom(0.2F).spawn();
         for (int i = 0; i < count(3, 4, p); i++) {
-            Vec3 pos = centre.add(right2.scale(f(-0.8F, 0.8F) * s)).add(f.scale(0.35 * s));
-            Fx.of(Fx.SPARK).at(pos).vel(f.scale(0.12).add(right2.scale(f(-0.08F, 0.08F)))).streak(1.5F).size(0.035F)
+            Vec3 pos = centre.add(right.scale(f(-0.8F, 0.8F) * s)).add(0.0, f(-0.5F, 0.5F) * s, 0.0);
+            Fx.of(Fx.SPARK).at(pos).vel(f.scale(0.1).add(right.scale(f(-0.1F, 0.1F)))).streak(1.5F).size(0.035F)
                     .color(light(c, 0.6F)).life(5).drag(0.85F).spawn();
         }
     }
 
-    /** A burst of dark smoke, a few streaks fleeing it, a dark ring at the feet. */
+    /** A burst of dark smoke round a flash of the pathway's colour, streaks fleeing it, a ring at the feet. */
     static void vanish(Vec3 at, int c, float p) {
-        int smoke = mix(c, 0x1E1A24, 0.8F);
+        int smoke = mix(c, 0x1E1A24, 0.75F);
+        Fx.of(Fx.GLOW).at(at).color(c).alpha(0.55F).size(0.7F, 0.3F).life(7).key().spawn();
+        Fx.of(Fx.CORE).at(at).color(light(c, 0.5F)).size(0.3F, 0.0F).life(4).key().spawn();
         for (int i = 0; i < count(6, 5, p); i++) {
             Fx fx = Fx.of(Fx.SMOKE).solid().at(at.add(jitter(0.35))).vel(dir().scale(f(0.04F, 0.1F)).add(0.0, 0.02, 0.0))
-                    .color(smoke).alpha(0.82F).size(0.3F, f(0.55F, 0.8F)).life(18 + R.nextInt(10)).spin(f(-0.06F, 0.06F));
+                    .color(smoke).alpha(0.85F).size(0.3F, f(0.55F, 0.8F)).life(18 + R.nextInt(10)).spin(f(-0.06F, 0.06F));
             if (i < 3) {
                 fx.key();
             }
             fx.spawn();
         }
-        for (int i = 0; i < count(3, 4, p); i++) {
-            Fx.of(Fx.SPARK).at(at).vel(dir().scale(0.35)).streak(1.5F).color(light(c, 0.3F)).size(0.035F).life(5)
+        for (int i = 0; i < count(5, 5, p); i++) {
+            Fx.of(Fx.SPARK).at(at).vel(dir().scale(0.4)).streak(1.5F).color(light(c, 0.35F)).size(0.04F).life(6)
                     .drag(0.8F).spawn();
         }
-        Fx.of(Fx.RING).at(at.add(0.0, -0.95, 0.0)).plane(UP).color(dark(c, 0.4F)).alpha(0.45F).size(0.3F, 1.25F)
+        Fx.of(Fx.RING).at(at.add(0.0, -0.95, 0.0)).plane(UP).color(c).alpha(0.55F).size(0.3F, 1.3F)
                 .easeOut().life(10).spawn();
     }
 
@@ -451,9 +461,9 @@ public final class VfxClient {
         Vec3 f = norm(dir, new Vec3(0, 0, 1));
         for (int i = 0; i < count(5, 4, p); i++) {
             Fx.of(Fx.MOTE).at(eye.add(f.scale(0.7)).add(jitter(0.15))).vel(f.scale(f(0.2F, 0.3F)).add(jitter(0.02)))
-                    .color(light(c, 0.4F)).size(0.055F, 0.02F).life(14).drag(0.97F).delay(i * 2).key().spawn();
+                    .color(light(c, 0.4F)).size(0.08F, 0.03F).life(14).drag(0.97F).delay(i * 2).key().spawn();
         }
-        Fx.of(Fx.SPARK).at(eye.add(f.scale(1.2))).vel(f.scale(0.3)).streak(2.0F).size(0.04F).color(light(c, 0.5F)).life(10)
+        Fx.of(Fx.SPARK).at(eye.add(f.scale(1.2))).vel(f.scale(0.35)).streak(2.5F).size(0.05F).color(light(c, 0.5F)).life(10)
                 .drag(0.97F).spawn();
     }
 
@@ -463,17 +473,17 @@ public final class VfxClient {
         for (int i = 0; i < count(5, 4, p); i++) {
             Vec3 from = at.add(dir().scale(0.9));
             int d = R.nextInt(4);
-            Fx.of(Fx.STAR).at(from).vel(at.subtract(from).scale(1.0 / 8.0)).drag(1.0F).color(gold).size(0.07F, 0.04F)
+            Fx.of(Fx.STAR).at(from).vel(at.subtract(from).scale(1.0 / 8.0)).drag(1.0F).color(gold).size(0.11F, 0.06F)
                     .life(8).delay(d).spawn();
         }
-        Fx.of(Fx.STAR).at(at).color(light(gold, 0.5F)).size(0.3F, 0.0F).life(5).delay(9).key().spawn();
-        Fx.of(Fx.RING).at(at).plane(UP).color(gold).alpha(0.5F).size(0.1F, 0.4F).easeOut().life(7).delay(9).spawn();
+        Fx.of(Fx.STAR).at(at).color(light(gold, 0.5F)).size(0.4F, 0.0F).life(5).delay(9).key().spawn();
+        Fx.of(Fx.RING).at(at).plane(UP).color(gold).alpha(0.7F).size(0.1F, 0.5F).easeOut().life(7).delay(9).spawn();
     }
 
     /** Luck: golden-green twinkles and a few tumbling petals. */
     static void luck(Vec3 at, float p) {
         for (int i = 0; i < count(3, 3, p); i++) {
-            Fx fx = Fx.of(Fx.STAR).at(at.add(jitter(0.7))).color(i % 2 == 0 ? 0xFFE680 : 0xB8F070).size(0.13F, 0.0F)
+            Fx fx = Fx.of(Fx.STAR).at(at.add(jitter(0.7))).color(i % 2 == 0 ? 0xFFE680 : 0xB8F070).size(0.2F, 0.0F)
                     .life(8 + R.nextInt(5)).delay(R.nextInt(8));
             if (i == 0) {
                 fx.key();
@@ -481,34 +491,34 @@ public final class VfxClient {
             fx.spawn();
         }
         for (int i = 0; i < count(2, 3, p); i++) {
-            Fx.of(Fx.PETAL).solid().at(at.add(jitter(0.4))).vel(jitter(0.05).add(0.0, 0.04, 0.0)).color(0x9ED870)
-                    .spin(f(-0.2F, 0.2F)).size(0.07F).life(24).gravity(0.05F).drag(0.92F).spawn();
+            Fx.of(Fx.PETAL).at(at.add(jitter(0.4))).vel(jitter(0.05).add(0.0, 0.04, 0.0)).color(0xC8F090).alpha(0.9F)
+                    .spin(f(-0.2F, 0.2F)).size(0.1F).life(24).gravity(0.05F).drag(0.92F).spawn();
         }
         Fx.of(Fx.GLOW).at(at).color(0xFFE070).alpha(0.3F).size(0.6F).life(6).spawn();
     }
 
-    /** Leaves and green motes rise from a plant, a small green ring at its foot. */
+    /** Glowing leaves and green motes rise from a plant, a green ring spreads at its foot. */
     static void grow(Vec3 at, float p) {
-        int[] greens = {0x6FBF4A, 0x8ED65A, 0x4FA846};
-        for (int i = 0; i < count(2, 3, p); i++) {
-            Fx.of(Fx.LEAF).solid().at(at.add(f(-0.4F, 0.4F), 0.0, f(-0.4F, 0.4F)))
-                    .vel(f(-0.02F, 0.02F), f(0.05F, 0.09F), f(-0.02F, 0.02F)).color(greens[R.nextInt(3)])
-                    .spin(f(-0.2F, 0.2F)).roll(R.nextFloat() * TAU).size(0.08F).life(22).gravity(0.02F).drag(0.93F).spawn();
+        int[] greens = {0x8FE060, 0xB8F07A, 0x6FD04A};
+        for (int i = 0; i < count(3, 3, p); i++) {
+            Fx.of(Fx.LEAF).at(at.add(f(-0.4F, 0.4F), 0.0, f(-0.4F, 0.4F)))
+                    .vel(f(-0.02F, 0.02F), f(0.05F, 0.09F), f(-0.02F, 0.02F)).color(greens[R.nextInt(3)]).alpha(0.95F)
+                    .spin(f(-0.2F, 0.2F)).roll(R.nextFloat() * TAU).size(0.12F).life(22).gravity(0.02F).drag(0.93F).key().spawn();
         }
-        for (int i = 0; i < 3; i++) {
-            Fx.of(Fx.MOTE).at(at.add(f(-0.4F, 0.4F), 0.1, f(-0.4F, 0.4F))).vel(0.0, f(0.03F, 0.06F), 0.0).color(0xB8F080)
-                    .size(0.05F, 0.02F).life(16).delay(R.nextInt(5)).spawn();
+        for (int i = 0; i < 4; i++) {
+            Fx.of(Fx.MOTE).at(at.add(f(-0.4F, 0.4F), 0.1, f(-0.4F, 0.4F))).vel(0.0, f(0.03F, 0.06F), 0.0).color(0xC8F890)
+                    .size(0.07F, 0.025F).life(16).delay(R.nextInt(5)).spawn();
         }
-        Fx.of(Fx.RING).at(at.add(0.0, 0.05, 0.0)).plane(UP).color(0x9BE070).alpha(0.45F).size(0.1F, 0.5F).easeOut().life(10)
+        Fx.of(Fx.RING).at(at.add(0.0, 0.05, 0.0)).plane(UP).color(0x9BE070).alpha(0.65F).size(0.1F, 0.7F).easeOut().life(10)
                 .key().spawn();
     }
 
     /** Plus-shaped lights rise round the patient, a soft glow and a ring at their feet. */
     static void heal(Vec3 at, int c, float p) {
         int warm = mix(c, 0x9CF0B0, 0.4F);
-        for (int i = 0; i < count(3, 3, p); i++) {
+        for (int i = 0; i < count(4, 4, p); i++) {
             Fx.of(Fx.PLUS).at(at.add(f(-0.4F, 0.4F), f(-0.5F, 0.5F), f(-0.4F, 0.4F))).vel(0.0, f(0.03F, 0.05F), 0.0)
-                    .color(light(warm, 0.2F)).size(0.08F, 0.05F).life(20 + R.nextInt(8)).fadeIn(3).delay(R.nextInt(5))
+                    .color(light(warm, 0.2F)).size(0.13F, 0.08F).life(20 + R.nextInt(8)).fadeIn(3).delay(R.nextInt(5))
                     .key().spawn();
         }
         Fx.of(Fx.GLOW).at(at).color(warm).alpha(0.35F).size(0.7F).life(12).spawn();
@@ -518,6 +528,7 @@ public final class VfxClient {
     /** A cloud of grit and specks flung into someone's face. */
     static void grit(Vec3 at, Vec3 dir, float p) {
         Vec3 f = norm(dir, new Vec3(0, 0, 1));
+        Fx.of(Fx.STAR).at(at).color(0xE8D8A0).size(0.3F, 0.0F).life(4).key().spawn();
         for (int i = 0; i < count(4, 3, p); i++) {
             Fx.of(Fx.SMOKE).solid().at(at.subtract(f.scale(0.3)).add(jitter(0.2))).vel(f.scale(f(0.04F, 0.09F)).add(jitter(0.03)))
                     .color(0x8B7B62).alpha(0.75F).size(0.15F, 0.4F).life(14 + R.nextInt(8)).spin(f(-0.08F, 0.08F))
