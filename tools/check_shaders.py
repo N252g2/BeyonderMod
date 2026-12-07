@@ -34,21 +34,29 @@ def expand(path, seen=()):
     return "".join(out)
 
 
+# Iris defines DISTANT_HORIZONS when Distant Horizons is installed: check every program both ways.
+VARIANTS = (("", ""), (" (with Distant Horizons)", "#define DISTANT_HORIZONS\n"))
+
+# Without dh_terrain Iris turns Distant Horizons off ("Incompatible pack for DH").
+for required in ("dh_terrain.vsh", "dh_terrain.fsh"):
+    assert os.path.exists(os.path.join(ROOT, required)), f"{required} is missing: Distant Horizons would be switched off"
+
 failed = 0
 for name in sorted(os.listdir(ROOT)):
     if not name.endswith((".vsh", ".fsh")):
         continue
-    src = expand(os.path.join(ROOT, name))
-    lines = src.split("\n")
-    assert lines[0].startswith("#version")
-    src = lines[0] + "\n" + IRIS_MACROS + "\n".join(lines[1:])
-    stage = "vert" if name.endswith(".vsh") else "frag"
-    with tempfile.NamedTemporaryFile("w", suffix="." + stage, delete=False) as f:
-        f.write(src)
-    r = subprocess.run([VALIDATOR, f.name], capture_output=True, text=True)
-    os.unlink(f.name)
-    if r.returncode != 0:
-        failed += 1
-        print(f"FAIL {name}\n{r.stdout}{r.stderr}")
+    for label, extra in VARIANTS:
+        src = expand(os.path.join(ROOT, name))
+        lines = src.split("\n")
+        assert lines[0].startswith("#version")
+        src = lines[0] + "\n" + IRIS_MACROS + extra + "\n".join(lines[1:])
+        stage = "vert" if name.endswith(".vsh") else "frag"
+        with tempfile.NamedTemporaryFile("w", suffix="." + stage, delete=False) as f:
+            f.write(src)
+        r = subprocess.run([VALIDATOR, f.name], capture_output=True, text=True)
+        os.unlink(f.name)
+        if r.returncode != 0:
+            failed += 1
+            print(f"FAIL {name}{label}\n{r.stdout}{r.stderr}")
 print("all shaders compile" if not failed else f"{failed} shader(s) failed")
 sys.exit(1 if failed else 0)
