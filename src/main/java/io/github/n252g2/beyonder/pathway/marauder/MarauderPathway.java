@@ -11,6 +11,7 @@ import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PathwayPowers;
 import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.core.Traits;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -23,6 +24,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The Marauder pathway (Error), Sequence 9 so far. A Marauder takes what isn't theirs without being
@@ -95,6 +97,8 @@ public final class MarauderPathway implements PathwayPowers {
                 return true;
             }
             notice(player, "message.beyonder.pilfer.took", loot.getHoverName());
+            Vec3 from = mob.position().add(0.0, mob.getBbHeight() * 0.6, 0.0);
+            Vfx.lineOf(player, Vfx.Kind.PILFER, from, hand(player));
             give(player, loot);
             player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_PICKUP,
                     SoundSource.PLAYERS, 0.4F, 1.6F);

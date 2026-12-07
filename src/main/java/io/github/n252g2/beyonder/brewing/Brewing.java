@@ -3,6 +3,7 @@ package io.github.n252g2.beyonder.brewing;
 import io.github.n252g2.beyonder.item.BeyonderPotionItem;
 import io.github.n252g2.beyonder.net.BrewResultPayload;
 import io.github.n252g2.beyonder.net.BrewStartPayload;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -10,8 +11,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ColorParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,6 +18,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -70,7 +70,7 @@ public final class Brewing {
                 && player.level() == level && player.distanceToSqr(pos.getCenter()) < 64.0;
 
         if (quality == BrewResultPayload.RUINED || !honest) {
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 1.3, pos.getZ() + 0.5, 20, 0.2, 0.3, 0.2, 0.02);
+            Vfx.play(level, Vfx.Kind.BREW_RUIN, new Vec3(pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5), 0x202020, 1.0F);
             level.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1.0F, 0.9F);
             level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.7F, 0.8F);
             player.displayClientMessage(Component.translatable("message.beyonder.brew.ruined").withStyle(ChatFormatting.RED), true);
@@ -79,14 +79,10 @@ public final class Brewing {
 
         Formula formula = a.formula();
         int q = Math.max(0, Math.min(3, quality));
-        ColorParticleOption smoke = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0xFF000000 | formula.smokeColor());
-        level.sendParticles(smoke, pos.getX() + 0.5, pos.getY() + 1.4, pos.getZ() + 0.5, 30 + q * 15, 0.25, 0.4, 0.25, 1.0);
-        level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, pos.getX() + 0.35, pos.getY() + 1.4, pos.getZ() + 0.45, 3, 0.05, 0.1, 0.05, 0.01);
+        Vfx.play(level, Vfx.Kind.BREW, new Vec3(pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5), formula.smokeColor(),
+                0.6F + q * 0.25F);
         level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0F, 0.9F);
         level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 0.6F + q * 0.15F);
-        if (q == 3) {
-            level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5, 12, 0.3, 0.3, 0.3, 0.02);
-        }
 
         ItemStack potion = BeyonderPotionItem.withQuality(new ItemStack(formula.result()), q);
         if (!player.getInventory().add(potion)) {

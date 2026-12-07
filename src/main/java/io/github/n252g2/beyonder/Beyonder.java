@@ -2,6 +2,7 @@ package io.github.n252g2.beyonder;
 
 import com.mojang.logging.LogUtils;
 import io.github.n252g2.beyonder.content.BeyonderItems;
+import io.github.n252g2.beyonder.content.BeyonderParticles;
 import io.github.n252g2.beyonder.content.BeyonderTab;
 import io.github.n252g2.beyonder.content.CityBlocks;
 import io.github.n252g2.beyonder.content.TingenBlocks;
@@ -67,6 +68,7 @@ public class Beyonder {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         TABS.register(modBus);
+        BeyonderParticles.register(modBus);
         BeyonderAttachments.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, BeyonderConfig.SPEC);
 

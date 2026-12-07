@@ -69,6 +69,8 @@ public final class BeyonderNetwork {
                 }));
         registrar.playToClient(PlayerAnimPayload.TYPE, PlayerAnimPayload.STREAM_CODEC,
                 (payload, context) -> ClientInbox.accept(payload));
+        registrar.playToClient(VfxPayload.TYPE, VfxPayload.STREAM_CODEC,
+                (payload, context) -> ClientInbox.accept(payload));
         registrar.playToServer(EquipActionPayload.TYPE, EquipActionPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {

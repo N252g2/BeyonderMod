@@ -9,11 +9,11 @@ import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PathwayPowers;
 import io.github.n252g2.beyonder.core.PlayerAnim;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -97,7 +97,7 @@ public final class SavantPathway implements PathwayPowers {
             int fix = Math.max(10, Math.round(held.getMaxDamage() * SHARE));
             held.setDamageValue(Math.max(0, held.getDamageValue() - fix));
             ServerLevel level = player.serverLevel();
-            level.sendParticles(ParticleTypes.WAX_ON, player.getX(), player.getY() + 1.0, player.getZ(), 12, 0.4, 0.3, 0.4, 0.5);
+            Vfx.of(player, Vfx.Kind.MEND, hand(player));
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SMITHING_TABLE_USE,
                     SoundSource.PLAYERS, 0.8F, 1.2F);
             notice(player, "message.beyonder.mend.done", held.getHoverName());

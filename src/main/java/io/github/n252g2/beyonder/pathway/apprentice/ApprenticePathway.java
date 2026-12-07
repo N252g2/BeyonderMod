@@ -9,9 +9,9 @@ import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PathwayPowers;
 import io.github.n252g2.beyonder.core.PlayerAnim;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -87,11 +87,12 @@ public final class ApprenticePathway implements PathwayPowers {
             boolean hunted = !level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(12.0),
                     m -> m.isAlive() && m.getTarget() == player).isEmpty();
             Vec3 from = player.position();
-            level.sendParticles(ParticleTypes.PORTAL, from.x, from.y + 1.0, from.z, 40, 0.3, 0.8, 0.3, 0.4);
+            Vec3 facing = Vec3.atLowerCornerOf(player.getDirection().getNormal());
+            Vfx.of(player, Vfx.Kind.DOOR, from, facing);
             level.playSound(null, from.x, from.y, from.z, SoundEvents.WOODEN_DOOR_OPEN, SoundSource.PLAYERS, 0.9F, 0.7F);
             player.teleportTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5);
             player.resetFallDistance();
-            level.sendParticles(ParticleTypes.REVERSE_PORTAL, to.getX() + 0.5, to.getY() + 1.0, to.getZ() + 0.5, 30, 0.3, 0.8, 0.3, 0.05);
+            Vfx.of(player, Vfx.Kind.DOOR, Vec3.atBottomCenterOf(to), facing.reverse());
             level.playSound(null, to, SoundEvents.WOODEN_DOOR_CLOSE, SoundSource.PLAYERS, 0.9F, 0.8F);
             Acting.perform(player, hunted ? ESCAPE : DOOR);
             return true;

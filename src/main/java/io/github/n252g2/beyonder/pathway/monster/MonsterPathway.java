@@ -11,13 +11,13 @@ import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PathwayPowers;
 import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.core.Traits;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -99,7 +99,7 @@ public final class MonsterPathway implements PathwayPowers {
         }
         NEXT_DODGE.put(player.getUUID(), now + DODGE_COOLDOWN);
         event.setCanceled(true);
-        player.serverLevel().sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0, player.getZ(), 8, 0.4, 0.5, 0.4, 0.0);
+        Vfx.of(player, Vfx.Kind.LUCK, player.position().add(0.0, 1.0, 0.0));
         Beyonders.tell(player, Component.translatable("message.beyonder.lucky_dodge").withStyle(ChatFormatting.GOLD), true);
         Acting.perform(player, DODGE);
     }
@@ -124,6 +124,8 @@ public final class MonsterPathway implements PathwayPowers {
             }
             List<Mob> threats = player.serverLevel().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(RADIUS),
                     m -> m.isAlive() && m instanceof Enemy);
+            Vfx.play(player.serverLevel(), Vfx.Kind.DIVINE, player.getEyePosition(), player.getLookAngle(),
+                    threats.isEmpty() ? 0x9BD64C : 0xE0503C, Vfx.power(data.sequence()));
             if (threats.isEmpty()) {
                 Beyonders.tell(player, Component.translatable("message.beyonder.premonition.calm").withStyle(ChatFormatting.GREEN), true);
                 return true;

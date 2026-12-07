@@ -8,9 +8,9 @@ import io.github.n252g2.beyonder.core.EquipmentRules;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.pathway.seer.SeerPathway;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -113,7 +113,7 @@ public class CoinItem extends Item {
         player.getCooldowns().addCooldown(this, 30);
         ServerLevel level = player.serverLevel();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 0.5F, 2.0F);
-        level.sendParticles(ParticleTypes.WAX_OFF, player.getX(), player.getEyeY() + 0.4, player.getZ(), 6, 0.1, 0.2, 0.1, 0.0);
+        Vfx.play(level, Vfx.Kind.LUCK, player.getEyePosition().add(0.0, 0.3, 0.0), 0xFFD878, 0.4F);
 
         BeyonderData data = Beyonders.get(player);
         if (data.pathway() != Pathway.SEER) {

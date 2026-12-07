@@ -53,6 +53,10 @@ public final class SelfTest {
             DistantShots.tick(mc, server, t);
             return;
         }
+        if (mode.equals("vfx")) {
+            VfxShots.tick(mc, server, t);
+            return;
+        }
         if (t % 20 == 0) {
             org.slf4j.LoggerFactory.getLogger("beyonder-selftest").info("self-test tick {}", t);
         }

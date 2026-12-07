@@ -10,8 +10,8 @@ import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PathwayPowers;
 import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.core.Traits;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.List;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -99,9 +99,9 @@ public final class WarriorPathway implements PathwayPowers {
             for (LivingEntity e : struck) {
                 e.hurt(player.damageSources().playerAttack(player), (float) (damage * SHARE));
                 e.knockback(0.6, -look.x, -look.z);
+                Vfx.of(player, Vfx.Kind.HIT, e.position().add(0.0, e.getBbHeight() * 0.6, 0.0), look);
             }
-            level.sendParticles(ParticleTypes.SWEEP_ATTACK, player.getX() + look.x * 1.5, player.getY(0.6),
-                    player.getZ() + look.z * 1.5, 3, 0.6, 0.1, 0.6, 0.0);
+            Vfx.of(player, Vfx.Kind.SLASH, player.position().add(0.0, 1.1, 0.0), look);
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP,
                     SoundSource.PLAYERS, 1.0F, 0.8F);
             return true;

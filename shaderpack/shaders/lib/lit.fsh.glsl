@@ -81,6 +81,14 @@ void main() {
     // Lamp glass, flames and glowstone glow on their own.
     color += base * emissive * smoothstep(0.45, 0.9, luma(albedo.rgb)) * 6.0;
 
+#ifdef PARTICLE
+    // Full-bright particles (Beyonder's power effects, sparks, flames) are light, not lit: they glow
+    // whatever the hour, bright enough to bloom.
+    if (lmcoord.x > 0.95 && lmcoord.y > 0.95) {
+        color = base * 2.2;
+    }
+#endif
+
 #ifdef WATER
     color = mix(color, vec3(0.010, 0.022, 0.024) + color * 0.4, 0.35);
     albedo.a = max(albedo.a, 0.55);

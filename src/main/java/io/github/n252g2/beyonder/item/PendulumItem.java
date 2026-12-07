@@ -9,12 +9,12 @@ import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.net.SpiritMarkerPayload;
 import io.github.n252g2.beyonder.pathway.seer.SeerPathway;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -79,7 +79,7 @@ public class PendulumItem extends Item {
 
     private static void divine(ServerPlayer player, BeyonderData data, String question) {
         ServerLevel level = player.serverLevel();
-        level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.2, player.getZ(), 30, 0.4, 0.4, 0.4, 0.5);
+        Vfx.of(player, Vfx.Kind.DIVINE, player.getEyePosition(), player.getLookAngle());
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F, 1.4F);
 
         // Lower Sequences are clearer seers.

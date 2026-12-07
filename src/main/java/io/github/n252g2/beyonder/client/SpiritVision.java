@@ -1,6 +1,7 @@
 package io.github.n252g2.beyonder.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.n252g2.beyonder.client.vfx.VfxClient;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.net.BeyonderSyncPayload;
 import io.github.n252g2.beyonder.net.ClientInbox;
@@ -8,7 +9,6 @@ import io.github.n252g2.beyonder.net.SpiritVisionPayload;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -16,11 +16,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
-import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -130,13 +130,12 @@ public final class SpiritVision {
                 continue;
             }
             float[] c = SpiritAura.color(entity, strength);
-            DustParticleOptions dust = new DustParticleOptions(new Vector3f(c[0], c[1], c[2]), 0.8F + strength * 0.1F);
             int count = strength >= SpiritAura.DANGEROUS ? 2 : 1;
             for (int i = 0; i < count; i++) {
                 double x = entity.getX() + (random.nextDouble() - 0.5) * entity.getBbWidth() * 1.6;
                 double y = entity.getY() + random.nextDouble() * entity.getBbHeight() * 1.2;
                 double z = entity.getZ() + (random.nextDouble() - 0.5) * entity.getBbWidth() * 1.6;
-                mc.level.addParticle(dust, x, y, z, 0.0, 0.03, 0.0);
+                VfxClient.auraWisp(new Vec3(x, y, z), c[0], c[1], c[2], strength);
             }
         }
     }

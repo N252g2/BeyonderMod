@@ -10,8 +10,8 @@ import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PathwayPowers;
 import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.core.Traits;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.List;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -25,6 +25,7 @@ import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -107,8 +108,9 @@ public final class ArbiterPathway implements PathwayPowers {
                 if (e instanceof Enemy) {
                     hostiles++;
                 }
-                level.sendParticles(ParticleTypes.END_ROD, e.getX(), e.getY() + e.getBbHeight() + 0.3, e.getZ(), 6, 0.2, 0.1, 0.2, 0.01);
+                Vfx.of(player, Vfx.Kind.PILLAR, e.position());
             }
+            Vfx.of(player, Vfx.Kind.HALT, player.position(), new Vec3(RADIUS, 0.0, 0.0));
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.0F, 1.2F);
             if (hostiles > 0) {
                 Acting.perform(player, HALT);

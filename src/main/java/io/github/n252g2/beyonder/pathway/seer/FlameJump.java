@@ -6,9 +6,9 @@ import io.github.n252g2.beyonder.core.Acting;
 import io.github.n252g2.beyonder.core.BeyonderData;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PlayerAnim;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -57,11 +57,11 @@ public final class FlameJump extends Ability {
         if (!spend(player)) {
             return false;
         }
-        burst(level, player.position(), ParticleTypes.FLAME);
+        Vfx.of(player, Vfx.Kind.FLAME_STEP, player.position());
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.8F, 1.3F);
         player.teleportTo(landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5);
         player.resetFallDistance();
-        burst(level, player.position(), ParticleTypes.FLAME);
+        Vfx.of(player, Vfx.Kind.FLAME_STEP, player.position());
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.8F, 1.6F);
         Acting.perform(player, SeerPathway.FLAME_JUMP_TRICK);
         return true;

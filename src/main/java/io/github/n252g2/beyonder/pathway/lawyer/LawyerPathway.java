@@ -9,7 +9,7 @@ import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PathwayPowers;
 import io.github.n252g2.beyonder.core.PlayerAnim;
-import net.minecraft.core.particles.ParticleTypes;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -103,7 +103,8 @@ public final class LawyerPathway implements PathwayPowers {
                 mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0));
             }
             ServerLevel level = player.serverLevel();
-            level.sendParticles(ParticleTypes.ENCHANTED_HIT, accused.getX(), accused.getEyeY(), accused.getZ(), 14, 0.3, 0.3, 0.3, 0.1);
+            Vfx.of(player, Vfx.Kind.OBJECTION, accused.position().add(0.0, accused.getBbHeight() * 0.6, 0.0),
+                    accused.position().subtract(player.position()));
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 1.0F, 0.7F);
             notice(player, "message.beyonder.objection.sustained");
             if (against) {

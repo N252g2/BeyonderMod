@@ -4,6 +4,7 @@ import io.github.n252g2.beyonder.Beyonder;
 import io.github.n252g2.beyonder.item.StaffItem;
 import io.github.n252g2.beyonder.net.BeyonderSyncPayload;
 import io.github.n252g2.beyonder.net.PotionVisionPayload;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -12,7 +13,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -164,8 +164,7 @@ public final class Beyonders {
 
     private static void loseControl(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
-        level.sendParticles(ParticleTypes.SQUID_INK, player.getX(), player.getY() + 1.0, player.getZ(), 80, 0.6, 1.0, 0.6, 0.05);
-        level.sendParticles(ParticleTypes.SCULK_SOUL, player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.5, 0.8, 0.5, 0.02);
+        Vfx.play(level, Vfx.Kind.LOST, player.position().add(0.0, 1.0, 0.0), 0x9A1020, 1.0F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 2.0F, 0.5F);
         DamageSource source = new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(LOST_CONTROL));
         player.hurt(source, Float.MAX_VALUE);
@@ -336,6 +335,7 @@ public final class Beyonders {
         if (powers != null) {
             powers.onReach(player, d);
         }
+        Vfx.of(player, Vfx.Kind.AWAKEN, player.position());
         sync(player);
     }
 

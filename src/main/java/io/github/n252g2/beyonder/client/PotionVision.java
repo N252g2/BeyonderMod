@@ -1,5 +1,6 @@
 package io.github.n252g2.beyonder.client;
 
+import io.github.n252g2.beyonder.client.vfx.VfxClient;
 import io.github.n252g2.beyonder.net.ClientInbox;
 import io.github.n252g2.beyonder.net.PotionVisionPayload;
 import java.util.List;
@@ -7,13 +8,11 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
@@ -164,14 +163,7 @@ public final class PotionVision {
     }
 
     private static void climaxParticles(Minecraft mc, Player player) {
-        RandomSource r = mc.level.getRandom();
-        for (int i = 0; i < 60; i++) {
-            double a = r.nextDouble() * Math.PI * 2;
-            double speed = 0.15 + r.nextDouble() * 0.25;
-            mc.level.addParticle(dark() ? ParticleTypes.SQUID_INK : ParticleTypes.END_ROD,
-                    player.getX(), player.getY() + 1.0, player.getZ(),
-                    Math.cos(a) * speed, (r.nextDouble() - 0.3) * 0.2, Math.sin(a) * speed);
-        }
+        VfxClient.potionClimax(player, dark());
     }
 
     /** The camera sways and shudders with the vision. */

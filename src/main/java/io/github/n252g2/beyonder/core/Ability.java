@@ -1,9 +1,7 @@
 package io.github.n252g2.beyonder.core;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -104,20 +102,19 @@ public abstract class Ability {
         return hit != null && hit.getEntity() instanceof LivingEntity living ? living : null;
     }
 
-    /** Draws a particle line along the player's aim; returns where it stopped. */
-    public static Vec3 trail(ServerPlayer player, double range, ParticleOptions particle) {
+    /** Where the player's aim stops within range: the first solid block, or the end of the range. */
+    public static Vec3 reach(ServerPlayer player, double range) {
         Vec3 eye = player.getEyePosition();
         Vec3 end = eye.add(player.getLookAngle().scale(range));
         BlockHitResult block = player.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-        Vec3 stop = block.getType() == HitResult.Type.MISS ? end : block.getLocation();
-        double length = stop.distanceTo(eye);
-        Vec3 step = player.getLookAngle();
-        ServerLevel level = player.serverLevel();
-        for (double t = 1.0; t < length; t += 0.8) {
-            Vec3 p = eye.add(step.scale(t));
-            level.sendParticles(particle, p.x, p.y - 0.1, p.z, 1, 0.0, 0.0, 0.0, 0.0);
-        }
-        return stop;
+        return block.getType() == HitResult.Type.MISS ? end : block.getLocation();
+    }
+
+    /** Where a thrown or fired power leaves from: just below the eyes, a little to the right. */
+    public static Vec3 hand(ServerPlayer player) {
+        Vec3 look = player.getLookAngle();
+        Vec3 right = new Vec3(-look.z, 0.0, look.x).normalize();
+        return player.getEyePosition().add(look.scale(0.5)).add(right.scale(0.3)).add(0.0, -0.25, 0.0);
     }
 
     /** A short grey line over the hotbar: why a power did nothing, or what it found. */
@@ -132,8 +129,4 @@ public abstract class Ability {
         }
     }
 
-    /** A puff of particles around a body. */
-    public static void burst(ServerLevel level, Vec3 at, ParticleOptions particle) {
-        level.sendParticles(particle, at.x, at.y + 1.0, at.z, 40, 0.4, 0.8, 0.4, 0.05);
-    }
 }

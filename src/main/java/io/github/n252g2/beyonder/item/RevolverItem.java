@@ -5,6 +5,7 @@ import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.Equipment;
 import io.github.n252g2.beyonder.core.EquipmentRules;
 import io.github.n252g2.beyonder.core.PlayerAnim;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -142,8 +143,7 @@ public class RevolverItem extends Item {
         level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.IRON_TRAPDOOR_CLOSE,
                 SoundSource.PLAYERS, 0.4F, 1.9F);
         Vec3 muzzle = eye.add(dir.scale(1.1)).add(0, -0.12, 0);
-        level.sendParticles(ParticleTypes.FLASH, muzzle.x, muzzle.y, muzzle.z, 1, 0, 0, 0, 0);
-        level.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 6, 0.04, 0.04, 0.04, 0.015);
+        Vfx.play(level, Vfx.Kind.MUZZLE, muzzle, dir, 0xFFE2A0, 1.0F);
         item.shotSound(level, player);
 
         BlockHitResult block = level.clip(new ClipContext(eye, eye.add(dir.scale(RANGE)), ClipContext.Block.COLLIDER,
@@ -154,13 +154,9 @@ public class RevolverItem extends Item {
                 e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator() && e != player);
         Vec3 stop = hit != null ? hit.getLocation() : limit;
 
-        // A faint tracer every couple of blocks.
-        double length = stop.distanceTo(muzzle);
-        Vec3 step = stop.subtract(muzzle).normalize();
-        for (double t = 1.5; t < length; t += 2.0) {
-            Vec3 p = muzzle.add(step.scale(t));
-            level.sendParticles(silver ? ParticleTypes.END_ROD : ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0, 0, 0, 0);
-        }
+        // A tracer, gone in a blink: warm for lead, pale blue for silver.
+        int tracer = silver ? 0xCFE8FF : 0xFFE9C0;
+        Vfx.line(level, Vfx.Kind.TRACER, muzzle, stop, tracer, 1.0F);
 
         if (hit != null && hit.getEntity() instanceof LivingEntity target) {
             float damage = st.damage();
@@ -170,7 +166,9 @@ public class RevolverItem extends Item {
             }
             if (silver && target.getType().is(EntityTypeTags.UNDEAD)) {
                 damage += 8.0F;
-                level.sendParticles(ParticleTypes.END_ROD, target.getX(), target.getY(0.6), target.getZ(), 12, 0.2, 0.3, 0.2, 0.05);
+                Vfx.play(level, Vfx.Kind.HIT, stop, dir, 0xCFE8FF, 1.0F);
+            } else {
+                Vfx.play(level, Vfx.Kind.BULLET_HIT, stop, dir, headshot ? 0xFFF0C8 : 0xFF6A50, 0.6F);
             }
             target.invulnerableTime = 0; // fast follow-up shots all land
             target.hurt(player.damageSources().playerAttack(player), damage);
@@ -184,7 +182,7 @@ public class RevolverItem extends Item {
             BlockState state = level.getBlockState(pos);
             Vec3 at = block.getLocation();
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), at.x, at.y, at.z, 10, 0.05, 0.05, 0.05, 0.15);
-            level.sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 2, 0.02, 0.02, 0.02, 0.01);
+            Vfx.play(level, Vfx.Kind.BULLET_HIT, at, dir, 0xFFD080, 0.6F);
             level.playSound(null, pos, state.getSoundType(level, pos, player).getHitSound(), SoundSource.BLOCKS, 0.9F, 1.4F);
         }
         stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(InteractionHand.MAIN_HAND));

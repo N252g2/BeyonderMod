@@ -11,6 +11,7 @@ import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PathwayPowers;
 import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.core.Traits;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -108,6 +109,8 @@ public final class HunterPathway implements PathwayPowers {
             }
             Mob nearest = prey.stream().min(Comparator.comparingDouble(m -> m.distanceToSqr(player))).get();
             TRACKED.put(player.getUUID(), nearest.getUUID());
+            Vfx.of(player, Vfx.Kind.DIVINE, player.getEyePosition(), player.getLookAngle());
+            Vfx.of(player, Vfx.Kind.POINT, player.getEyePosition(), nearest.position().subtract(player.position()));
             Beyonders.tell(player, Component.translatable("message.beyonder.track.found", nearest.getType().getDescription(),
                     Bearings.compass(player.position(), nearest.position()),
                     Bearings.howFar(Bearings.flatDistance(player.position(), nearest.position()))).withStyle(ChatFormatting.GOLD), false);

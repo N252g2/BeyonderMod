@@ -1,6 +1,7 @@
 package io.github.n252g2.beyonder.client;
 
 import io.github.n252g2.beyonder.Beyonder;
+import io.github.n252g2.beyonder.client.vfx.VfxClient;
 import io.github.n252g2.beyonder.content.BeyonderItems;
 import io.github.n252g2.beyonder.item.SwordCaneItem;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -29,6 +30,7 @@ public class BeyonderClient {
         modBus.addListener(BeyonderClient::onRegisterGuiLayers);
         modBus.addListener(BeyonderClient::onRegisterExtensions);
         modBus.addListener(BeyonderClient::onClientSetup);
+        modBus.addListener(VfxClient::onRegisterProviders);
 
         NeoForge.EVENT_BUS.addListener(TingenAtmosphere::onRenderFog);
         NeoForge.EVENT_BUS.addListener(TingenAtmosphere::onFogColor);
@@ -57,6 +59,7 @@ public class BeyonderClient {
         NeoForge.EVENT_BUS.addListener(EquipmentClient::onInteraction);
         NeoForge.EVENT_BUS.addListener(EquipmentClient::onRenderHand);
         NeoForge.EVENT_BUS.addListener(PlayerAnimator::onClientTick);
+        NeoForge.EVENT_BUS.addListener(VfxClient::onClientTick);
         if (SelfTest.ENABLED) {
             NeoForge.EVENT_BUS.addListener(SelfTest::onClientTick);
         }

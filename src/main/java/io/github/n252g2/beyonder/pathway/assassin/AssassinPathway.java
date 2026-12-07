@@ -10,11 +10,11 @@ import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PathwayPowers;
 import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.core.Traits;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -84,7 +84,7 @@ public final class AssassinPathway implements PathwayPowers {
             STABBED.values().removeIf(t -> now - t > 200);
         }
         STABBED.put(victim.getUUID(), now);
-        player.serverLevel().sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.6), victim.getZ(), 10, 0.2, 0.3, 0.2, 0.2);
+        Vfx.of(player, Vfx.Kind.BACKSTAB, victim.position().add(0.0, victim.getBbHeight() * 0.6, 0.0), player.getLookAngle());
     }
 
     private static void onDeath(LivingDeathEvent event) {
@@ -117,7 +117,7 @@ public final class AssassinPathway implements PathwayPowers {
             for (Mob m : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(16.0), x -> x.getTarget() == player)) {
                 m.setTarget(null);
             }
-            burst(level, player.position(), ParticleTypes.LARGE_SMOKE);
+            Vfx.of(player, Vfx.Kind.VANISH, player.position().add(0.0, 1.0, 0.0));
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ILLUSIONER_MIRROR_MOVE,
                     SoundSource.PLAYERS, 0.8F, 1.2F);
             return true;

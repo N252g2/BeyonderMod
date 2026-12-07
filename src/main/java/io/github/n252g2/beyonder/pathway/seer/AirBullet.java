@@ -5,7 +5,7 @@ import io.github.n252g2.beyonder.core.Acting;
 import io.github.n252g2.beyonder.core.BeyonderData;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PlayerAnim;
-import net.minecraft.core.particles.ParticleTypes;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -28,14 +28,15 @@ public final class AirBullet extends Ability {
             return false;
         }
         ServerLevel level = player.serverLevel();
-        trail(player, RANGE, ParticleTypes.POOF);
         level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS, 1.0F, 1.8F);
         LivingEntity target = target(player, RANGE);
+        Vec3 end = target != null ? target.position().add(0.0, target.getBbHeight() * 0.5, 0.0) : reach(player, RANGE);
+        Vfx.lineOf(player, Vfx.Kind.AIR_BULLET, hand(player), end);
         if (target != null) {
             Vec3 look = player.getLookAngle();
             target.hurt(player.damageSources().playerAttack(player), DAMAGE);
             target.knockback(0.9, -look.x, -look.z);
-            level.sendParticles(ParticleTypes.EXPLOSION, target.getX(), target.getY(0.5), target.getZ(), 1, 0, 0, 0, 0);
+            Vfx.of(player, Vfx.Kind.HIT, end, look);
             if (!target.isAlive()) {
                 Acting.perform(player, SeerPathway.AIR_BULLET_TRICK);
             }

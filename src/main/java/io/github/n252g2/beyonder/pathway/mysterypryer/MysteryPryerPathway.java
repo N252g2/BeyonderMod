@@ -11,6 +11,7 @@ import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PathwayPowers;
 import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.net.SpiritMarkerPayload;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -104,6 +105,7 @@ public final class MysteryPryerPathway implements PathwayPowers {
                 return false;
             }
             BlockPos found = nearest(player.serverLevel(), player.blockPosition());
+            Vfx.of(player, Vfx.Kind.DIVINE, player.getEyePosition(), player.getLookAngle());
             if (found == null) {
                 Beyonders.tell(player, Component.translatable("message.beyonder.pry.none").withStyle(ChatFormatting.DARK_PURPLE), true);
                 return true;
@@ -111,6 +113,7 @@ public final class MysteryPryerPathway implements PathwayPowers {
             PacketDistributor.sendToPlayer(player, new SpiritMarkerPayload(found.getX() + 0.5, found.getY() + 1.0, found.getZ() + 0.5,
                     "?", Pathway.MYSTERY_PRYER.color()));
             Vec3 at = Vec3.atCenterOf(found);
+            Vfx.of(player, Vfx.Kind.POINT, player.getEyePosition(), at.subtract(player.getEyePosition()));
             Beyonders.tell(player, Component.translatable("message.beyonder.pry.found", Bearings.compass(player.position(), at),
                     Bearings.howFar(Bearings.flatDistance(player.position(), at))).withStyle(ChatFormatting.DARK_PURPLE), false);
             Acting.perform(player, PRY);

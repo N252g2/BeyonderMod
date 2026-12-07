@@ -9,7 +9,7 @@ import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PathwayPowers;
 import io.github.n252g2.beyonder.core.PlayerAnim;
-import net.minecraft.core.particles.ParticleTypes;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -86,9 +86,8 @@ public final class CorpseCollectorPathway implements PathwayPowers {
                 return false;
             }
             ServerLevel level = player.serverLevel();
-            trail(player, RANGE, ParticleTypes.SOUL);
+            Vfx.lineOf(player, Vfx.Kind.SOUL, hand(player), target.position());
             target.hurt(player.damageSources().indirectMagic(player, player), DAMAGE);
-            burst(level, target.position(), ParticleTypes.SCULK_SOUL);
             level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME,
                     SoundSource.PLAYERS, 1.0F, 0.4F);
             return true;

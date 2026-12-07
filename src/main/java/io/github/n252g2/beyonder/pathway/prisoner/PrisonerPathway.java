@@ -10,10 +10,10 @@ import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PathwayPowers;
 import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.core.Traits;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -125,7 +125,7 @@ public final class PrisonerPathway implements PathwayPowers {
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(3.0), x -> x != player)) {
                 e.knockback(1.0, player.getX() - e.getX(), player.getZ() - e.getZ());
             }
-            burst(level, player.position(), ParticleTypes.CRIT);
+            Vfx.of(player, Vfx.Kind.CHAINS, player.position().add(0.0, 1.0, 0.0));
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.0F, 0.8F);
             if (bound) {
                 Acting.perform(player, BREAK_FREE);

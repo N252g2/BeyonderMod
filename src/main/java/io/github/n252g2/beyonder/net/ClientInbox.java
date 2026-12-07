@@ -18,6 +18,7 @@ public final class ClientInbox {
     private static volatile int characterVersion;
     private static final Map<Integer, EquipStatePayload> EQUIP = new ConcurrentHashMap<>();
     private static final Queue<PlayerAnimPayload> ANIMS = new ConcurrentLinkedQueue<>();
+    private static final Queue<VfxPayload> EFFECTS = new ConcurrentLinkedQueue<>();
 
     private ClientInbox() {}
 
@@ -55,6 +56,17 @@ public final class ClientInbox {
     /** What the server last said a player has drawn and visibly equipped, or null. */
     public static EquipStatePayload equipment(int entityId) {
         return EQUIP.get(entityId);
+    }
+
+    public static void accept(VfxPayload payload) {
+        if (EFFECTS.size() < 512) {
+            EFFECTS.add(payload);
+        }
+    }
+
+    /** The next visual effect to play, or null. */
+    public static VfxPayload pollEffect() {
+        return EFFECTS.poll();
     }
 
     public static void accept(PlayerAnimPayload payload) {

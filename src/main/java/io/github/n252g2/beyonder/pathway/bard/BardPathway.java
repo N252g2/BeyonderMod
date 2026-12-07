@@ -10,8 +10,8 @@ import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PathwayPowers;
 import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.core.Traits;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.List;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -77,18 +77,13 @@ public final class BardPathway implements PathwayPowers {
                     x -> x.isAlive() && x != player)) {
                 if (ally(e, player)) {
                     e.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, TICKS, 0));
-                    level.sendParticles(ParticleTypes.NOTE, e.getX(), e.getY() + e.getBbHeight() + 0.4, e.getZ(), 0,
-                            player.getRandom().nextDouble(), 0.0, 0.0, 1.0);
+                    Vfx.of(player, Vfx.Kind.PILLAR, e.position());
                     listeners++;
                 } else if (e.getType().is(EntityTypeTags.UNDEAD)) {
                     e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 0));
                 }
             }
-            for (int i = 0; i < 6; i++) {
-                level.sendParticles(ParticleTypes.NOTE, player.getX() + (player.getRandom().nextDouble() - 0.5) * 1.6,
-                        player.getY() + 2.0 + player.getRandom().nextDouble() * 0.6,
-                        player.getZ() + (player.getRandom().nextDouble() - 0.5) * 1.6, 0, i / 6.0, 0.0, 0.0, 1.0);
-            }
+            Vfx.of(player, Vfx.Kind.SONG, player.position());
             for (float pitch : new float[] {0.84F, 1.06F, 1.26F}) {
                 level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.NOTE_BLOCK_HARP.value(),
                         SoundSource.PLAYERS, 1.0F, pitch);

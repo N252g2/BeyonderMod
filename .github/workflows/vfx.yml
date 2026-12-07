@@ -1,0 +1,80 @@
+name: VFX check
+
+# Plays every power effect on a small stage at night (and a few by day) and photographs each one,
+# first with the plain client, then with the Standard pack's client mods and this commit's Beyonder
+# Shaders. Animated strips and contact sheets go to the 'vfx-screens-<branch>' branch. Run by hand.
+on:
+  workflow_dispatch:
+
+jobs:
+  vfx:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          java-version: "21"
+          distribution: temurin
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Make a world with the dedicated server
+        run: |
+          mkdir -p run && echo "eula=true" > run/eula.txt
+          printf 'online-mode=false\nspawn-protection=0\nlevel-name=smokeworld\nlevel-type=minecraft\\:flat\n' > run/server.properties
+          ( ./gradlew runServer --console=plain > server.log 2>&1 & )
+          for i in $(seq 1 150); do grep -q "Done (" server.log && break; sleep 5; done
+          pkill -f "net.neoforged" || true; sleep 8
+          mkdir -p run/saves && mv run/smokeworld run/saves/smoke && ls run/saves/smoke
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
+          pip install -q pillow
+          printf 'renderDistance:6\nsimulationDistance:6\ngraphicsMode:1\nparticles:0\nmaxFps:30\nonboardAccessibility:false\ntutorialStep:none\nnarrator:0\n' > run/options.txt
+      - name: Photograph the effects (plain client)
+        run: |
+          export LIBGL_ALWAYS_SOFTWARE=1 BEYONDER_SELFTEST=1 BEYONDER_VFXTEST=1
+          timeout 1200 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --console=plain > client-plain.log 2>&1 || true
+          grep -nE "beyonder-selftest|Exception|Caused by|Crash" client-plain.log | head -40
+          mkdir -p /tmp/plain && mv run/screenshots/vfx_*.png /tmp/plain/ 2>/dev/null || true
+          ls /tmp/plain | wc -l
+      - name: Add the Standard pack's mods and this commit's shader pack
+        run: |
+          mkdir -p run/mods run/shaderpacks run/config
+          curl -sSL https://n252g2.github.io/BeyonderLauncher/pack/manifest.json -o manifest.json
+          URL=$(python3 -c "import json;m=json.load(open('manifest.json'));print([e for e in m['editions'] if e['id']=='standard'][0]['mrpackUrl'])")
+          curl -sSL "$URL" -o pack.mrpack && unzip -oq pack.mrpack -d pack
+          python3 - <<'PY'
+          import json, urllib.request, os
+          idx = json.load(open("pack/modrinth.index.json"))
+          for f in idx["files"]:
+              p = f["path"]
+              low = p.lower()
+              if not p.startswith("mods/") or "beyonder" in low or "distanthorizons" in low:
+                  continue
+              urllib.request.urlretrieve(f["downloads"][0], os.path.join("run", p))
+              print("got", p)
+          PY
+          cp -r pack/overrides/config/. run/config/ 2>/dev/null || true
+          (cd shaderpack && zip -q -X -r ../run/shaderpacks/BeyonderShaders.zip shaders README.txt)
+          printf 'enableShaders=true\nshaderPack=BeyonderShaders.zip\n' > run/config/iris.properties
+      - name: Photograph the effects (Standard mods and Beyonder Shaders)
+        run: |
+          export LIBGL_ALWAYS_SOFTWARE=1 BEYONDER_SELFTEST=1 BEYONDER_VFXTEST=1
+          timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --console=plain > client-shaders.log 2>&1 || true
+          grep -nE "beyonder-selftest|Iris/|Exception|Caused by|Crash" client-shaders.log | head -40
+          mkdir -p /tmp/shaders && mv run/screenshots/vfx_*.png /tmp/shaders/ 2>/dev/null || true
+          ls /tmp/shaders | wc -l
+      - name: Make the strips and sheets, publish to 'vfx-screens-<branch>'
+        run: |
+          python3 tools/ci/vfx_sheets.py /tmp/plain /tmp/out/plain plain
+          python3 tools/ci/vfx_sheets.py /tmp/shaders /tmp/out/shaders "Beyonder Shaders"
+          cp client-plain.log client-shaders.log /tmp/out/
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git checkout --orphan vfx-tmp && git rm -rq --cached . && rm -rf -- * .github 2>/dev/null || true
+          cp -r /tmp/out/* . ; git add -f plain shaders client-plain.log client-shaders.log 2>/dev/null || true
+          git commit -qm "Screenshots from the VFX check" && git push -f origin "vfx-tmp:vfx-screens-${GITHUB_REF_NAME}"
+      - name: Fail if the tour didn't finish
+        run: |
+          grep -q "vfx tour done" /tmp/out/client-plain.log

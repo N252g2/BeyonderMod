@@ -10,6 +10,7 @@ import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PathwayPowers;
 import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.core.Traits;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -19,6 +20,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.storage.ServerLevelData;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.player.ItemFishedEvent;
@@ -79,6 +81,8 @@ public final class SailorPathway implements PathwayPowers {
             if (!spend(player)) {
                 return false;
             }
+            Vfx.play(player.serverLevel(), Vfx.Kind.DIVINE, player.getEyePosition(), new Vec3(0.0, 1.0, 0.0).add(player.getLookAngle()),
+                    0x9AD6FF, Vfx.power(data.sequence()));
             Beyonders.tell(player, forecast(player.serverLevel().getServer().getWorldData().overworldData())
                     .withStyle(ChatFormatting.AQUA), false);
             return true;

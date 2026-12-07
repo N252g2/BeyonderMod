@@ -9,11 +9,11 @@ import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PathwayPowers;
 import io.github.n252g2.beyonder.core.PlayerAnim;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EntityTypeTags;
@@ -167,7 +167,8 @@ public final class ReaderPathway implements PathwayPowers {
                     Mth.ceil(seen.getHealth()), Mth.ceil(seen.getMaxHealth()), seen.getArmorValue(),
                     Component.translatable("message.beyonder.weak." + weakness(seen))).withStyle(ChatFormatting.WHITE), false);
             MARKS.put(player.getUUID(), new Mark(seen.getUUID(), player.level().getGameTime() + ANALYSED_TICKS));
-            player.serverLevel().sendParticles(ParticleTypes.ENCHANTED_HIT, seen.getX(), seen.getY(0.6), seen.getZ(), 10, 0.3, 0.4, 0.3, 0.1);
+            Vfx.of(player, Vfx.Kind.DIVINE, player.getEyePosition(), player.getLookAngle());
+            Vfx.of(player, Vfx.Kind.MIND, seen.position().add(0.0, seen.getBbHeight() + 0.6, 0.0));
             if (seen instanceof Mob) {
                 Acting.perform(player, ANALYSE);
             }

@@ -1,17 +1,15 @@
 package io.github.n252g2.beyonder.pathway.seer;
 
-import io.github.n252g2.beyonder.core.Ability;
 import io.github.n252g2.beyonder.core.Acting;
 import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.EquipmentRules;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PlayerAnim;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ItemParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -76,7 +74,7 @@ public final class SeerPassives {
         PAPER_SUBSTITUTE_READY.put(player.getUUID(), now + PAPER_SUBSTITUTE_COOLDOWN);
 
         ServerLevel level = player.serverLevel();
-        Ability.burst(level, player.position(), new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.PAPER)));
+        Vfx.of(player, Vfx.Kind.PAPER, player.position().add(0.0, 1.0, 0.0));
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOOK_PUT, SoundSource.PLAYERS, 1.0F, 0.8F);
         Entity attacker = source.getEntity();
         Vec3 away = attacker != null ? player.position().subtract(attacker.position()).normalize() : player.getLookAngle().reverse();

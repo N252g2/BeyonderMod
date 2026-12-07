@@ -9,8 +9,8 @@ import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PathwayPowers;
 import io.github.n252g2.beyonder.core.PlayerAnim;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -100,7 +100,8 @@ public final class SpectatorPathway implements PathwayPowers {
             Beyonders.tell(player, Component.translatable("message.beyonder.read_mind", seen.getDisplayName(),
                     Component.translatable("message.beyonder.mood." + mood(seen, player)),
                     Component.translatable("message.beyonder.health." + health(seen))).withStyle(ChatFormatting.LIGHT_PURPLE), false);
-            player.serverLevel().sendParticles(ParticleTypes.ENCHANT, seen.getX(), seen.getEyeY() + 0.4, seen.getZ(), 12, 0.3, 0.2, 0.3, 0.4);
+            Vfx.of(player, Vfx.Kind.DIVINE, player.getEyePosition(), player.getLookAngle());
+            Vfx.of(player, Vfx.Kind.MIND, seen.position().add(0.0, seen.getBbHeight() + 0.6, 0.0));
             Acting.perform(player, READ);
             return true;
         }

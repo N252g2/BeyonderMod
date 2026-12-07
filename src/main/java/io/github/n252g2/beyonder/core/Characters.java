@@ -4,13 +4,13 @@ import io.github.n252g2.beyonder.Beyonder;
 import io.github.n252g2.beyonder.content.BeyonderItems;
 import io.github.n252g2.beyonder.net.CharacterSyncPayload;
 import io.github.n252g2.beyonder.net.CreateCharacterPayload;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -136,8 +136,7 @@ public final class Characters {
 
         player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_RESONATE,
                 SoundSource.PLAYERS, 0.6F, 1.2F);
-        player.serverLevel().sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(),
-                20, 0.4, 0.8, 0.4, 0.02);
+        Vfx.play(player.serverLevel(), Vfx.Kind.ARRIVAL, player.position(), 0xFFE6B0, 0.8F);
         player.displayClientMessage(Component.translatable("message.beyonder.character.welcome", name).withStyle(ChatFormatting.GOLD), false);
         player.server.getPlayerList().broadcastSystemMessage(Component.translatable("message.beyonder.character.arrived", name,
                 player.getGameProfile().getName()).withStyle(ChatFormatting.GRAY), false);

@@ -1,5 +1,6 @@
 package io.github.n252g2.beyonder.core;
 
+import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -67,6 +68,7 @@ public final class Abilities {
         }
         if (ability.perform(player, d)) {
             mine.put(ability.id(), now + ability.cooldownTicks());
+            Vfx.play(player.serverLevel(), Vfx.Kind.CAST, player.position(), ability.pathway().color(), Vfx.power(d.sequence()));
             EquipmentRules.anim(player, PlayerAnim.CAST, ability.castPose(), true);
         }
     }

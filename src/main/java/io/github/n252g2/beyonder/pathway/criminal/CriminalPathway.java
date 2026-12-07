@@ -10,11 +10,11 @@ import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PathwayPowers;
 import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.core.Traits;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -96,7 +96,7 @@ public final class CriminalPathway implements PathwayPowers {
             }
             TRICKED.put(foe.getUUID(), now + 100);
             ServerLevel level = player.serverLevel();
-            level.sendParticles(ParticleTypes.ASH, foe.getX(), foe.getEyeY(), foe.getZ(), 30, 0.3, 0.2, 0.3, 0.05);
+            Vfx.of(player, Vfx.Kind.GRIT, foe.getEyePosition(), foe.getEyePosition().subtract(player.getEyePosition()));
             level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.SAND_BREAK, SoundSource.PLAYERS, 1.0F, 1.2F);
             if (foe instanceof Enemy) {
                 Acting.perform(player, TRICK);

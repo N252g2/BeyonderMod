@@ -10,7 +10,7 @@ import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PathwayPowers;
 import io.github.n252g2.beyonder.core.PlayerAnim;
-import net.minecraft.core.particles.ParticleTypes;
+import io.github.n252g2.beyonder.vfx.Vfx;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -79,8 +79,7 @@ public final class ApothecaryPathway implements PathwayPowers {
             patient.removeEffect(MobEffects.HUNGER);
             patient.removeEffect(MobEffects.CONFUSION);
             ServerLevel level = player.serverLevel();
-            level.sendParticles(ParticleTypes.HEART, patient.getX(), patient.getY() + patient.getBbHeight() + 0.2, patient.getZ(),
-                    4, 0.3, 0.2, 0.3, 0.0);
+            Vfx.of(player, Vfx.Kind.HEAL, patient.position().add(0.0, patient.getBbHeight() * 0.5, 0.0));
             level.playSound(null, patient.getX(), patient.getY(), patient.getZ(), SoundEvents.BREWING_STAND_BREW,
                     SoundSource.PLAYERS, 0.8F, 1.4F);
             if (patient != player) {

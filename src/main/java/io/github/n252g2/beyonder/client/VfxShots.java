@@ -1,0 +1,172 @@
+package io.github.n252g2.beyonder.client;
+
+import io.github.n252g2.beyonder.client.vfx.VfxClient;
+import io.github.n252g2.beyonder.core.Appearance;
+import io.github.n252g2.beyonder.core.Background;
+import io.github.n252g2.beyonder.core.Characters;
+import io.github.n252g2.beyonder.core.Pathway;
+import io.github.n252g2.beyonder.net.CreateCharacterPayload;
+import io.github.n252g2.beyonder.vfx.Vfx;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * CI only (beyonder.selftest.mode=vfx): on a small stage at night, a villager stands in front of the
+ * camera while every power effect plays on or around it, three frames each, then a few again by day.
+ * The workflow turns the frames into an animated strip per effect.
+ */
+final class VfxShots {
+    private static final Logger LOG = LoggerFactory.getLogger("beyonder-selftest");
+    private static final int GAP = 22;
+    private static final int[] FRAMES = {1, 3, 6, 10};
+
+    /** The stage: where the villager stands (feet) and where the camera's eye is. */
+    private static volatile Vec3 actor;
+
+    private record Shot(String name, Runnable play) {}
+
+    private static final List<Shot> SHOTS = new ArrayList<>();
+    private static int start = -1;
+
+    private VfxShots() {}
+
+    private static Vec3 feet() {
+        return actor;
+    }
+
+    private static Vec3 chest() {
+        return actor.add(0.0, 1.1, 0.0);
+    }
+
+    private static void shot(String name, Vfx.Kind kind, Vec3 at, Vec3 dir, Pathway colour, int sequence) {
+        SHOTS.add(new Shot(name, () -> VfxClient.play(kind, at, dir, colour.color(), Vfx.power(sequence))));
+    }
+
+    private static void shots() {
+        Vec3 south = new Vec3(0, 0, 1);
+        Vec3 east = new Vec3(1, 0, 0);
+        Vec3 down = new Vec3(0, -1, 0);
+        shot("cast_seq9", Vfx.Kind.CAST, feet(), Vec3.ZERO, Pathway.SEER, 9);
+        shot("cast_seq7", Vfx.Kind.CAST, feet(), Vec3.ZERO, Pathway.HUNTER, 7);
+        shot("divine", Vfx.Kind.DIVINE, feet().add(0, 1.6, 0), south, Pathway.SPECTATOR, 9);
+        shot("card", Vfx.Kind.CARD, feet().add(-5, 1.2, 0), new Vec3(5, 0, 0), Pathway.SEER, 8);
+        shot("air_bullet", Vfx.Kind.AIR_BULLET, feet().add(-7, 1.2, 0), new Vec3(7, 0, 0), Pathway.SEER, 7);
+        shot("hit", Vfx.Kind.HIT, chest(), east, Pathway.SEER, 8);
+        shot("flame_step", Vfx.Kind.FLAME_STEP, feet(), Vec3.ZERO, Pathway.SEER, 7);
+        shot("paper", Vfx.Kind.PAPER, chest(), Vec3.ZERO, Pathway.SEER, 7);
+        shot("door", Vfx.Kind.DOOR, feet(), south, Pathway.APPRENTICE, 9);
+        shot("pilfer", Vfx.Kind.PILFER, chest(), new Vec3(3, 0.2, 0), Pathway.MARAUDER, 9);
+        shot("mind", Vfx.Kind.MIND, feet().add(0, 2.6, 0), Vec3.ZERO, Pathway.READER, 9);
+        shot("song", Vfx.Kind.SONG, feet(), Vec3.ZERO, Pathway.BARD, 9);
+        shot("prayer", Vfx.Kind.PRAYER, feet(), Vec3.ZERO, Pathway.SECRETS_SUPPLIANT, 9);
+        shot("soul", Vfx.Kind.SOUL, feet().add(-5, 1.4, 0), new Vec3(5, -1.4, 0), Pathway.CORPSE_COLLECTOR, 9);
+        shot("slash", Vfx.Kind.SLASH, chest(), south, Pathway.WARRIOR, 9);
+        shot("slash_side", Vfx.Kind.SLASH, chest(), east, Pathway.WARRIOR, 9);
+        shot("vanish", Vfx.Kind.VANISH, chest(), Vec3.ZERO, Pathway.ASSASSIN, 9);
+        shot("backstab", Vfx.Kind.BACKSTAB, chest(), new Vec3(0, 0, -1), Pathway.ASSASSIN, 9);
+        shot("point", Vfx.Kind.POINT, feet().add(0, 1.6, 0), east, Pathway.HUNTER, 9);
+        shot("mend", Vfx.Kind.MEND, chest().add(0.4, 0, 0), Vec3.ZERO, Pathway.SAVANT, 9);
+        shot("luck", Vfx.Kind.LUCK, chest(), Vec3.ZERO, Pathway.MONSTER, 9);
+        shot("grow", Vfx.Kind.GROW, feet().add(1, 0, 0), Vec3.ZERO, Pathway.PLANTER, 9);
+        shot("heal", Vfx.Kind.HEAL, chest(), Vec3.ZERO, Pathway.APOTHECARY, 9);
+        shot("grit", Vfx.Kind.GRIT, feet().add(0, 1.6, 0), new Vec3(-1, 0, 0), Pathway.CRIMINAL, 9);
+        shot("chains", Vfx.Kind.CHAINS, chest(), Vec3.ZERO, Pathway.PRISONER, 9);
+        shot("objection", Vfx.Kind.OBJECTION, chest(), new Vec3(0, 0, -1), Pathway.LAWYER, 9);
+        shot("halt", Vfx.Kind.HALT, feet(), new Vec3(8, 0, 0), Pathway.ARBITER, 9);
+        shot("pillar", Vfx.Kind.PILLAR, feet(), Vec3.ZERO, Pathway.ARBITER, 9);
+        shot("awaken", Vfx.Kind.AWAKEN, feet(), Vec3.ZERO, Pathway.SEER, 9);
+        shot("lost", Vfx.Kind.LOST, chest(), Vec3.ZERO, Pathway.NONE, 9);
+        SHOTS.add(new Shot("brew", () -> VfxClient.play(Vfx.Kind.BREW, feet().add(1, 0.9, 0), Vec3.ZERO, 0x6FD0E0, 1.35F)));
+        SHOTS.add(new Shot("brew_ruin", () -> VfxClient.play(Vfx.Kind.BREW_RUIN, feet().add(1, 0.9, 0), Vec3.ZERO, 0x202020, 1.0F)));
+        SHOTS.add(new Shot("muzzle", () -> VfxClient.play(Vfx.Kind.MUZZLE, chest().add(0.6, 0.3, 0), east, 0xFFE2A0, 1.0F)));
+        SHOTS.add(new Shot("tracer", () -> {
+            VfxClient.play(Vfx.Kind.TRACER, feet().add(-7, 1.4, 0), new Vec3(14, 0, 0), 0xFFE9C0, 1.0F);
+            VfxClient.play(Vfx.Kind.BULLET_HIT, feet().add(2, 0.02, 0), down, 0xFFD080, 0.6F);
+        }));
+        shot("arrival", Vfx.Kind.ARRIVAL, feet(), Vec3.ZERO, Pathway.BARD, 9);
+        // a few by day, for contrast
+        SHOTS.add(new Shot("day", () -> {}));
+        shot("day_cast", Vfx.Kind.CAST, feet(), Vec3.ZERO, Pathway.SEER, 9);
+        shot("day_slash", Vfx.Kind.SLASH, chest(), south, Pathway.WARRIOR, 9);
+        shot("day_hit", Vfx.Kind.HIT, chest(), east, Pathway.SEER, 8);
+        shot("day_song", Vfx.Kind.SONG, feet(), Vec3.ZERO, Pathway.BARD, 9);
+        shot("day_awaken", Vfx.Kind.AWAKEN, feet(), Vec3.ZERO, Pathway.SEER, 9);
+    }
+
+    private static void command(IntegratedServer server, String cmd) {
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), cmd);
+    }
+
+    static void tick(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 40) {
+            server.execute(() -> {
+                ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+                if (sp == null) {
+                    return;
+                }
+                Characters.create(sp, new CreateCharacterPayload("Stage Hand", Background.HISTORY_GRADUATE.id(), Appearance.defaults()));
+                command(server, "gamemode creative @a");
+                command(server, "gamerule doDaylightCycle false");
+                command(server, "gamerule doMobSpawning false");
+                command(server, "weather clear");
+                command(server, "time set 18000");
+                command(server, "kill @e[type=!player]");
+                int x = sp.getBlockX();
+                int z = sp.getBlockZ();
+                int y = sp.serverLevel().getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) + 2;
+                command(server, String.format("fill %d %d %d %d %d %d minecraft:smooth_stone", x - 12, y - 1, z - 14, x + 12, y - 1, z + 8));
+                command(server, String.format("fill %d %d %d %d %d %d minecraft:air", x - 12, y, z - 14, x + 12, y + 10, z + 8));
+                actor = new Vec3(x + 0.5, y, z - 3.5);
+                command(server, String.format("summon minecraft:villager %d.5 %d %d.5 {NoAI:1b,Silent:1b,Invulnerable:1b,"
+                        + "PersistenceRequired:1b,Rotation:[0f,0f],VillagerData:{profession:\"minecraft:librarian\"}}", x, y, z - 4));
+                sp.teleportTo(sp.serverLevel(), x + 0.5, y, z + 2.5, 180.0F, 12.0F);
+                LOG.info("vfx: stage at {} {} {}", x, y, z);
+            });
+            return;
+        }
+        if (t == 60) {
+            mc.options.hideGui = true;
+        }
+        if (t == 100 && actor != null) {
+            shots();
+            start = 120;
+            LOG.info("vfx: {} effects to photograph", SHOTS.size());
+        }
+        if (start < 0 || t < start) {
+            return;
+        }
+        int i = (t - start) / GAP;
+        int k = (t - start) % GAP;
+        if (i >= SHOTS.size()) {
+            if (k == 10) {
+                LOG.info("vfx tour done");
+                mc.stop();
+            }
+            return;
+        }
+        Shot s = SHOTS.get(i);
+        if (s.name().equals("day")) {
+            if (k == 0) {
+                server.execute(() -> command(server, "time set 6000"));
+            }
+            return;
+        }
+        if (k == 0) {
+            s.play().run();
+        }
+        for (int f = 0; f < FRAMES.length; f++) {
+            if (k == FRAMES[f]) {
+                String name = String.format("vfx_%02d_%s_%d.png", i, s.name(), f);
+                Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg -> {});
+            }
+        }
+    }
+}
