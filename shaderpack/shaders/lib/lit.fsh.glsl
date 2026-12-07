@@ -90,7 +90,7 @@ void main() {
     bool glowing = lmcoord.x > 0.95 && lmcoord.y > 0.95;
     bool unshaded = lmcoord.x > 0.95 && lmcoord.y > 0.85 && !glowing;
     if (glowing) {
-        color = base * mix(1.5, 1.8, day);
+        color = base * mix(2.0, 2.4, day);
     } else if (unshaded) {
         color = base * mix(1.0, 1.9, day);
     }
@@ -102,17 +102,15 @@ void main() {
 #endif
 
     /* DRAWBUFFERS:0 */
-#ifdef PREMULTIPLIED
-    // Premultiplied (blend ONE, ONE_MINUS_SRC_ALPHA): light adds, everything else covers by its alpha.
-    // A glow is faded by its alpha before it turns linear, as it would be painted: faded after, its
-    // faint outskirts come out bright and the glow ends in a ring where its texture does. By day a glow
-    // also covers a little of what is behind it, so its colour shows on sunlit ground.
+#ifdef PARTICLE
     if (glowing) {
-        gl_FragData[0] = vec4(toLinear(albedo.rgb * albedo.a) * mix(1.6, 2.0, day), albedo.a * 0.5 * day);
-    } else {
-        gl_FragData[0] = vec4(color * albedo.a, albedo.a);
+        // Light: faded the way it would be painted (alpha taken to the same power as the colour), so
+        // a glow's faint outskirts stay faint and it melts away instead of ending in a ring where its
+        // texture does. It covers what is behind it only lightly. Returning here also steps past the
+        // 0.1 alpha cut Iris appends to particle programs, which would clip the faint outskirts.
+        gl_FragData[0] = vec4(color, pow(albedo.a, 2.2));
+        return;
     }
-#else
-    gl_FragData[0] = vec4(color, albedo.a);
 #endif
+    gl_FragData[0] = vec4(color, albedo.a);
 }
