@@ -117,6 +117,7 @@ def plus():
 
 
 def ring(name, radius, width, inner_fade):
+    # Large: a ring can sweep metres wide, and the particle atlas is magnified without smoothing.
     def f(u, v):
         d = math.hypot(u, v)
         if inner_fade:  # shockwave: a hard outer edge fading towards the middle
@@ -124,7 +125,7 @@ def ring(name, radius, width, inner_fade):
                 return 1.0, math.exp(-((d - radius) / 0.03) ** 2)
             return 1.0, max(0.0, 1 - (radius - d) / width) ** 1.8
         return 1.0, math.exp(-((d - radius) / width) ** 2) + math.exp(-((d - radius) / (width * 4)) ** 2) * 0.25
-    save(field(64, f), name)
+    save(field(256, f), name)
 
 
 def slash():
@@ -144,7 +145,7 @@ def slash():
         depth = (ro - do) / max(0.001, (di - ri) + (ro - do))  # 0 at the outer edge, 1 at the inner
         ends = min(1.0, (0.45 - v) / 0.5)
         return 1.0, min(1.0, (1 - depth) ** 1.3 * 1.5) * ends ** 0.6
-    save(field(64, f), "slash")
+    save(field(128, f), "slash")
 
 
 def impact():

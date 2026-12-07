@@ -40,8 +40,10 @@ void main() {
 #ifdef ENTITY
     albedo.rgb = mix(albedo.rgb, entityColor.rgb, entityColor.a);
 #endif
-#ifdef TRANSLUCENT
+#if defined(TRANSLUCENT)
     if (albedo.a < 0.01) discard;
+#elif defined(PARTICLE)
+    if (albedo.a < 0.004) discard; // soft glows fade to nothing; a higher cut leaves a hard rim
 #else
     if (albedo.a < 0.1) discard;
 #endif
@@ -84,8 +86,9 @@ void main() {
 #ifdef PARTICLE
     // Full-bright particles (Beyonder's power effects, sparks, flames) are light, not lit: they glow
     // whatever the hour, bright enough to bloom.
+    // By day they keep more of their colour, so they still read against sunlit ground.
     if (lmcoord.x > 0.95 && lmcoord.y > 0.95) {
-        color = base * 2.2;
+        color = base * mix(2.2, 1.3, day);
     }
 #endif
 
