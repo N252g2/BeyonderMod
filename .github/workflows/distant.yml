@@ -3,7 +3,7 @@ name: Distant Horizons check
 # Plays the Standard pack's client mods (Sodium, Iris, Distant Horizons...) with this build of
 # Beyonder and this commit's Beyonder Shaders, rises above a world and photographs the horizon while
 # Distant Horizons fills it in. Fails if Iris switches Distant Horizons off. Screenshots and the log
-# go to the 'distant-screens' branch. Run by hand after shader or pack changes.
+# go to the 'distant-screens-<branch>' branch. Run by hand after shader or pack changes.
 on:
   workflow_dispatch:
 
@@ -56,14 +56,14 @@ jobs:
           grep -nE "beyonder-selftest|Iris/|DH shader|Incompatible pack|Distant Horizons|Exception|Caused by|Crash" client.log \
             | grep -v "Apply DH mixin\|Skip DH mixin\|SQL update" | head -80
           ls -la run/screenshots || true
-      - name: Publish the screenshots to the 'distant-screens' branch
+      - name: Publish the screenshots to the 'distant-screens-<branch>' branch
         run: |
           mkdir -p /tmp/shots && cp run/screenshots/*.png /tmp/shots/ 2>/dev/null || true
           cp client.log /tmp/shots/client.log
           git config user.name "github-actions" && git config user.email "actions@github.com"
           git checkout --orphan distant-tmp && git rm -rq --cached . && rm -rf -- * .github 2>/dev/null || true
           cp /tmp/shots/* . ; git add -f ./*.png client.log 2>/dev/null || true
-          git commit -qm "Screenshots from the Distant Horizons check" && git push -f origin distant-tmp:distant-screens
+          git commit -qm "Screenshots from the Distant Horizons check" && git push -f origin "distant-tmp:distant-screens-${GITHUB_REF_NAME}"
       - name: Fail if Iris switched Distant Horizons off
         run: |
           ! grep -qE "No DH shader found|Incompatible pack for DH" /tmp/shots/client.log

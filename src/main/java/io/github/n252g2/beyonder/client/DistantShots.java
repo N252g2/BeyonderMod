@@ -15,7 +15,8 @@ import org.slf4j.LoggerFactory;
 /**
  * CI only (beyonder.selftest.mode=distant): with the Standard pack's mods and Beyonder Shaders, rise
  * above the world and photograph the horizon while Distant Horizons fills it in, by day and by night.
- * Shows whether the shader pack and Distant Horizons work together.
+ * Shows whether the shader pack and Distant Horizons work together. The last shots face a brick wall
+ * built just in front of the camera: it must show only bricks, never distant land drawn through it.
  */
 final class DistantShots {
     private static final Logger LOG = LoggerFactory.getLogger("beyonder-selftest");
@@ -26,6 +27,8 @@ final class DistantShots {
             {3600, "dh_3_day_east", -90.0F, 6000},
             {4000, "dh_4_dusk_west", 90.0F, 12500},
             {4400, "dh_5_night_south", 0.0F, 18000},
+            {4800, "dh_6_wall_day", 0.0F, 6000},
+            {5200, "dh_7_wall_night", 0.0F, 18000},
     };
 
     private DistantShots() {}
@@ -61,9 +64,15 @@ final class DistantShots {
                 server.execute(() -> {
                     ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
                     if (sp != null) {
-                        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
-                                "time set " + time);
+                        var src = server.createCommandSourceStack().withSuppressedOutput();
+                        server.getCommands().performPrefixedCommand(src, "time set " + time);
                         sp.teleportTo(sp.serverLevel(), sp.getX(), sp.getY(), sp.getZ(), yaw, 14.0F);
+                        if (((String) s[1]).contains("wall")) {
+                            // a wall four blocks south, filling the view; distant land lies beyond it
+                            int x = sp.getBlockX(), y = sp.getBlockY(), z = sp.getBlockZ();
+                            server.getCommands().performPrefixedCommand(src, String.format("fill %d %d %d %d %d %d minecraft:stone_bricks",
+                                    x - 10, y - 8, z + 4, x + 10, y + 8, z + 4));
+                        }
                     }
                 });
             }
