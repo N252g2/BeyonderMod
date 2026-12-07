@@ -85,10 +85,14 @@ void main() {
 
 #ifdef PARTICLE
     // Full-bright particles (Beyonder's power effects, sparks, flames) are light, not lit: they glow
-    // whatever the hour, bright enough to bloom.
-    // By day they keep more of their colour, so they still read against sunlit ground.
-    if (lmcoord.x > 0.95 && lmcoord.y > 0.95) {
-        color = base * mix(2.2, 1.3, day);
+    // whatever the hour, bright enough to bloom. Pieces marked full block light and one step under full
+    // sky light (Beyonder's cards and paper) are solid things shown unshaded.
+    bool glowing = lmcoord.x > 0.95 && lmcoord.y > 0.95;
+    bool unshaded = lmcoord.x > 0.95 && lmcoord.y > 0.85 && !glowing;
+    if (glowing) {
+        color = base * mix(1.5, 1.8, day);
+    } else if (unshaded) {
+        color = base * mix(1.0, 1.9, day);
     }
 #endif
 
@@ -98,5 +102,10 @@ void main() {
 #endif
 
     /* DRAWBUFFERS:0 */
+#ifdef PARTICLE_TRANSLUCENT
+    // Premultiplied (blend ONE, ONE_MINUS_SRC_ALPHA): light adds, everything else covers by its alpha.
+    gl_FragData[0] = vec4(color * albedo.a, glowing ? 0.0 : albedo.a);
+#else
     gl_FragData[0] = vec4(color, albedo.a);
+#endif
 }

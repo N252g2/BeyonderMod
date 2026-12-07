@@ -44,6 +44,11 @@ public class VfxParticle extends TextureSheetParticle {
     };
 
     private static final int FULL_BRIGHT = 0xF000F0;
+    /**
+     * Full block light, one step under full sky light. Beyonder Shaders reads exactly this as "a solid thing
+     * shown unshaded" (cards, paper) and full-bright as "light", which it adds rather than lays over.
+     */
+    private static final int UNSHADED = 0xE000F0;
 
     private final Fx fx;
     private final SpriteSet frames;
@@ -98,7 +103,10 @@ public class VfxParticle extends TextureSheetParticle {
 
     @Override
     protected int getLightColor(float partialTick) {
-        return fx.lit ? super.getLightColor(partialTick) : FULL_BRIGHT;
+        if (fx.lit) {
+            return super.getLightColor(partialTick);
+        }
+        return fx.additive || !VfxClient.shadersOn() ? FULL_BRIGHT : UNSHADED;
     }
 
     /** 0..1 through the visible part of the life. */
