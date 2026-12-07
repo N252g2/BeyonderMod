@@ -1,0 +1,747 @@
+Calculating task graph as no cached configuration is available for tasks: runClient
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Task :downloadAssets UP-TO-DATE
+> Task :generateModMetadata UP-TO-DATE
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :writeClientLegacyClasspath
+> Task :prepareClientRun
+
+> Task :runClient
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[01:43:35] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeclientdev, --version, 21.1.268, --assetIndex, 17, --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.268, --fml.neoFormVersion, 20240808.144430, --quickPlaySingleplayer, smoke, --width, 1280, --height, 720]
+[01:43:35] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[01:43:35] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1020-azure
+[01:43:35] [main/INFO] [Sodium-GraphicsAdapterProbe/]: Searching for graphics cards...
+[01:43:35] [main/WARN] [Sodium-GraphicsAdapterProbe/]: Could not find any graphics adapters! Probably the device is not on a bus we can probe, or there are no devices supporting 3D acceleration.
+[01:43:35] [main/WARN] [Sodium-Workarounds/]: Sodium has applied one or more workarounds to prevent crashes or other issues on your system: [NO_ERROR_CONTEXT_UNSUPPORTED]
+[01:43:35] [main/WARN] [Sodium-Workarounds/]: This is not necessarily an issue, but it may result in certain features or optimizations being disabled. You can sometimes fix these issues by upgrading your graphics driver.
+[01:43:35] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
+[01:43:35] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.6
+[01:43:39] [main/INFO] [EARLYDISPLAY/]: Requested GL version 4.6 got version 4.6
+[01:43:39] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%23126!/ Service=ModLauncher Env=CLIENT
+[01:43:39] [pool-2-thread-1/INFO] [EARLYDISPLAY/]: GL info: llvmpipe (LLVM 22.1.2, 256 bits) GL version 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1, Mesa
+[01:43:39] [main/WARN] [ne.ne.ja.se.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: fabric_rendering_data_attachment_v1. Using Mod File: 
+[01:43:39] [main/WARN] [ne.ne.ja.se.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: fabric_renderer_api_v1. Using Mod File: 
+[01:43:39] [main/WARN] [ne.ne.ja.se.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: fabric_api_base. Using Mod File: 
+[01:43:39] [main/WARN] [ne.ne.ja.se.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: fabric_block_view_api_v2. Using Mod File: 
+[01:43:39] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 5 dependencies adding them to mods collection
+[01:43:39] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		AmbientEnvironment 18.0.0.2 (ambientenvironment)
+		AmbientSounds 6.3.11 (ambientsounds)
+		Beyonder 0.12.1 (beyonder)
+		Controlling 19.0.7 (controlling)
+		CreativeCore 2.13.57 (creativecore)
+		Cubes Without Borders 5.0.0+1.21.0.neoforge (cwb)
+		Distant Horizons 3.4.0 (distanthorizons)
+		Dynamic FPS 3.11.4 (dynamic_fps)
+		Ferrite Core 7.0.3 (ferritecore)
+		Forgified Fabric API Base 0.4.42+d1308ded19 (fabric_api_base)
+		Forgified Fabric BlockView API (v2) 1.0.10+9afaaf8c19 (fabric_block_view_api_v2)
+		Forgified Fabric Renderer API (v1) 3.4.1+9125b6dc19 (fabric_renderer_api_v1)
+		Forgified Fabric Rendering Data Attachment (v1) 0.3.48+73761d2e19 (fabric_rendering_data_attachment_v1)
+		Iris 1.8.14-beta.1+mc1.21.1 (iris)
+		Lithium 0.15.4+mc1.21.1 (lithium)
+		MC2 - Interactive Foliage 2.2.1 (mc2_interactivefoliage)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.268 (neoforge)
+		Particular Reforged 1.6.2 (particular)
+		Searchables 1.0.2 (searchables)
+		Simple Voice Chat 1.21.1-2.6.27 (voicechat)
+		Sodium 0.8.14-beta.3+mc1.21.1 (sodium)
+		Sound Physics Remastered 1.21.1-1.5.2 (sound_physics_remastered)
+		SWAY 2.4.5 (sway)
+[01:43:40] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[01:43:40] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeclientdev' with arguments [--version, 21.1.268, --gameDir, ., --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --assetIndex, 17, --quickPlaySingleplayer, smoke, --width, 1280, --height, 720]
+[01:43:40] [main/WARN] [mixin/]: Reference map 'iris.refmap.json' for mixins.iris.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map 'iris.refmap.json' for mixins.iris.fantastic.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map 'iris.refmap.json' for mixins.iris.vertexformat.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map 'iris.refmap.json' for iris-batched-entity-rendering.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map 'iris.refmap.json' for mixins.iris.compat.sodium.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map 'ambientsounds.mixins.refmap.json' for ambientsounds.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map 'ambientenvironment.refmap.json' for ambientenvironment.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map 'particular.refmap.json' for particular.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.predicates.mixin.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.fastmap.mixin.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.mrl.mixin.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.dedupmultipart.mixin.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.blockstatecache.mixin.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.dedupbakedquad.mixin.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.threaddetec.mixin.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.modelsides.mixin.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.datacomponents.mixin.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map '${refmap_target}refmap.json' for ferritecore.accessors.mixin.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map 'creativecore.mixins.refmap.json' for creativecore.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map 'creativecore.mixins.refmap.json' for creativecore.forge.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/INFO] [Sodium/]: Loaded configuration file for Sodium: 45 options available, 1 override(s) found
+[01:43:40] [main/INFO] [LithiumConfig/]: Option 'mixin.experimental.entity.block_caching.suffocation' requires 'mixin.util.block_tracking=true' but found 'false'. Setting 'mixin.experimental.entity.block_caching.suffocation=false'.
+[01:43:40] [main/INFO] [LithiumConfig/]: Option 'mixin.experimental.entity.block_caching.block_support' requires 'mixin.util.block_tracking=true' but found 'false'. Setting 'mixin.experimental.entity.block_caching.block_support=false'.
+[01:43:40] [main/INFO] [LithiumConfig/]: Option 'mixin.experimental.entity.block_caching.block_touching' requires 'mixin.util.block_tracking=true' but found 'false'. Setting 'mixin.experimental.entity.block_caching.block_touching=false'.
+[01:43:40] [main/INFO] [LithiumConfig/]: Option 'mixin.experimental.entity.block_caching' requires 'mixin.util.block_tracking=true' but found 'false'. Setting 'mixin.experimental.entity.block_caching=false'.
+[01:43:40] [main/INFO] [Lithium/]: Loaded configuration file for Lithium: 148 options available, 0 override(s) found
+[01:43:40] [main/WARN] [mixin/]: Reference map 'sound_physics_remastered.refmap.json' for sound_physics_remastered.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map 'controlling.refmap.json' for controlling.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map 'controlling.refmap.json' for controlling.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map 'searchables.refmap.json' for searchables.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:43:40] [main/WARN] [mixin/]: Reference map 'searchables.refmap.json' for searchables.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:43:41] [main/WARN] [mixin/]: Error loading class: com/portingdeadmods/cable_facades/events/GameClientEvents$2 (java.lang.ClassNotFoundException: com.portingdeadmods.cable_facades.events.GameClientEvents$2)
+[01:43:41] [main/WARN] [mixin/]: Error loading class: com/direwolf20/justdirethings/client/renderers/OurRenderTypes (java.lang.ClassNotFoundException: com.direwolf20.justdirethings.client.renderers.OurRenderTypes)
+[01:43:41] [main/WARN] [mixin/]: Error loading class: mekanism/client/render/entity/RenderFlame (java.lang.ClassNotFoundException: mekanism.client.render.entity.RenderFlame)
+[01:43:41] [main/WARN] [mixin/]: Error loading class: mekanism/client/render/armor/MekaSuitArmor (java.lang.ClassNotFoundException: mekanism.client.render.armor.MekaSuitArmor)
+[01:43:41] [main/WARN] [mixin/]: Error loading class: mekanism/client/render/lib/effect/BillboardingEffectRenderer (java.lang.ClassNotFoundException: mekanism.client.render.lib.effect.BillboardingEffectRenderer)
+[01:43:41] [main/WARN] [mixin/]: Error loading class: blusunrize/immersiveengineering/client/utils/IEGLShaders (java.lang.ClassNotFoundException: blusunrize.immersiveengineering.client.utils.IEGLShaders)
+[01:43:41] [main/WARN] [mixin/]: Error loading class: dev/ryanhcode/sable/sublevel/plot/LevelPlot (java.lang.ClassNotFoundException: dev.ryanhcode.sable.sublevel.plot.LevelPlot)
+[01:43:41] [main/WARN] [mixin/]: @Mixin target dev.ryanhcode.sable.sublevel.plot.LevelPlot was not found particular.sable.mixins.json:SableLevelPlotMixin from mod particular
+[01:43:41] [main/WARN] [mixin/]: Error loading class: dev/ryanhcode/sable/sublevel/ClientSubLevel (java.lang.ClassNotFoundException: dev.ryanhcode.sable.sublevel.ClientSubLevel)
+[01:43:41] [main/WARN] [mixin/]: @Mixin target dev.ryanhcode.sable.sublevel.ClientSubLevel was not found particular.sable.mixins.json:SubLevelTickMixin from mod particular
+[01:43:41] [main/WARN] [mixin/]: Error loading class: net/dries007/tfc/common/fluids/MixingFluid (java.lang.ClassNotFoundException: net.dries007.tfc.common.fluids.MixingFluid)
+[01:43:41] [main/WARN] [mixin/]: @Mixin target net.dries007.tfc.common.fluids.MixingFluid was not found particular.tfc.mixins.json:TFCMixingFluidMixin from mod particular
+[01:43:41] [main/WARN] [mixin/]: Error loading class: net/beryl/render/ShadowMap (java.lang.ClassNotFoundException: net.beryl.render.ShadowMap)
+[01:43:41] [main/WARN] [mixin/]: Error loading class: net/vulkanmod/render/chunk/build/task/TaskDispatcher (java.lang.ClassNotFoundException: net.vulkanmod.render.chunk.build.task.TaskDispatcher)
+[01:43:41] [main/WARN] [mixin/]: Error loading class: snownee/snow/client/FabricRendererRenderAPI (java.lang.ClassNotFoundException: snownee.snow.client.FabricRendererRenderAPI)
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.server.MixinChunkGenerator] -> [net.minecraft.world.level.chunk.ChunkGenerator]...
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.server.MixinChunkMap] -> [net.minecraft.server.level.ChunkMap]...
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.server.MixinServerPlayer] -> [net.minecraft.server.level.ServerPlayer]...
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.server.MixinTFChunkGenerator] -> [net.minecraft.world.level.chunk.ChunkGenerator]...
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.server.MixinTracingExecutor] -> [net.minecraft.Util]...
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.server.MixinUtilBackgroundThread] -> [net.minecraft.Util]...
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.server.MixinLevelTicks] -> [net.minecraft.world.entity.Entity]...
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.server.MixinServerLevelStructureManager] -> [net.minecraft.server.level.ServerLevel]...
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.client.MixinClientPacketListener] -> [net.minecraft.client.multiplayer.ClientPacketListener]...
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.client.MixinDebugScreenOverlay] -> [net.minecraft.client.gui.components.DebugScreenOverlay]...
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.client.MixinFogRenderer] -> [net.minecraft.client.renderer.FogRenderer]...
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.client.MixinGameRenderer] -> [net.minecraft.world.entity.Entity]...
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Skip DH mixin [com.seibel.distanthorizons.neoforge.mixins.client.MixinImmersivePortalsRenderStates] -> [qouteall.imm_ptl.core.render.context_management.RenderStates] due to DH logic.
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.client.MixinIrisFrameBuffer] -> [net.irisshaders.iris.gl.framebuffer.GlFramebuffer]...
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.client.MixinLevelRenderer] -> [net.minecraft.client.renderer.LevelRenderer]...
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.client.MixinChunkSectionsToRender] -> [net.minecraft.world.entity.Entity]...
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.client.MixinLightTexture] -> [net.minecraft.client.renderer.LightTexture]...
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.client.MixinMinecraft] -> [net.minecraft.client.Minecraft]...
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.client.MixinOptionsScreen] -> [net.minecraft.client.gui.screens.options.OptionsScreen]...
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.client.MixinSharedConstants] -> [net.minecraft.world.entity.Entity]...
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.client.MixinProjectionMatrixBuffer] -> [net.minecraft.world.entity.Entity]...
+[01:43:41] [main/INFO] [Di.se.di.co.co.AbstractDhMixinPlugin/]: Apply DH mixin [com.seibel.distanthorizons.neoforge.mixins.client.MixinMain] -> [net.minecraft.client.main.Main]...
+[01:43:41] [main/WARN] [Sodium/]: Force-disabling mixin 'features.render.world.sky.ClientLevelMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
+[01:43:41] [main/WARN] [Sodium/]: Force-disabling mixin 'features.render.world.sky.FogRendererMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
+[01:43:41] [main/WARN] [Sodium/]: Force-disabling mixin 'features.render.world.sky.LevelRendererMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
+[01:43:41] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[01:43:43] [Datafixer Bootstrap/INFO] [mojang/DataFixerBuilder]: 229 Datafixer optimizations took 319 milliseconds
+[01:43:48] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[01:43:48] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[01:43:48] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[01:43:48] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[01:43:48] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[01:43:48] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/BeyonderMod/BeyonderMod/build/moddev/artifacts/neoforge-21.1.268.jar%23195!/assets/.mcassetsroot' uses unexpected schema
+[01:43:48] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/BeyonderMod/BeyonderMod/build/moddev/artifacts/neoforge-21.1.268.jar%23195!/data/.mcassetsroot' uses unexpected schema
+[01:43:48] [Render thread/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[01:43:48] [Render thread/INFO] [minecraft/Minecraft]: Setting user: Dev
+[01:43:48] [Render thread/INFO] [Iris/]: Queuing DH event binding...
+[01:43:48] [Render thread/INFO] [minecraft/Minecraft]: Backend library: LWJGL version 3.3.3+5
+[01:43:48] [Render thread/INFO] [mojang/Window]: OpenGL Vendor: Mesa
+[01:43:48] [Render thread/INFO] [mojang/Window]: OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+[01:43:48] [Render thread/INFO] [mojang/Window]: OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+[01:43:48] [Render thread/INFO] [Iris/]: Debug functionality is disabled.
+[01:43:48] [Render thread/INFO] [Iris/]: OpenGL 4.5 detected, enabling DSA.
+[01:43:49] [ForkJoinPool.commonPool-worker-3/WARN] [Iris/]: [Iris Update Check] This version doesn't have an update index, skipping.
+[01:43:49] [modloading-worker-0/INFO] [sway/]: Initializing sway on NEOFORGE
+[01:43:49] [modloading-worker-0/INFO] [mc2_interactivefoliage/]: Initializing mc2_interactivefoliage on NEOFORGE
+[01:43:49] [modloading-worker-0/INFO] [Particular Reforged/]: I am quite particular about the effects I choose to add :3
+[01:43:49] [modloading-worker-0/WARN] [dynamic_fps/]: Dynamic FPS config missing or corrupted! Using defaults.
+[01:43:49] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.268, for MC 1.21.1
+[01:43:49] [modloading-worker-0/INFO] [io.gi.n2.be.Beyonder/]: Beyonder loaded. The fog settles over Tingen.
+[01:43:50] [Render thread/INFO] [Iris/]: Hardware information:
+[01:43:50] [Render thread/INFO] [Iris/]: CPU: 4x AMD EPYC 9V74 80-Core Processor
+[01:43:50] [Render thread/INFO] [Iris/]: GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)
+[01:43:50] [Render thread/INFO] [Iris/]: OS: Linux (7.0.0-1020-azure)
+[01:43:50] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [beyonder]
+[01:43:50] [Render thread/ERROR] [mojang/Narrator]: Error while loading the narrator
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar%23110!/:?] {}
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?] {}
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.268.jar%23195!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23195!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.268.jar%23195!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:DistantHorizons.neoforge.mixins.json:client.MixinMain from mod distanthorizons,pl:mixin:APP:cwb.mixins.json:MainMixin from mod cwb,pl:mixin:A,pl:runtimedistcleaner:A}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/BeyonderMod/BeyonderMod/build/classes/java/main:/home/runner/work/BeyonderMod/BeyonderMod/build/resources/main:/home/runner/work/BeyonderMod/BeyonderMod/build/moddev/artifacts/neoforge-21.1.268.jar:/home/runner/work/BeyonderMod/BeyonderMod/build/moddev/artifacts/neoforge-21.1.268-client-extra-aka-minecraft-resources.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/DevLaunch/1.0.2/2e0e9a67793d5bfdedee4f9ea00934dbf3f2e22d/DevLaunch-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/4.0.45/dc7a8b1370054dd0e2d70c1db4ddf4092793c115/earlydisplay-4.0.45.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/4.0.45/4a0968c2ec6234d58e0a9ed97acafc08cc8f33b5/loader-4.0.45.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.accesstransformers/at-modlauncher/10.0.1/5aba50202aceead086bc09fbc2751c9f05cb4890/at-modlauncher-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/accesstransformers/10.0.1/fd83b5725f76eae9115e9355fa1c456a6a441400/accesstransformers-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/bus/8.0.5/5b2d33285ab5d1554e9798ad98c40d6ea3868bd5/bus-8.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/coremods/7.0.3/9147e6f638b4272b3bd5fc8f92ad37802512c6c/coremods-7.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/modlauncher/11.0.5/b8f0d49294f733fdb6173931b263553e943dc950/modlauncher-11.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/mergetool/2.0.0/52fe1949be64e3303aabaaa21e315f551db9c9f4/mergetool-2.0.0-api.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/toml/3.8.3/90b2fd6efcb4a7d5b9810cf78f9d824994d717f2/toml-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/core/3.8.3/b442a95f09e349927f5a945ecb594455870fcf4f/core-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarSelector/0.4.1/fb3cc7a58af22ad2880adb98af6d518128c47dae/JarJarSelector-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarMetadata/0.4.1/f8da03683dc81694556dc3e177c5e3bb77ae6fcb/JarJarMetadata-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.maven/maven-artifact/3.8.5/4433f50c07debefaed0553bd0068f4f48d449313/maven-artifact-3.8.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.jodah/typetools/0.6.3/a01aaa6ddaea9ec07ec4f209487b7a46a526283a/typetools-0.6.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecrell/terminalconsoleappender/1.3.0/b562e9bb61235c9520e26282cdee71f8f802d1fc/terminalconsoleappender-1.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.openjdk.nashorn/nashorn-core/15.4/f67f5ffaa5f5130cf6fb9b133da00c7df3b532a5/nashorn-core-15.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.14.0/1ed471194b02f2c6cb734a0cd6f6f107c673afae/commons-lang3-3.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/bootstraplauncher/2.0.2/1a2d076cbc33b0520cbacd591224427b2a20047d/bootstraplauncher-2.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/securejarhandler/3.0.8/c0ef95cecd8699a0449053ac7d9c160748d902cd/securejarhandler-3.0.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarFileSystems/0.4.1/78f59f89defcd032ed788b151ca6a0d40ace796a/JarJarFileSystems-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.15.1/f11560da189ab563a5c8e351941415430e9304ea/commons-io-2.15.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.2.7/24cb95ffb0e3433fd6e844c04e68009e504ca1c0/logging-1.2.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.22.1/d7e6693c2606cb7e7335047d7bb96dec52db5665/log4j-slf4j2-impl-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.22.1/7183a25510a02ad00cc6a95d3b3d2a7d3c5a8dc4/log4j-core-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.22.1/bea6fede6328fabafd7e68363161a7ea6605abd1/log4j-api-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/32.1.2-jre/5e64ec7e056456bef3a4bc4c6fdaef71e8ab6318/guava-32.1.2-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.10.1/b3add478d4382b78ea20b1671390a858002feb6c/gson-2.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.9/7cf2726fdcfbc8610f9a71fb3ed639871f315340/slf4j-api-2.0.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.antlr/antlr4-runtime/4.13.1/17125bae1d965624e265ef49552f6465a2bfa307/antlr4-runtime-4.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/srgutils/0.4.15/ca408b131759478f164e010fae0d73997e125fb5/srgutils-0.4.15.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.codehaus.plexus/plexus-utils/3.3.0/cf43b5391de623b36fe066a21127baef82c64022/plexus-utils-3.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-reader/3.20.0/8f15415b022a25b473e8e16c28ae913186ffb9c4/jline-reader-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.machinezoo.noexception/noexception/1.7.1/b65330c98e38a1f915fa54a6e5eca496505e3f0a/noexception-1.7.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.4.10/b1d8ab82d11d92fd639b56d639f8f46f739dd5fa/oshi-core-6.4.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.1/1dcf1de382a0bf95a3d8b0849546c88bac1292c9/failureaccess-1.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/73.2/61ad4ef7f9131fcf6d25c34b817f90d6da06c9e9/icu4j-73.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/6.0.54/de8bc95660e1b2fe8793fd427a7a10dcec5b3ea7/authlib-6.0.54.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/8.0.16/67d4de6d7f95d89bcf5862995fb854ebaec02a34/datafixerupper-8.0.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.17.9/3cad216e3a7f0c19b4b394388bc9ffc446f13b14/text2speech-1.17.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.16.0/4e3eb3d79888d76b54e28b350915b5dc3919c9de/commons-codec-1.16.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-logging/commons-logging/1.2/4bfc12adfe4842bf07b657f0369c4cb522955686/commons-logging-1.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.1.97.Final/f8f3d8644afa5e6e1a40a3a6aeb9d9aa970ecb4f/netty-buffer-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec/4.1.97.Final/384ba4d75670befbedb45c4d3b497a93639c206d/netty-codec-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.1.97.Final/7cceacaf11df8dc63f23d0fb58e9d4640fc88404/netty-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.1.97.Final/abb86c6906bf512bf2b797a41cd7d2e8d3cd7c36/netty-handler-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.1.97.Final/cec8348108dc76c47cf87c669d514be52c922144/netty-resolver-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.1.97.Final/795da37ded759e862457a82d9d92c4d39ce8ecee/netty-transport-classes-epoll-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.1.97.Final/d469d84265ab70095b01b40886cabdd433b6e664/netty-transport-native-unix-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.1.97.Final/f37380d23c9bb079bc702910833b2fd532c9abd0/netty-transport-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.12/c24946d46824bd528054bface3231d2ecb7e95e8/fastutil-8.5.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.14.0/28934d48aed814f11e4c584da55c49fa7032b31b/jna-platform-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.14.0/67bf3eaea4f0718cb376a181a629e5f88fa1c9dd/jna-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.26.0/659feffdd12280201c8aacb8f7be94f9a883c824/commons-compress-1.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpclient/4.5.13/e5f6cae5ca7ecaac1ec2827a9e2d65ae2869cada/httpclient-4.5.13.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpcore/4.4.16/51cf043c87253c9f58b539c9f7e44c8894223850/httpcore-4.4.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.5/22566d58af70ad3d72308bab63b8339906deb649/joml-1.10.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/a0db6c84a8becc8ca05f9dbfa985edc348a824c7/lwjgl-freetype-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/149070a5480900347071b7074779531f25a6e3dc/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/efa1eb78c5ccd840e9f329717109b5e892d72f8e/lwjgl-glfw-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/a03684c5e4b1b1dbbe0d29dbbdc27b985b6840f2/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/b543467b7ff3c6920539a88ee602d34098628be5/lwjgl-jemalloc-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/4f86728bf449b1dd61251c4e0ac01df1389cb51e/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/daada81ceb5fc0c291fbfdd4433cb8d9423577f2/lwjgl-openal-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/3037360cc4595079bea240af250b6d1a527e0905/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/2f6b0147078396a58979125a4c947664e98293a/lwjgl-opengl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/62c70a4b00ca5391882b0f4b787c1588d24f1c86/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/25dd6161988d7e65f71d5065c99902402ee32746/lwjgl-stb-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/fd1271ccd9d85eff2fa31f3fd543e02ccfaf5041/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/82d755ca94b102e9ca77283b9e2dc46d1b15fbe5/lwjgl-tinyfd-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/d8d58daa0c3e5fd906fee96f5fddbcbc07cc308b/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/29589b5f87ed335a6c7e7ee6a5775f81f97ecb84/lwjgl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/1713758e3660ba66e1e954396fd18126038b33c0/lwjgl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lz4/lz4-java/1.8.0/4b986a99445e49ea5fbf5d149c4b63f6ed6c6780/lz4-java-1.8.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-terminal/3.20.0/d0ddcc708ddf527a3454c941b7b9225cc83a15ff/jline-terminal-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/5514744c588190ffda076b35a9b8c9f24946a960/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/54188f271e388e7f313aea995e82f58ce2cdb809/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/b421526c5f297295adef1c886e5246c39d4ac629/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/3.0.2/25ea2e8b0c338a877313bd4672d3fe056ea78f0d/jsr305-3.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.checkerframework/checker-qual/3.33.0/de2b60b62da487644fc11f734e73c8b0b431238f/checker-qual-3.33.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.18.0/89b684257096f548fa39a7df9fdaa409d4d4df91/error_prone_annotations-2.18.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.j2objc/j2objc-annotations/2.8/c85270e307e7b822f1086b93689124b89768e273/j2objc-annotations-2.8.jar)
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?] {}
+	... 23 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.268.jar%23195!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23195!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.268.jar%23195!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:DistantHorizons.neoforge.mixins.json:client.MixinMain from mod distanthorizons,pl:mixin:APP:cwb.mixins.json:MainMixin from mod cwb,pl:mixin:A,pl:runtimedistcleaner:A}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.268.jar%23195!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23195!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.268.jar%23195!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:DistantHorizons.neoforge.mixins.json:client.MixinMain from mod distanthorizons,pl:mixin:APP:cwb.mixins.json:MainMixin from mod cwb,pl:mixin:A,pl:runtimedistcleaner:A}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/BeyonderMod/BeyonderMod/build/classes/java/main:/home/runner/work/BeyonderMod/BeyonderMod/build/resources/main:/home/runner/work/BeyonderMod/BeyonderMod/build/moddev/artifacts/neoforge-21.1.268.jar:/home/runner/work/BeyonderMod/BeyonderMod/build/moddev/artifacts/neoforge-21.1.268-client-extra-aka-minecraft-resources.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/DevLaunch/1.0.2/2e0e9a67793d5bfdedee4f9ea00934dbf3f2e22d/DevLaunch-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/4.0.45/dc7a8b1370054dd0e2d70c1db4ddf4092793c115/earlydisplay-4.0.45.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/4.0.45/4a0968c2ec6234d58e0a9ed97acafc08cc8f33b5/loader-4.0.45.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.accesstransformers/at-modlauncher/10.0.1/5aba50202aceead086bc09fbc2751c9f05cb4890/at-modlauncher-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/accesstransformers/10.0.1/fd83b5725f76eae9115e9355fa1c456a6a441400/accesstransformers-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/bus/8.0.5/5b2d33285ab5d1554e9798ad98c40d6ea3868bd5/bus-8.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/coremods/7.0.3/9147e6f638b4272b3bd5fc8f92ad37802512c6c/coremods-7.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/modlauncher/11.0.5/b8f0d49294f733fdb6173931b263553e943dc950/modlauncher-11.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/mergetool/2.0.0/52fe1949be64e3303aabaaa21e315f551db9c9f4/mergetool-2.0.0-api.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/toml/3.8.3/90b2fd6efcb4a7d5b9810cf78f9d824994d717f2/toml-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/core/3.8.3/b442a95f09e349927f5a945ecb594455870fcf4f/core-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarSelector/0.4.1/fb3cc7a58af22ad2880adb98af6d518128c47dae/JarJarSelector-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarMetadata/0.4.1/f8da03683dc81694556dc3e177c5e3bb77ae6fcb/JarJarMetadata-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.maven/maven-artifact/3.8.5/4433f50c07debefaed0553bd0068f4f48d449313/maven-artifact-3.8.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.jodah/typetools/0.6.3/a01aaa6ddaea9ec07ec4f209487b7a46a526283a/typetools-0.6.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecrell/terminalconsoleappender/1.3.0/b562e9bb61235c9520e26282cdee71f8f802d1fc/terminalconsoleappender-1.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.openjdk.nashorn/nashorn-core/15.4/f67f5ffaa5f5130cf6fb9b133da00c7df3b532a5/nashorn-core-15.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.14.0/1ed471194b02f2c6cb734a0cd6f6f107c673afae/commons-lang3-3.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/bootstraplauncher/2.0.2/1a2d076cbc33b0520cbacd591224427b2a20047d/bootstraplauncher-2.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/securejarhandler/3.0.8/c0ef95cecd8699a0449053ac7d9c160748d902cd/securejarhandler-3.0.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarFileSystems/0.4.1/78f59f89defcd032ed788b151ca6a0d40ace796a/JarJarFileSystems-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.15.1/f11560da189ab563a5c8e351941415430e9304ea/commons-io-2.15.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.2.7/24cb95ffb0e3433fd6e844c04e68009e504ca1c0/logging-1.2.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.22.1/d7e6693c2606cb7e7335047d7bb96dec52db5665/log4j-slf4j2-impl-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.22.1/7183a25510a02ad00cc6a95d3b3d2a7d3c5a8dc4/log4j-core-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.22.1/bea6fede6328fabafd7e68363161a7ea6605abd1/log4j-api-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/32.1.2-jre/5e64ec7e056456bef3a4bc4c6fdaef71e8ab6318/guava-32.1.2-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.10.1/b3add478d4382b78ea20b1671390a858002feb6c/gson-2.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.9/7cf2726fdcfbc8610f9a71fb3ed639871f315340/slf4j-api-2.0.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.antlr/antlr4-runtime/4.13.1/17125bae1d965624e265ef49552f6465a2bfa307/antlr4-runtime-4.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/srgutils/0.4.15/ca408b131759478f164e010fae0d73997e125fb5/srgutils-0.4.15.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.codehaus.plexus/plexus-utils/3.3.0/cf43b5391de623b36fe066a21127baef82c64022/plexus-utils-3.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-reader/3.20.0/8f15415b022a25b473e8e16c28ae913186ffb9c4/jline-reader-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.machinezoo.noexception/noexception/1.7.1/b65330c98e38a1f915fa54a6e5eca496505e3f0a/noexception-1.7.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.4.10/b1d8ab82d11d92fd639b56d639f8f46f739dd5fa/oshi-core-6.4.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.1/1dcf1de382a0bf95a3d8b0849546c88bac1292c9/failureaccess-1.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/73.2/61ad4ef7f9131fcf6d25c34b817f90d6da06c9e9/icu4j-73.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/6.0.54/de8bc95660e1b2fe8793fd427a7a10dcec5b3ea7/authlib-6.0.54.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/8.0.16/67d4de6d7f95d89bcf5862995fb854ebaec02a34/datafixerupper-8.0.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.17.9/3cad216e3a7f0c19b4b394388bc9ffc446f13b14/text2speech-1.17.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.16.0/4e3eb3d79888d76b54e28b350915b5dc3919c9de/commons-codec-1.16.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-logging/commons-logging/1.2/4bfc12adfe4842bf07b657f0369c4cb522955686/commons-logging-1.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.1.97.Final/f8f3d8644afa5e6e1a40a3a6aeb9d9aa970ecb4f/netty-buffer-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec/4.1.97.Final/384ba4d75670befbedb45c4d3b497a93639c206d/netty-codec-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.1.97.Final/7cceacaf11df8dc63f23d0fb58e9d4640fc88404/netty-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.1.97.Final/abb86c6906bf512bf2b797a41cd7d2e8d3cd7c36/netty-handler-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.1.97.Final/cec8348108dc76c47cf87c669d514be52c922144/netty-resolver-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.1.97.Final/795da37ded759e862457a82d9d92c4d39ce8ecee/netty-transport-classes-epoll-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.1.97.Final/d469d84265ab70095b01b40886cabdd433b6e664/netty-transport-native-unix-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.1.97.Final/f37380d23c9bb079bc702910833b2fd532c9abd0/netty-transport-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.12/c24946d46824bd528054bface3231d2ecb7e95e8/fastutil-8.5.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.14.0/28934d48aed814f11e4c584da55c49fa7032b31b/jna-platform-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.14.0/67bf3eaea4f0718cb376a181a629e5f88fa1c9dd/jna-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.26.0/659feffdd12280201c8aacb8f7be94f9a883c824/commons-compress-1.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpclient/4.5.13/e5f6cae5ca7ecaac1ec2827a9e2d65ae2869cada/httpclient-4.5.13.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpcore/4.4.16/51cf043c87253c9f58b539c9f7e44c8894223850/httpcore-4.4.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.5/22566d58af70ad3d72308bab63b8339906deb649/joml-1.10.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/a0db6c84a8becc8ca05f9dbfa985edc348a824c7/lwjgl-freetype-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/149070a5480900347071b7074779531f25a6e3dc/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/efa1eb78c5ccd840e9f329717109b5e892d72f8e/lwjgl-glfw-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/a03684c5e4b1b1dbbe0d29dbbdc27b985b6840f2/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/b543467b7ff3c6920539a88ee602d34098628be5/lwjgl-jemalloc-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/4f86728bf449b1dd61251c4e0ac01df1389cb51e/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/daada81ceb5fc0c291fbfdd4433cb8d9423577f2/lwjgl-openal-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/3037360cc4595079bea240af250b6d1a527e0905/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/2f6b0147078396a58979125a4c947664e98293a/lwjgl-opengl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/62c70a4b00ca5391882b0f4b787c1588d24f1c86/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/25dd6161988d7e65f71d5065c99902402ee32746/lwjgl-stb-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/fd1271ccd9d85eff2fa31f3fd543e02ccfaf5041/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/82d755ca94b102e9ca77283b9e2dc46d1b15fbe5/lwjgl-tinyfd-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/d8d58daa0c3e5fd906fee96f5fddbcbc07cc308b/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/29589b5f87ed335a6c7e7ee6a5775f81f97ecb84/lwjgl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/1713758e3660ba66e1e954396fd18126038b33c0/lwjgl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lz4/lz4-java/1.8.0/4b986a99445e49ea5fbf5d149c4b63f6ed6c6780/lz4-java-1.8.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-terminal/3.20.0/d0ddcc708ddf527a3454c941b7b9225cc83a15ff/jline-terminal-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/5514744c588190ffda076b35a9b8c9f24946a960/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/54188f271e388e7f313aea995e82f58ce2cdb809/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/b421526c5f297295adef1c886e5246c39d4ac629/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/3.0.2/25ea2e8b0c338a877313bd4672d3fe056ea78f0d/jsr305-3.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.checkerframework/checker-qual/3.33.0/de2b60b62da487644fc11f734e73c8b0b431238f/checker-qual-3.33.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.18.0/89b684257096f548fa39a7df9fdaa409d4d4df91/error_prone_annotations-2.18.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.j2objc/j2objc-annotations/2.8/c85270e307e7b822f1086b93689124b89768e273/j2objc-annotations-2.8.jar)
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.extractFromResourcePath(Native.java:1141) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.268.jar%23195!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23195!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.268.jar%23195!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:DistantHorizons.neoforge.mixins.json:client.MixinMain from mod distanthorizons,pl:mixin:APP:cwb.mixins.json:MainMixin from mod cwb,pl:mixin:A,pl:runtimedistcleaner:A}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+[01:43:50] [Render thread/INFO] [minecraft/ReloadableResourceManager]: Reloading ResourceManager: vanilla, mod_resources, mod/sodium, mod/iris, mod/voicechat,voicechat_api, mod/ambientsounds, mod/fabric_api_base, mod/fabric_renderer_api_v1, mod/ambientenvironment, mod/sway, mod/particular, mod/mc2_interactivefoliage, mod/ferritecore, mod/creativecore, mod/beyonder, mod/distanthorizons, mod/cwb, mod/dynamic_fps, mod/fabric_rendering_data_attachment_v1, mod/lithium, mod/sound_physics_remastered, mod/controlling, mod/neoforge, mod/searchables, mod/fabric_block_view_api_v2
+[01:43:50] [Worker-Main-1/WARN] [voicechat/]: [voicechat/Voicechat] Running in debug mode - Don't leave this enabled in production!
+[01:43:50] [Worker-Main-1/INFO] [voicechat/]: [voicechat/Voicechat] Compatibility version 20
+[01:43:50] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [voicechat] Starting version check at https://update.maxhenkel.de/neoforge/voicechat
+[01:43:50] [Worker-Main-1/INFO] [voicechat/]: [voicechat/PluginManager] Loading plugins
+[01:43:50] [Worker-Main-1/INFO] [voicechat/]: [voicechat/PluginManager] Loaded 1 plugin(s)
+[01:43:50] [Worker-Main-1/INFO] [voicechat/]: [voicechat/PluginManager] Initializing plugins
+[01:43:50] [Worker-Main-1/INFO] [Sound Physics - General/]: Initializing Simple Voice Chat integration
+[01:43:50] [Worker-Main-1/INFO] [voicechat/]: [voicechat/PluginManager] Initialized 1 plugin(s)
+[01:43:50] [Worker-Main-1/INFO] [voicechat/]: [voicechat/PluginManager] Registering events for 'sound_physics_remastered'
+[01:43:50] [Worker-Main-1/INFO] [minecraft/UnihexProvider]: Found unifont_all_no_pua-15.1.05.hex, loading
+[01:43:51] [Worker-Main-1/INFO] [minecraft/UnihexProvider]: Found unifont_jp_patch-15.1.05.hex, loading
+[01:43:51] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [voicechat] Found status: UP_TO_DATE Current: 1.21.1-2.6.27 Target: null
+[01:43:51] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [ambientenvironment] Starting version check at https://updates.blamejared.com/get?n=ambientenvironment&gv=1.21.1&ml=neoforge
+[01:43:52] [Worker-Main-1/INFO] [sway/]: Initializing Sway Client...
+[01:43:52] [Worker-Main-2/INFO] [voicechat/]: [voicechat/NativeValidator] Initializing Opus
+[01:43:52] [Worker-Main-2/INFO] [voicechat/]: [voicechat/NativeValidator] Successfully initialized Opus
+[01:43:52] [Worker-Main-2/INFO] [voicechat/]: [voicechat/NativeValidator] Initializing RNNoise
+[01:43:52] [Worker-Main-2/INFO] [voicechat/]: [voicechat/NativeValidator] Successfully initialized RNNoise
+[01:43:52] [Worker-Main-2/INFO] [voicechat/]: [voicechat/NativeValidator] Initializing Speex
+[01:43:52] [Worker-Main-1/INFO] [Di.se.di.co.AbstractModInitializer_neoforge/]: Initializing Distant Horizons client, firing DhApiBeforeDhInitEvent...
+[01:43:52] [Worker-Main-2/INFO] [voicechat/]: [voicechat/NativeValidator] Successfully initialized Speex
+[01:43:52] [Worker-Main-1/INFO] [Di.se.di.co.Initializer/]: Running library validation...
+[01:43:52] [Worker-Main-2/INFO] [voicechat/]: [voicechat/NativeValidator] Initializing LAME
+[01:43:52] [Worker-Main-2/INFO] [voicechat/]: [voicechat/NativeValidator] Successfully initialized LAME
+[01:43:52] [Worker-Main-2/INFO] [Sound Physics - General/]: Reloading reverb parameters
+[01:43:52] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [ambientenvironment] Found status: BETA Current: 18.0.0.2 Target: 18.0.0.2
+[01:43:52] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [dynamic_fps] Starting version check at https://api.lostluma.net/updates/dynamic-fps?platform=neoforge
+[01:43:52] [Worker-Main-1/INFO] [Di.se.di.co.Initializer/]: Java.awt.headless set to true. Distant Horizons can correctly display error and info dialog windows.
+[01:43:52] [Worker-Main-1/INFO] [Di.se.di.co.AbstractModInitializer_neoforge/]: Distant Horizons, Version: 3.4.0
+[01:43:52] [Worker-Main-1/INFO] [Di.se.di.co.AbstractModInitializer_neoforge/]: Skipping mod compatibility accessor for: [optifine]
+[01:43:52] [Worker-Main-1/INFO] [Di.se.di.co.AbstractModInitializer_neoforge/]: Skipping mod compatibility accessor for: [c2me]
+[01:43:52] [Worker-Main-1/INFO] [Di.se.di.co.AbstractModInitializer_neoforge/]: Skipping mod compatibility accessor for: [imm_ptl_core, immersive_portals, immersive_portals_core]
+[01:43:52] [Worker-Main-1/INFO] [Di.se.di.co.AbstractModInitializer_neoforge/]: Skipping mod compatibility accessor for: [chunky]
+[01:43:52] [Worker-Main-1/INFO] [Di.se.di.co.de.ModAccessorInjector/]: Registered mod compatibility accessor for: [iris].
+[01:43:52] [Worker-Main-1/INFO] [Di.se.di.co.co.ConfigHandler/]: Initialising config for [DistantHorizons]
+[01:43:52] [Worker-Main-1/INFO] [Di.se.di.co.co.ConfigHandler/]: [DistantHorizons] Config initialised
+[01:43:52] [Worker-Main-1/INFO] [Di.se.di.co.co.ev.IgnoredDimensionCsvHandler/]: Dimension ignoring disabled, DH will render all dimensions.
+[01:43:52] [Worker-Main-1/INFO] [co.se.di.co.lo.DhLogger/]: Applying config to loggers
+[01:43:52] [Worker-Main-1/INFO] [Di.se.di.co.Initializer/]: Garbage collectors: [G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+[01:43:52] [Worker-Main-1/WARN] [Di.se.di.co.Initializer/]: Distant Horizons: G1 Garbage collector detected.
+This can cause FPS stuttering. 
+It's recommended to use a concurrent garbage collector 
+like ZGC (Java 21+) or Shenandoah (Java 8 through 17) 
+for a smoother experience. 
+This warning can be disabled in the DH config.
+[01:43:52] [Worker-Main-1/INFO] [Di.se.di.co.Initializer/]: Explicit Garbage Collection: [Enabled]
+[01:43:52] [Worker-Main-1/INFO] [Di.se.di.co.AbstractModInitializer_neoforge/]: Distant Horizons client Initialized.
+[01:43:52] [Worker-Main-1/INFO] [Di.se.di.co.AbstractModInitializer_neoforge/]: Running Delayed setup...
+[01:43:52] [Worker-Main-1/INFO] [Di.se.di.co.AbstractModInitializer_neoforge/]: Delayed setup complete, firing DhApiAfterDhInitEvent event...
+[01:43:52] [Worker-Main-1/INFO] [Iris/]: DH Ready, binding Iris event handlers...
+[01:43:52] [Worker-Main-1/INFO] [Iris/]: DH Iris events bound.
+[01:43:52] [DH-PostClientInit Thread/INFO] [Di.se.di.co.wr.DependencySetup_neoforge/]: Setting DH Rendering Engine to: [OPEN_GL]...
+[01:43:52] [DH-PostClientInit Thread/INFO] [Di.se.di.co.wr.DependencySetup_neoforge/]: Queueing new DH rendering definition: [OpenGL]-[OPEN_GL], type: [OPEN_GL]...
+[01:43:52] [Render thread/INFO] [Iris/]: Profile: Custom (+0 options changed by user)
+[01:43:52] [Render thread/INFO] [Iris/]: Using shaderpack: BeyonderShaders.zip
+[01:43:52] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [dynamic_fps] Found status: UP_TO_DATE Current: 3.11.4 Target: null
+[01:43:52] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [sound_physics_remastered] Starting version check at https://update.maxhenkel.de/neoforge/sound_physics_remastered
+[01:43:52] [Render thread/INFO] [mc2_interactivefoliage/]: Initializing mc2_interactivefoliage Client on NEOFORGE
+[01:43:52] [Render thread/INFO] [mc2_interactivefoliage/]: Foliage compat: 1 blocks registered, 177 not present
+[01:43:52] [Render thread/INFO] [mc2_interactivefoliage/]: Sway removals: 7 blocks taken out of Sway
+[01:43:53] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [sound_physics_remastered] Found status: UP_TO_DATE Current: 1.21.1-1.5.2 Target: null
+[01:43:53] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [controlling] Starting version check at https://updates.blamejared.com/get?n=controlling&gv=1.21.1&ml=neoforge
+[01:43:53] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [controlling] Found status: BETA Current: 19.0.7 Target: 19.0.7
+[01:43:53] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [searchables] Starting version check at https://updates.blamejared.com/get?n=searchables&gv=1.21.1&ml=neoforge
+[01:43:53] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [searchables] Found status: BETA Current: 1.0.2 Target: 1.0.2
+[01:43:53] [Worker-Main-3/INFO] [mc2_interactivefoliage/]: Waving whitelist: {GENERAL=1, LEAVES=10}, following the leaves: 1, resting on them: 18
+[01:43:53] [Render thread/INFO] [Di.se.di.co.wr.DependencySetup_neoforge/]: Setting DH Rendering Engine to: [OPEN_GL]...
+[01:43:53] [Render thread/INFO] [Di.se.di.co.wr.DependencySetup_neoforge/]: Queueing new DH rendering definition: [OpenGL]-[OPEN_GL], type: [OPEN_GL]...
+[01:43:53] [Render thread/INFO] [Di.se.di.co.wr.DependencySetup_neoforge/]: DH rendering definition bound to: [OpenGL]-[OPEN_GL], name: [OPEN_GL].
+[01:43:53] [Render thread/INFO] [Di.se.di.co.wr.DependencySetup_neoforge/]: DH rendering definition bound to: [OpenGL]-[OPEN_GL], name: [OPEN_GL].
+[01:43:53] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:item.goat_horn.play
+[01:43:53] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[01:43:53] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at TRANSFORMER/minecraft@1.21.1/com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:302) ~[neoforge-21.1.268.jar%23195!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:sound_physics_remastered.mixins.json:LibraryMixin from mod sound_physics_remastered,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/com.mojang.blaze3d.audio.Library.init(Library.java:154) ~[neoforge-21.1.268.jar%23195!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:sound_physics_remastered.mixins.json:LibraryMixin from mod sound_physics_remastered,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:107) ~[neoforge-21.1.268.jar%23195!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:particular.mixins.json:InjectSoundEngine from mod particular,pl:mixin:APP:dynamic_fps-common.mixins.json:SoundEngineMixin from mod dynamic_fps,pl:mixin:APP:sound_physics_remastered.mixins.json:SoundSystemMixin from mod sound_physics_remastered,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:99) ~[neoforge-21.1.268.jar%23195!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:particular.mixins.json:InjectSoundEngine from mod particular,pl:mixin:APP:dynamic_fps-common.mixins.json:SoundEngineMixin from mod dynamic_fps,pl:mixin:APP:sound_physics_remastered.mixins.json:SoundSystemMixin from mod sound_physics_remastered,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:128) ~[neoforge-21.1.268.jar%23195!/:?] {re:classloading,pl:accesstransformer:B,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:42) ~[neoforge-21.1.268.jar%23195!/:?] {re:classloading,pl:accesstransformer:B,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:19) ~[neoforge-21.1.268.jar%23195!/:?] {re:classloading}
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:718) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$new$3(SimpleReloadInstance.java:69) ~[neoforge-21.1.268.jar%23195!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[neoforge-21.1.268.jar%23195!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:dynamic_fps-common.mixins.json:bugfix.BlockableEventLoopMixin from mod dynamic_fps,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[neoforge-21.1.268.jar%23195!/:?] {re:mixin,re:computing_frames,re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[neoforge-21.1.268.jar%23195!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:dynamic_fps-common.mixins.json:bugfix.BlockableEventLoopMixin from mod dynamic_fps,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:111) ~[neoforge-21.1.268.jar%23195!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:dynamic_fps-common.mixins.json:bugfix.BlockableEventLoopMixin from mod dynamic_fps,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1155) ~[neoforge-21.1.268.jar%23195!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:807) ~[neoforge-21.1.268.jar%23195!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:230) ~[neoforge-21.1.268.jar%23195!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:DistantHorizons.neoforge.mixins.json:client.MixinMain from mod distanthorizons,pl:mixin:APP:cwb.mixins.json:MainMixin from mod cwb,pl:mixin:A,pl:runtimedistcleaner:A}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[01:43:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x512x4 minecraft:textures/atlas/blocks.png-atlas
+[01:43:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[01:43:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[01:43:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[01:43:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[01:43:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[01:43:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[01:43:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[01:43:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[01:43:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[01:43:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[01:43:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[01:43:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[01:43:54] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[01:43:54] [Render thread/WARN] [minecraft/ShaderInstance]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[01:43:54] [Render thread/INFO] [ne.ne.ne.cl.en.an.js.AnimationLoader/]: Loaded 0 entity animations
+[01:43:54] [Render thread/INFO] [Di.se.di.co.ja.up.SelfUpdater/]: Checking for Distant Horizons [STABLE] update for MC [1.21.1]...
+[01:43:54] [Render thread/INFO] [Di.se.di.co.ja.up.SelfUpdater/]: Distant Horizons already up to date.
+[01:43:55] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 1319 recipes
+[01:43:55] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 1400 advancements
+[01:43:56] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 1.21.1
+[01:43:56] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[01:43:56] [Server thread/INFO] [Di.se.di.co.wo.AbstractDhWorld/]: Started DhWorld of type [CLIENT_SERVER].
+[01:43:57] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0010-sqlite-createInitialDataTables.sql], for repo: [./saves/smoke/data/DistantHorizons.sqlite]
+[01:43:57] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0020-sqlite-createFullDataSourceV2Tables.sql], for repo: [./saves/smoke/data/DistantHorizons.sqlite]
+[01:43:57] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0030-sqlite-changeTableJournaling.sql], for repo: [./saves/smoke/data/DistantHorizons.sqlite]
+[01:43:57] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0031-sqlite-useSqliteWalJournaling.sql], for repo: [./saves/smoke/data/DistantHorizons.sqlite]
+[01:43:57] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0040-sqlite-removeRenderCache.sql], for repo: [./saves/smoke/data/DistantHorizons.sqlite]
+[01:43:57] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0050-sqlite-addApplyToParentIndex.sql], for repo: [./saves/smoke/data/DistantHorizons.sqlite]
+[01:43:57] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0060-sqlite-createChunkHashTable.sql], for repo: [./saves/smoke/data/DistantHorizons.sqlite]
+[01:43:57] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0070-sqlite-createBeaconBeamTable.sql], for repo: [./saves/smoke/data/DistantHorizons.sqlite]
+[01:43:57] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0080-sqlite-addApplyToChildrenColumn.sql], for repo: [./saves/smoke/data/DistantHorizons.sqlite]
+[01:43:57] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0090-sqlite-addAdjacentFullDataColumns.sql], for repo: [./saves/smoke/data/DistantHorizons.sqlite]
+[01:43:57] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0100-sqlite-deleteLowDetailDataForRegen.sql], for repo: [./saves/smoke/data/DistantHorizons.sqlite]
+[01:43:57] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0110-sqlite-addApplyToParentIndex.sql], for repo: [./saves/smoke/data/DistantHorizons.sqlite]
+[01:43:57] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0120-sqlite-clearChunkHashes.sql], for repo: [./saves/smoke/data/DistantHorizons.sqlite]
+[01:43:57] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0130-sqlite-regenerateOldLods.sql], for repo: [./saves/smoke/data/DistantHorizons.sqlite]
+[01:43:57] [DH-Full Data Migration Thread[0]/INFO] [Di.se.di.co.fi.fu.V2.DataMigratorV1/]: No migration necessary.
+[01:43:57] [Server thread/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Started DhClientServerLevel for [Wrapped{ServerLevel[smokeworld]@minecraft:overworld}] at [[LocalSaveStructure@(./saves/smoke/data)]].
+[01:43:57] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: Creating world gen queue
+[01:43:57] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: Created world gen queue
+[01:43:57] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO] [Di.se.di.co.fi.fu.GeneratedFullDataSourceProvider/]: Set world gen queue for level [minecraft:overworld].
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0010-sqlite-createInitialDataTables.sql], for repo: [./saves/smoke/DIM1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0020-sqlite-createFullDataSourceV2Tables.sql], for repo: [./saves/smoke/DIM1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0030-sqlite-changeTableJournaling.sql], for repo: [./saves/smoke/DIM1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0031-sqlite-useSqliteWalJournaling.sql], for repo: [./saves/smoke/DIM1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0040-sqlite-removeRenderCache.sql], for repo: [./saves/smoke/DIM1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0050-sqlite-addApplyToParentIndex.sql], for repo: [./saves/smoke/DIM1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0060-sqlite-createChunkHashTable.sql], for repo: [./saves/smoke/DIM1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0070-sqlite-createBeaconBeamTable.sql], for repo: [./saves/smoke/DIM1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0080-sqlite-addApplyToChildrenColumn.sql], for repo: [./saves/smoke/DIM1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0090-sqlite-addAdjacentFullDataColumns.sql], for repo: [./saves/smoke/DIM1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0100-sqlite-deleteLowDetailDataForRegen.sql], for repo: [./saves/smoke/DIM1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0110-sqlite-addApplyToParentIndex.sql], for repo: [./saves/smoke/DIM1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0120-sqlite-clearChunkHashes.sql], for repo: [./saves/smoke/DIM1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0130-sqlite-regenerateOldLods.sql], for repo: [./saves/smoke/DIM1/data/DistantHorizons.sqlite]
+[01:44:00] [DH-Full Data Migration Thread[0]/INFO] [Di.se.di.co.fi.fu.V2.DataMigratorV1/]: No migration necessary.
+[01:44:00] [Server thread/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Started DhClientServerLevel for [Wrapped{ServerLevel[smokeworld]@minecraft:the_end}] at [[LocalSaveStructure@(./saves/smoke/data;./saves/smoke/DIM1/data)]].
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0010-sqlite-createInitialDataTables.sql], for repo: [./saves/smoke/DIM-1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0020-sqlite-createFullDataSourceV2Tables.sql], for repo: [./saves/smoke/DIM-1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0030-sqlite-changeTableJournaling.sql], for repo: [./saves/smoke/DIM-1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0031-sqlite-useSqliteWalJournaling.sql], for repo: [./saves/smoke/DIM-1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0040-sqlite-removeRenderCache.sql], for repo: [./saves/smoke/DIM-1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0050-sqlite-addApplyToParentIndex.sql], for repo: [./saves/smoke/DIM-1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0060-sqlite-createChunkHashTable.sql], for repo: [./saves/smoke/DIM-1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0070-sqlite-createBeaconBeamTable.sql], for repo: [./saves/smoke/DIM-1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0080-sqlite-addApplyToChildrenColumn.sql], for repo: [./saves/smoke/DIM-1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0090-sqlite-addAdjacentFullDataColumns.sql], for repo: [./saves/smoke/DIM-1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0100-sqlite-deleteLowDetailDataForRegen.sql], for repo: [./saves/smoke/DIM-1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0110-sqlite-addApplyToParentIndex.sql], for repo: [./saves/smoke/DIM-1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0120-sqlite-clearChunkHashes.sql], for repo: [./saves/smoke/DIM-1/data/DistantHorizons.sqlite]
+[01:44:00] [Server thread/INFO] [Di.se.di.co.sq.DatabaseUpdater/]: Running SQL update script: [sqlScripts/0130-sqlite-regenerateOldLods.sql], for repo: [./saves/smoke/DIM-1/data/DistantHorizons.sqlite]
+[01:44:00] [DH-Full Data Migration Thread[0]/INFO] [Di.se.di.co.fi.fu.V2.DataMigratorV1/]: No migration necessary.
+[01:44:00] [Server thread/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Started DhClientServerLevel for [Wrapped{ServerLevel[smokeworld]@minecraft:the_nether}] at [[LocalSaveStructure@(./saves/smoke/data;./saves/smoke/DIM1/data;./saves/smoke/DIM-1/data)]].
+[01:44:00] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[01:44:00] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: Creating world gen queue
+[01:44:00] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: Created world gen queue
+[01:44:00] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO] [Di.se.di.co.fi.fu.GeneratedFullDataSourceProvider/]: Set world gen queue for level [minecraft:the_end].
+[01:44:00] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: Creating world gen queue
+[01:44:00] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: Created world gen queue
+[01:44:00] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO] [Di.se.di.co.fi.fu.GeneratedFullDataSourceProvider/]: Set world gen queue for level [minecraft:the_nether].
+[01:44:00] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:44:00] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:44:01] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[01:44:01] [Server thread/DEBUG] [voicechat/]: [voicechat/PluginManager] Using default voicechat socket implementation
+[01:44:01] [Server thread/DEBUG] [voicechat/]: [voicechat/ServerCategoryManager] Synchronizing volume category own_voice with all players
+[01:44:01] [VoiceChatServerThread/INFO] [voicechat/]: [voicechat/Server] Voice chat server started at port 60706
+[01:44:01] [Server thread/INFO] [minecraft/IntegratedServer]: Changing view distance to 6, from 10
+[01:44:01] [Server thread/INFO] [minecraft/IntegratedServer]: Changing simulation distance to 6, from 0
+[01:44:01] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 893 ms
+Lithium Cached BlockState Flags are disabled!
+[01:44:02] [Render thread/INFO] [ambientsounds/]: Loaded AmbientEngine 'basic' v3.2.7. 11 dimension(s), 11 features, 12 blockgroups, 2 sound collections, 38 regions, 60 sounds, 12 sound categories, 6 solids, 3 water tags and 2 biome types
+[01:44:03] [Server thread/INFO] [minecraft/PlayerList]: Dev[local:E:2ea6598c] logged in with entity id 12 at (-9.5, 66.0, 2.5)
+[01:44:03] [Server thread/INFO] [minecraft/MinecraftServer]: Dev joined the game
+[01:44:03] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Setting default state of Dev: {disabled=false, disconnected=true, uuid=380df991-f603-344c-a090-369bad2a924a, name=Dev, group=null}
+[01:44:03] [Server thread/INFO] [Di.se.di.co.ap.in.ServerApi/]: Player [Dev] joined.
+[01:44:03] [Render thread/INFO] [Iris/]: Reloading pipeline on dimension change: null => minecraft:overworld
+[01:44:03] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:overworld
+[01:44:04] [Render thread/WARN] [Iris/]: Type is VERTEX
+[01:44:04] [Render thread/WARN] [Iris/]: Type is FRAGMENT
+[01:44:04] [Render thread/WARN] [Iris/]: Type is VERTEX
+[01:44:04] [Render thread/WARN] [Iris/]: Type is FRAGMENT
+[01:44:04] [Render thread/WARN] [Iris/]: Type is VERTEX
+[01:44:04] [Render thread/WARN] [Iris/]: Type is FRAGMENT
+[01:44:06] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[01:44:06] [Render thread/INFO] [voicechat/]: [voicechat/ClientManager] Sending secret request to the server
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[01:44:06] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Received secret request of Dev (20)
+[01:44:06] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Sending initial states to Dev
+[01:44:06] [Server thread/DEBUG] [voicechat/]: [voicechat/ServerGroupManager] Synchronizing 0 groups with Dev
+[01:44:06] [Server thread/DEBUG] [voicechat/]: [voicechat/ServerCategoryManager] Synchronizing 1 volume categories with Dev
+[01:44:06] [VoicechatSoundManagerThread/WARN] [voicechat/]: [voicechat/SoundManager] Failed to open audio device '', falling back to default
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[01:44:06] [VoicechatSoundManagerThread/ERROR] [voicechat/]: [voicechat/ClientVoicechat] Failed to start sound manager
+de.maxhenkel.voicechat.voice.client.speaker.SpeakerException: Failed to open default audio device
+	at TRANSFORMER/voicechat@1.21.1-2.6.27/de.maxhenkel.voicechat.voice.client.SoundManager.tryOpenSpeaker(SoundManager.java:171) ~[voicechat-neoforge-1.21.1-2.6.27.jar%23217!/:?] {re:classloading}
+	at TRANSFORMER/voicechat@1.21.1-2.6.27/de.maxhenkel.voicechat.voice.client.SoundManager.openSpeaker(SoundManager.java:163) ~[voicechat-neoforge-1.21.1-2.6.27.jar%23217!/:?] {re:classloading}
+	at TRANSFORMER/voicechat@1.21.1-2.6.27/de.maxhenkel.voicechat.voice.client.SoundManager.create(SoundManager.java:48) ~[voicechat-neoforge-1.21.1-2.6.27.jar%23217!/:?] {re:classloading}
+	at TRANSFORMER/voicechat@1.21.1-2.6.27/de.maxhenkel.voicechat.voice.client.SoundManager.create(SoundManager.java:41) ~[voicechat-neoforge-1.21.1-2.6.27.jar%23217!/:?] {re:classloading}
+	at TRANSFORMER/voicechat@1.21.1-2.6.27/de.maxhenkel.voicechat.voice.client.ClientVoicechat.lambda$reloadSoundManager$4(ClientVoicechat.java:108) ~[voicechat-neoforge-1.21.1-2.6.27.jar%23217!/:?] {re:classloading}
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?] {}
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?] {}
+[01:44:06] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Sent secret to Dev
+[01:44:06] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Before you step into Tingen, tell us who you are.
+[01:44:06] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 2 advancements
+[01:44:06] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [Simple Voice Chat] Speaker unavailable
+[01:44:06] [Render thread/DEBUG] [voicechat/]: [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[01:44:06] [Render thread/DEBUG] [voicechat/]: [voicechat/ClientPlayerStateManager] Received 1 state(s)
+[01:44:06] [Render thread/DEBUG] [voicechat/]: [voicechat/UsernameCache] Reduced cached usernames to save from 1 to 0
+[01:44:06] [Render thread/DEBUG] [voicechat/]: [voicechat/UsernameCache] Saved username cache in 1ms
+[01:44:06] [Render thread/DEBUG] [voicechat/]: [voicechat/ClientCategoryManager] Added category own_voice
+[01:44:06] [Render thread/INFO] [voicechat/]: [voicechat/ClientManager] Received secret
+[01:44:06] [Render thread/INFO] [voicechat/]: [voicechat/ClientVoicechat] Connecting to voice chat server: '127.0.0.1:60706'
+[01:44:06] [Render thread/DEBUG] [voicechat/]: [voicechat/ClientPluginManager] Using default voicechat client socket implementation
+[01:44:06] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Got state of Dev: {disabled=true, disconnected=true, uuid=380df991-f603-344c-a090-369bad2a924a, name=Dev, group=null}
+[01:44:06] [VoiceChatAuthenticationThread/INFO] [voicechat/]: [voicechat/AuthThread] Trying to authenticate voice chat connection
+[01:44:06] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [Simple Voice Chat] Press V to set up
+[01:44:06] [VoiceChatPacketProcessingThread/INFO] [voicechat/]: [voicechat/ProcessThread] Successfully authenticated player 380df991-f603-344c-a090-369bad2a924a
+[01:44:06] [Render thread/DEBUG] [voicechat/]: [voicechat/ClientPlayerStateManager] Got state for Dev: {disabled=true, disconnected=true, uuid=380df991-f603-344c-a090-369bad2a924a, name=Dev, group=null}
+[01:44:06] [VoiceChatConnectionThread/INFO] [voicechat/]: [voicechat/ClientVoicechatConnection] Server acknowledged authentication
+[01:44:06] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[01:44:06] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[01:44:07] [Render thread/WARN] [Di.se.di.co.co.ap.DhApiConfigValue/]: Config [enableDhFog] was set by [net.irisshaders.iris.compat.dh.LodRendererEvents$2] via the deprecated API method that doesn't define the API caller. 
+If you are a player this can be ignored. 
+If you are a developer please make sure your mod passes in a display name so users can know what your mod controls.
+[01:44:07] [Render thread/WARN] [Sodium-VertexConsumerTracker/]: Class com.mojang.blaze3d.vertex.BufferBuilder does not support optimized vertex writing code paths, which may cause reduced rendering performance
+[01:44:07] [VoiceChatAuthenticationThread/INFO] [voicechat/]: [voicechat/AuthThread] Trying to validate voice chat connection
+[01:44:07] [VoiceChatPacketProcessingThread/INFO] [voicechat/]: [voicechat/ProcessThread] Successfully validated connection of player 380df991-f603-344c-a090-369bad2a924a
+[01:44:07] [VoiceChatPacketProcessingThread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Set state of Dev to connected: {disabled=true, disconnected=false, uuid=380df991-f603-344c-a090-369bad2a924a, name=Dev, group=null}
+[01:44:07] [VoiceChatPacketProcessingThread/INFO] [voicechat/]: [voicechat/ProcessThread] Player Dev (380df991-f603-344c-a090-369bad2a924a) successfully connected to voice chat
+[01:44:07] [VoiceChatConnectionThread/INFO] [voicechat/]: [voicechat/ClientVoicechatConnection] Server acknowledged connection check
+[01:44:07] [VoiceChatConnectionThread/DEBUG] [voicechat/]: [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[01:44:07] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Got state of Dev: {disabled=true, disconnected=false, uuid=380df991-f603-344c-a090-369bad2a924a, name=Dev, group=null}
+[01:44:07] [MicrophoneThread/DEBUG] [voicechat/]: [voicechat/OpenALVersion] OpenAL version: 1.1 ALSOFT 1.23.1
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) [01:44:07] [MicrophoneThread/WARN] [voicechat/]: [voicechat/ALMicrophone] Failed to open microphone '', falling back to default microphone
+[error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[01:44:07] [MicrophoneThread/WARN] [voicechat/]: [voicechat/MicrophoneManager] Failed to use OpenAL microphone implementation
+de.maxhenkel.voicechat.voice.client.MicrophoneException: Failed to open microphone
+	at TRANSFORMER/voicechat@1.21.1-2.6.27/de.maxhenkel.voicechat.voice.client.microphone.ALMicrophone.tryOpenMic(ALMicrophone.java:140) ~[voicechat-neoforge-1.21.1-2.6.27.jar%23217!/:?] {re:classloading}
+	at TRANSFORMER/voicechat@1.21.1-2.6.27/de.maxhenkel.voicechat.voice.client.microphone.ALMicrophone.openMic(ALMicrophone.java:133) ~[voicechat-neoforge-1.21.1-2.6.27.jar%23217!/:?] {re:classloading}
+	at TRANSFORMER/voicechat@1.21.1-2.6.27/de.maxhenkel.voicechat.voice.client.microphone.ALMicrophone.open(ALMicrophone.java:40) ~[voicechat-neoforge-1.21.1-2.6.27.jar%23217!/:?] {re:classloading}
+	at TRANSFORMER/voicechat@1.21.1-2.6.27/de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createALMicrophone(MicrophoneManager.java:40) ~[voicechat-neoforge-1.21.1-2.6.27.jar%23217!/:?] {re:classloading}
+	at TRANSFORMER/voicechat@1.21.1-2.6.27/de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createMicrophone(MicrophoneManager.java:21) [voicechat-neoforge-1.21.1-2.6.27.jar%23217!/:?] {re:classloading}
+	at TRANSFORMER/voicechat@1.21.1-2.6.27/de.maxhenkel.voicechat.voice.client.MicThread.getMic(MicThread.java:150) [voicechat-neoforge-1.21.1-2.6.27.jar%23217!/:?] {re:classloading}
+	at TRANSFORMER/voicechat@1.21.1-2.6.27/de.maxhenkel.voicechat.voice.client.MicThread.run(MicThread.java:71) [voicechat-neoforge-1.21.1-2.6.27.jar%23217!/:?] {re:classloading}
+[01:44:07] [MicrophoneThread/WARN] [voicechat/]: [voicechat/MicrophoneManager] Falling back to Java microphone implementation
+[01:44:07] [Render thread/INFO] [Di.se.di.co.re.op.gl.GLProxy/]: Iris detected, Distant Horizons OpenGL error logging won't be sent in the chat due to Iris throwing known (harmless) OpenGL errors. This is a bug with Iris, not Distant Horizons.
+[01:44:07] [Render thread/INFO] [Di.se.di.co.re.op.gl.GLProxy/]: Creating [GLProxy]... If this is the last message you see there must have been an OpenGL error.
+[01:44:07] [Render thread/INFO] [Di.se.di.co.re.op.gl.GLProxy/]: Lod Render OpenGL version [4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1].
+[01:44:07] [Render thread/INFO] [Di.se.di.co.re.op.gl.GLProxy/]: minecraftGlCapabilities:
+Your OpenGL support:
+openGL version 3.3+: [true] <- REQUIRED
+Vertex Attribute Buffer Binding: [true] <- optional improvement
+Buffer Storage: [true] <- optional improvement
+
+[01:44:07] [Render thread/INFO] [Di.se.di.co.re.op.gl.GLProxy/]: GPU Vendor [MESA] with OS [Linux], Preferred upload method is [BUFFER_STORAGE].
+[01:44:07] [Render thread/INFO] [Di.se.di.co.re.op.gl.GLProxy/]: GLProxy creation successful. OpenGL smiles upon you this day.
+[01:44:07] [Render thread/INFO] [Di.se.di.co.re.op.GlDhMetaRenderer_neoforge/]: Setting up renderer
+[01:44:07] [Render thread/INFO] [Di.se.di.co.re.op.GlDhMetaRenderer_neoforge/]: Renderer setup complete
+[01:44:07] [Render thread/INFO] [Di.se.di.co.re.op.gl.sh.GlShader/]: Loading shader with type: [35633]
+[01:44:08] [Render thread/INFO] [Di.se.di.co.re.op.gl.sh.GlShader/]: Shader loaded sucessfully.
+[01:44:08] [Render thread/INFO] [Di.se.di.co.re.op.gl.sh.GlShader/]: Loading shader with type: [35632]
+[01:44:08] [Render thread/INFO] [Di.se.di.co.re.op.gl.sh.GlShader/]: Shader loaded sucessfully.
+[01:44:08] [Render thread/INFO] [Di.se.di.co.re.op.gl.ve.GlVertexAttributePostGL43/]: Vertex Attribute (GL43+) completed. It contains 1 binding points and a stride size of 16
+[01:44:08] [Render thread/INFO] [Di.se.di.co.re.op.gl.ve.GlVertexAttributePostGL43/]: Vertex Attribute (GL43+) completed. It contains 1 binding points and a stride size of 24
+[01:44:08] [Render thread/INFO] [Di.se.di.co.re.re.LodRenderer/]: Overriding vanilla MC settings to better fit Distant Horizons... This behavior can be disabled in the Distant Horizons config.
+[01:44:08] [Render thread/INFO] [Di.se.di.co.wr.mi.MinecraftClientWrapper_neoforge/]: Disabling vanilla clouds... This is done to prevent vanilla clouds from rendering on top of Distant Horizons LODs.
+[01:44:08] [Render thread/INFO] [Di.se.di.co.wr.mi.MinecraftClientWrapper_neoforge/]: Disabling fabulous graphics... This is done to fix vanilla chunks (specifically water blocks) not fading into Distant Horizons LODs when DH's 'Vanilla Fade' option is enabled.
+[01:44:08] [MicrophoneThread/WARN] [voicechat/]: [voicechat/JavaxMicrophone] Failed to open microphone '', falling back to default microphone
+[01:44:08] [MicrophoneThread/ERROR] [voicechat/]: [voicechat/ClientVoicechat] Failed to start microphone thread
+de.maxhenkel.voicechat.voice.client.MicrophoneException: java.lang.IllegalArgumentException: No line matching interface TargetDataLine supporting format PCM_SIGNED 48000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+	at TRANSFORMER/voicechat@1.21.1-2.6.27/de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.getDefaultDevice(JavaxMicrophone.java:133) ~[voicechat-neoforge-1.21.1-2.6.27.jar%23217!/:?] {re:classloading}
+	at TRANSFORMER/voicechat@1.21.1-2.6.27/de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.getDefaultMicrophone(JavaxMicrophone.java:125) ~[voicechat-neoforge-1.21.1-2.6.27.jar%23217!/:?] {re:classloading}
+	at TRANSFORMER/voicechat@1.21.1-2.6.27/de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.open(JavaxMicrophone.java:41) ~[voicechat-neoforge-1.21.1-2.6.27.jar%23217!/:?] {re:classloading}
+	at TRANSFORMER/voicechat@1.21.1-2.6.27/de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createJavaMicrophone(MicrophoneManager.java:34) ~[voicechat-neoforge-1.21.1-2.6.27.jar%23217!/:?] {re:classloading}
+	at TRANSFORMER/voicechat@1.21.1-2.6.27/de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createMicrophone(MicrophoneManager.java:25) ~[voicechat-neoforge-1.21.1-2.6.27.jar%23217!/:?] {re:classloading}
+	at TRANSFORMER/voicechat@1.21.1-2.6.27/de.maxhenkel.voicechat.voice.client.MicThread.getMic(MicThread.java:150) [voicechat-neoforge-1.21.1-2.6.27.jar%23217!/:?] {re:classloading}
+	at TRANSFORMER/voicechat@1.21.1-2.6.27/de.maxhenkel.voicechat.voice.client.MicThread.run(MicThread.java:71) [voicechat-neoforge-1.21.1-2.6.27.jar%23217!/:?] {re:classloading}
+Caused by: java.lang.IllegalArgumentException: No line matching interface TargetDataLine supporting format PCM_SIGNED 48000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+	at java.desktop/javax.sound.sampled.AudioSystem.getLine(AudioSystem.java:423) ~[?:?] {}
+	at TRANSFORMER/voicechat@1.21.1-2.6.27/de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.getDefaultDevice(JavaxMicrophone.java:131) ~[voicechat-neoforge-1.21.1-2.6.27.jar%23217!/:?] {re:classloading}
+	... 6 more
+[01:44:08] [MicrophoneThread/INFO] [minecraft/ChatComponent]: [System] [CHAT] [Simple Voice Chat] Microphone unavailable
+[01:44:08] [Render thread/WARN] [Di.se.di.co.co.ap.DhApiConfigValue/]: Config [enableSsao] was set by [net.irisshaders.iris.compat.dh.LodRendererEvents$13] via the deprecated API method that doesn't define the API caller. 
+If you are a player this can be ignored. 
+If you are a developer please make sure your mod passes in a display name so users can know what your mod controls.
+[01:44:10] [Render thread/DEBUG] [voicechat/]: [voicechat/ClientPlayerStateManager] Got state for Dev: {disabled=true, disconnected=false, uuid=380df991-f603-344c-a090-369bad2a924a, name=Dev, group=null}
+[01:44:10] [Render thread/DEBUG] [voicechat/]: [voicechat/ClientPlayerStateManager] Got state for Dev: {disabled=true, disconnected=false, uuid=380df991-f603-344c-a090-369bad2a924a, name=Dev, group=null}
+[01:44:10] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Distant Horizons: G1 Garbage collector detected.\nThis can cause FPS stuttering. \nIt's recommended to use a concurrent garbage collector \nlike ZGC (Java 21+) or Shenandoah (Java 8 through 17) \nfor a smoother experience. \nThis warning can be disabled in the DH config.
+[01:44:10] [Render thread/INFO] [Di.se.di.co.re.op.gl.sh.GlShader/]: Loading shader with type: [35633]
+[01:44:10] [Render thread/INFO] [Di.se.di.co.re.op.gl.sh.GlShader/]: Shader loaded sucessfully.
+[01:44:10] [Render thread/INFO] [Di.se.di.co.re.op.gl.sh.GlShader/]: Loading shader with type: [35632]
+[01:44:10] [Render thread/INFO] [Di.se.di.co.re.op.gl.sh.GlShader/]: Shader loaded sucessfully.
+[01:44:10] [Render thread/INFO] [Di.se.di.co.re.op.gl.ve.GlVertexAttributePostGL43/]: Vertex Attribute (GL43+) completed. It contains 1 binding points and a stride size of 12
+[01:44:10] [Render thread/INFO] [Di.se.di.co.re.op.gl.sh.GlShader/]: Loading shader with type: [35633]
+[01:44:10] [Render thread/INFO] [Di.se.di.co.re.op.gl.sh.GlShader/]: Shader loaded sucessfully.
+[01:44:10] [Render thread/INFO] [Di.se.di.co.re.op.gl.sh.GlShader/]: Loading shader with type: [35632]
+[01:44:10] [Render thread/INFO] [Di.se.di.co.re.op.gl.sh.GlShader/]: Shader loaded sucessfully.
+[01:44:10] [Render thread/INFO] [Di.se.di.co.re.op.gl.ve.GlVertexAttributePostGL43/]: Vertex Attribute (GL43+) completed. It contains 1 binding points and a stride size of 12
+[01:44:13] [Server thread/INFO] [minecraft/MinecraftServer]: Far Sight (Dev) has arrived in Tingen.
+[01:44:13] [Server thread/INFO] [beyonder-selftest/]: distant: watching from -10 136 2
+[01:44:14] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Welcome to Tingen, Far Sight.
+[01:44:14] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Far Sight (Dev) has arrived in Tingen.
+[01:44:14] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:44:15] [DH-Render Loader Thread[1]/WARN] [Di.se.di.co.wr.bl.BlockStateWrapper_neoforge/]: Unable to find BlockState for Block [minecraft:snow_layer] with properties: [{layers:1}]. Using the default block state.
+[01:45:32] [Render thread/INFO] [beyonder-selftest/]: screenshot dh_1_day_north
+[01:46:52] [Render thread/INFO] [beyonder-selftest/]: screenshot dh_2_day_north
+[01:47:12] [Render thread/INFO] [beyonder-selftest/]: screenshot dh_3_day_east
+[01:47:32] [Render thread/INFO] [beyonder-selftest/]: screenshot dh_4_dusk_west
+[01:47:52] [Render thread/INFO] [beyonder-selftest/]: screenshot dh_5_night_south
+[01:48:12] [Render thread/INFO] [beyonder-selftest/]: screenshot dh_6_wall_day
+[01:48:32] [Render thread/INFO] [beyonder-selftest/]: screenshot dh_7_wall_night
+[01:48:35] [Render thread/INFO] [beyonder-selftest/]: distant tour done
+[01:48:35] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
+[01:48:35] [Render thread/INFO] [Di.se.di.co.ap.in.ClientApi/]: Client on ClientOnly mode disconnecting.
+[01:48:35] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Dev lost connection: Disconnected
+[01:48:35] [Server thread/INFO] [minecraft/MinecraftServer]: Far Sight left the game
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: Closing world gen queue
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: Closing world gen queue
+[01:48:35] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Removing state of Dev
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: Closing world gen queue
+[01:48:35] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Disconnecting client Dev
+[01:48:35] [Server thread/INFO] [Di.se.di.co.ap.in.ServerApi/]: Player [Dev] disconnected.
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Closed DHLevel for [Wrapped{ServerLevel[smokeworld]@minecraft:overworld}].
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: Closing WorldGenerationQueue...
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: Shutting down world generator thread pool...
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: World generator thread pool shutdown with [3] incomplete tasks.
+[01:48:35] [level shutdown/INFO] [DistantHorizons-LOD World Gen/]: Closing [DhChunkGenerator_neoforge]
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: Finished closing WorldGenerationQueue
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: Closing WorldGenerationQueue...
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: Shutting down world generator thread pool...
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: World generator thread pool shutdown with [0] incomplete tasks.
+[01:48:35] [level shutdown/INFO] [DistantHorizons-LOD World Gen/]: Closing [DhChunkGenerator_neoforge]
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Closed DHLevel for [Wrapped{ServerLevel[smokeworld]@minecraft:the_end}].
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Closed DhClientServerLevel for Wrapped{ServerLevel[smokeworld]@minecraft:the_end}
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: Finished closing WorldGenerationQueue
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Closed DHLevel for [Wrapped{ServerLevel[smokeworld]@minecraft:overworld}].
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Closed DhClientServerLevel for Wrapped{ServerLevel[smokeworld]@minecraft:overworld}
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: Closing WorldGenerationQueue...
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: Shutting down world generator thread pool...
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: World generator thread pool shutdown with [0] incomplete tasks.
+[01:48:35] [level shutdown/INFO] [DistantHorizons-LOD World Gen/]: Closing [DhChunkGenerator_neoforge]
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.ge.qu.WorldGenerationQueue/]: Finished closing WorldGenerationQueue
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Closed DHLevel for [Wrapped{ServerLevel[smokeworld]@minecraft:the_nether}].
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Closed DhClientServerLevel for Wrapped{ServerLevel[smokeworld]@minecraft:overworld}
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Closed DhClientServerLevel for Wrapped{ServerLevel[smokeworld]@minecraft:the_nether}
+[01:48:35] [Render thread/INFO] [Di.se.di.co.wo.AbstractDhWorld/]: Closed DhWorld of type [CLIENT_SERVER].
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Closed DHLevel for [Wrapped{ServerLevel[smokeworld]@minecraft:the_nether}].
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Closed DhClientServerLevel for Wrapped{ServerLevel[smokeworld]@minecraft:the_nether}
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Closed DHLevel for [Wrapped{ServerLevel[smokeworld]@minecraft:the_end}].
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Closed DhClientServerLevel for Wrapped{ServerLevel[smokeworld]@minecraft:the_end}
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Closed DHLevel for [Wrapped{ServerLevel[smokeworld]@minecraft:overworld}].
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Closed DhClientServerLevel for Wrapped{ServerLevel[smokeworld]@minecraft:overworld}
+[01:48:35] [Render thread/INFO] [Di.se.di.co.wo.AbstractDhWorld/]: Closed DhWorld of type [CLIENT_SERVER].
+[01:48:35] [Render thread/INFO] [Di.se.di.co.wo.AbstractDhWorld/]: Closed DhWorld of type [CLIENT_SERVER].
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Closed DHLevel for [Wrapped{ServerLevel[smokeworld]@minecraft:overworld}].
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Closed DhClientServerLevel for Wrapped{ServerLevel[smokeworld]@minecraft:overworld}
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Closed DHLevel for [Wrapped{ServerLevel[smokeworld]@minecraft:the_nether}].
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Closed DhClientServerLevel for Wrapped{ServerLevel[smokeworld]@minecraft:the_nether}
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Closed DHLevel for [Wrapped{ServerLevel[smokeworld]@minecraft:the_end}].
+[01:48:35] [level shutdown/INFO] [Di.se.di.co.le.AbstractDhServerLevel/]: Closed DhClientServerLevel for Wrapped{ServerLevel[smokeworld]@minecraft:the_end}
+[01:48:35] [Render thread/INFO] [Di.se.di.co.wo.AbstractDhWorld/]: Closed DhWorld of type [CLIENT_SERVER].
+[01:48:35] [Render thread/INFO] [Di.se.di.co.ut.th.PriorityTaskPicker/]: Shutting down PriorityTaskPicker thread pool...
+[01:48:35] [Server thread/INFO] [minecraft/ServerCommonPacketListenerImpl]: Stopping singleplayer server as player logged out
+[01:48:35] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[01:48:35] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[01:48:35] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[01:48:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[smokeworld]'/minecraft:overworld
+[01:48:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[smokeworld]'/minecraft:the_end
+[01:48:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[smokeworld]'/minecraft:the_nether
+[01:48:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (smoke): All chunks are saved
+[01:48:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[01:48:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[01:48:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+[01:48:40] [Render thread/INFO] [Di.se.di.co.sq.re.AbstractDhRepo/]: Closing all [3] databases...
+[01:48:41] [Render thread/INFO] [voicechat/]: [voicechat/ClientVoicechat] Clearing audio channels
+[01:48:41] [Render thread/INFO] [voicechat/]: [voicechat/ClientVoicechat] Stopping microphone thread
+[01:48:41] [Render thread/INFO] [voicechat/]: [voicechat/ClientVoicechatConnection] Disconnecting voicechat
+[01:48:41] [Render thread/DEBUG] [voicechat/]: [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[01:48:41] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1796607813679.json
+
+BUILD SUCCESSFUL in 5m 8s
+8 actionable tasks: 3 executed, 5 up-to-date
+Configuration cache entry stored.
