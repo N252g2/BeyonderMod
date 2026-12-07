@@ -48,7 +48,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Start the client on a virtual display and wait for the title screen
         run: |
-          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri >/dev/null
           export LIBGL_ALWAYS_SOFTWARE=1
           ( xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --console=plain > client.log 2>&1 & )
           ok=0
@@ -83,7 +83,7 @@ jobs:
           mkdir -p run/saves && mv run/smokeworld run/saves/smoke && ls run/saves/smoke
       - name: Play the scripted self-test and take screenshots
         run: |
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
           export LIBGL_ALWAYS_SOFTWARE=1 BEYONDER_SELFTEST=1
           printf 'renderDistance:3\nsimulationDistance:5\ngraphicsMode:0\nmaxFps:30\nonboardAccessibility:false\ntutorialStep:none\nnarrator:0\n' > run/options.txt
           timeout 1100 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --console=plain > client.log 2>&1 || true

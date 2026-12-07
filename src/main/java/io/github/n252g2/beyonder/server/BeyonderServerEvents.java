@@ -131,7 +131,7 @@ public final class BeyonderServerEvents {
     /** When someone comes into view, tell the viewer what they are (their halo depends on it). */
     private static void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getEntity() instanceof ServerPlayer viewer && event.getTarget() instanceof Player target) {
-            PacketDistributor.sendToPlayer(viewer, Beyonders.payload(target));
+            PacketDistributor.sendToPlayer(viewer, Beyonders.publicPayload(target));
             PacketDistributor.sendToPlayer(viewer, Characters.payload(target));
         }
     }

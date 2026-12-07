@@ -33,7 +33,7 @@ jobs:
           PY
       - name: Start the client and wait for the title screen
         run: |
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
           export LIBGL_ALWAYS_SOFTWARE=1
           ( xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --console=plain > client.log 2>&1 & )
           ok=0

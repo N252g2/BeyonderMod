@@ -80,18 +80,27 @@ public final class Beyonders {
 
     // ---------------------------------------------------------------- sync
 
+    /** Everything about a player's Beyonder state, for the player themselves. */
     public static BeyonderSyncPayload payload(Player player) {
         BeyonderData d = get(player);
         return new BeyonderSyncPayload(player.getId(), d.pathway().id(), d.sequence(), d.spirituality(),
                 d.maxSpirituality(), d.digestion(), d.lossOfControl(), hasSpiritVision(player));
     }
 
-    /** Sends the player's state to them and to everyone who can see them (for halos). */
+    /** What others may know: the pathway and Sequence their halo shows, and whether Spirit Vision is open. */
+    public static BeyonderSyncPayload publicPayload(Player player) {
+        BeyonderData d = get(player);
+        return new BeyonderSyncPayload(player.getId(), d.pathway().id(), d.sequence(), 0.0F, 0.0F, 0.0F, 0.0F,
+                hasSpiritVision(player));
+    }
+
+    /** Sends the player's state to them, and the public part to everyone who can see them (for halos). */
     public static void sync(ServerPlayer player) {
         if (player.connection == null) {
             return; // not connected (yet, or a game-test player): nothing to tell
         }
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, payload(player));
+        PacketDistributor.sendToPlayer(player, payload(player));
+        PacketDistributor.sendToPlayersTrackingEntity(player, publicPayload(player));
     }
 
     // ---------------------------------------------------------------- spirituality
