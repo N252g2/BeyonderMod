@@ -87,9 +87,13 @@ public class VfxParticle extends TextureSheetParticle {
         }
     }
 
+    /**
+     * Light is added to the scene, except under an Iris shader pack: Iris draws particle types it
+     * doesn't know as opaque, so there light uses ordinary blending (Beyonder Shaders makes it glow).
+     */
     @Override
     public ParticleRenderType getRenderType() {
-        return fx.additive ? ADDITIVE : ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        return fx.additive && !VfxClient.shadersOn() ? ADDITIVE : ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
     }
 
     @Override

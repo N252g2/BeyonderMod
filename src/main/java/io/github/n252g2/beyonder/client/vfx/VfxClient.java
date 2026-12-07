@@ -1,5 +1,6 @@
 package io.github.n252g2.beyonder.client.vfx;
 
+import io.github.n252g2.beyonder.client.GradingRenderer;
 import io.github.n252g2.beyonder.content.BeyonderParticles;
 import io.github.n252g2.beyonder.net.ClientInbox;
 import io.github.n252g2.beyonder.net.VfxPayload;
@@ -67,8 +68,16 @@ public final class VfxClient {
         });
     }
 
+    private static boolean shaders;
+
+    /** Whether an Iris shader pack is drawing the world (checked once a tick). */
+    static boolean shadersOn() {
+        return shaders;
+    }
+
     /** Plays the effects the server has sent. */
     public static void onClientTick(ClientTickEvent.Post event) {
+        shaders = GradingRenderer.irisShadersActive();
         if (Minecraft.getInstance().level == null) {
             while (ClientInbox.pollEffect() != null) {
                 // nothing to draw them in

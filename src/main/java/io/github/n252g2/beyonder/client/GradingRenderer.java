@@ -33,7 +33,7 @@ public final class GradingRenderer {
      * True while an Iris shader pack is running. Beyonder Shaders applies the same grade itself,
      * so the mod only adds Spirit Vision on top. Uses reflection so Iris stays optional.
      */
-    static boolean irisShadersActive() {
+    public static boolean irisShadersActive() {
         if (!irisChecked) {
             irisChecked = true;
             try {
