@@ -208,7 +208,10 @@ public final class CityBuilder extends SavedData {
                     BlockState cur = lc.getBlockState(pos);
                     if (cur != want) {
                         if (cur.hasBlockEntity()) {
-                            level.removeBlockEntity(pos);       // no spilling the chests of whatever stood here
+                            // no spilling the chests of whatever stood here; getting it first turns a block entity
+                            // still waiting in the chunk's save data into a real one, so it goes too
+                            lc.getBlockEntity(pos);
+                            level.removeBlockEntity(pos);
                         }
                         level.setBlock(pos, want, FLAGS);
                         placed++;
