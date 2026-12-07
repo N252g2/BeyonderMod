@@ -50,6 +50,8 @@ public final class CityBuilder extends SavedData {
     /** Version of the stocking rules this city's containers have had (0: never stocked). */
     static final int STOCK_VERSION = 1;
     int stocked;
+    /** Containers given a loot table in this run (for the log only). */
+    long containers;
     static final ResourceKey<LootTable> HOME = ResourceKey.create(Registries.LOOT_TABLE, Beyonder.id("chests/tingen_home"));
     static final ResourceKey<LootTable> PANTRY = ResourceKey.create(Registries.LOOT_TABLE, Beyonder.id("chests/tingen_pantry"));
     /** Width of the ring of land outside the city that is eased into the surrounding ground. */
@@ -170,7 +172,7 @@ public final class CityBuilder extends SavedData {
                 phase = 5;
                 stocked = STOCK_VERSION;
                 setDirty();
-                LOG.info("City {}: chests and barrels stocked", c.name);
+                LOG.info("City {}: {} chests and barrels stocked", c.name, containers);
                 return;
             }
             if (phase >= 4 && phase != STOCK) {
@@ -240,7 +242,9 @@ public final class CityBuilder extends SavedData {
                         placed++;
                     }
                 } else if (phase == STOCK) {
-                    stock(level, pos, c.palette[id]);
+                    if (stock(level, pos, c.palette[id])) {
+                        containers++;
+                    }
                 } else if (c.fluid[id]) {
                     if (lc.getBlockState(pos) != c.palette[id]) {
                         level.setBlock(pos, c.palette[id], Block.UPDATE_CLIENTS);
@@ -253,8 +257,8 @@ public final class CityBuilder extends SavedData {
                         level.setBlock(pos, shaped, FLAGS);
                     }
                 }
-                if (phase == 2 && !c.fluid[id]) {
-                    stock(level, pos, c.palette[id]);
+                if (phase == 2 && !c.fluid[id] && stock(level, pos, c.palette[id])) {
+                    containers++;
                 }
                 if ((++checked & 255) == 0 && System.nanoTime() >= deadline) {
                     setDirty();
@@ -272,21 +276,23 @@ public final class CityBuilder extends SavedData {
      * third of the barrels (kitchens, shops and stores). Which ones is fixed by position, and a container that
      * already holds something or already has a table is left alone.
      */
-    static void stock(ServerLevel level, BlockPos pos, BlockState state) {
+    public static boolean stock(ServerLevel level, BlockPos pos, BlockState state) {
         boolean chest = state.is(Blocks.CHEST);
         if (!chest && !state.is(Blocks.BARREL)) {
-            return;
+            return false;
         }
         long seed = pos.asLong() * 0x9E3779B97F4A7C15L;
         int roll = (int) Math.floorMod(seed >>> 40, 100L);
         if (roll >= (chest ? 50 : 33)) {
-            return;
+            return false;
         }
         if (level.getBlockEntity(pos) instanceof RandomizableContainerBlockEntity box && box.getLootTable() == null
                 && box.isEmpty()) {
             box.setLootTable(chest ? HOME : PANTRY, seed);
             box.setChanged();
+            return true;
         }
+        return false;
     }
 
     /** Pass 3: a ring of land round the city, sloping from its streets to the ground that was there. */
@@ -366,7 +372,7 @@ public final class CityBuilder extends SavedData {
         phase = 5;
         stocked = STOCK_VERSION;
         setDirty();
-        LOG.info("City {} finished: {} blocks placed", c.name, placed);
+        LOG.info("City {} finished: {} blocks placed, {} chests and barrels stocked", c.name, placed, containers);
         if (CITY_TEST) {
             LOG.info("City test: done, stopping the server");
             server.halt(false);

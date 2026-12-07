@@ -14,6 +14,7 @@ import io.github.n252g2.beyonder.pathway.apprentice.ApprenticePathway;
 import io.github.n252g2.beyonder.pathway.marauder.MarauderPathway;
 import io.github.n252g2.beyonder.pathway.reader.ReaderPathway;
 import io.github.n252g2.beyonder.pathway.savant.SavantPathway;
+import io.github.n252g2.beyonder.server.city.CityBuilder;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -195,6 +197,25 @@ public final class PathwayGameTests {
             all.addAll(table.getRandomItems(params));
         }
         return all;
+    }
+
+    @GameTest(template = "empty")
+    public static void tingenStocksSomeOfItsChests(GameTestHelper h) {
+        int stocked = 0;
+        int tried = 0;
+        for (BlockPos at : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(2, 2, 2))) {
+            BlockPos where = h.absolutePos(at);
+            h.setBlock(at, Blocks.CHEST);
+            tried++;
+            if (CityBuilder.stock(h.getLevel(), where, Blocks.CHEST.defaultBlockState())) {
+                stocked++;
+                h.assertTrue(h.getLevel().getBlockEntity(where) instanceof RandomizableContainerBlockEntity box
+                        && box.getLootTable() != null, "a stocked chest has a loot table");
+                h.assertFalse(CityBuilder.stock(h.getLevel(), where, Blocks.CHEST.defaultBlockState()), "and is never stocked twice");
+            }
+        }
+        h.assertTrue(stocked > 0 && stocked < tried, "some chests are stocked and some left empty: " + stocked + " of " + tried);
+        h.succeed();
     }
 
     @GameTest(template = "empty")
