@@ -119,6 +119,8 @@ final class VfxShots {
                 command(server, "weather clear");
                 command(server, "time set 42000"); // the deepest hour of an ordinary night (not the crimson full moon)
                 command(server, "kill @e[type=!player]");
+                // slow time, so even a slow renderer draws several frames of every tick of an effect
+                command(server, "tick rate 5");
                 int x = sp.getBlockX();
                 int z = sp.getBlockZ();
                 int y = sp.serverLevel().getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) + 2;
@@ -136,6 +138,7 @@ final class VfxShots {
             mc.options.hideGui = true;
         }
         if (t == 100 && actor != null) {
+            LOG.info("vfx: shader pack in use: {}", GradingRenderer.irisShadersActive());
             shots();
             start = 120;
             LOG.info("vfx: {} effects to photograph", SHOTS.size());
