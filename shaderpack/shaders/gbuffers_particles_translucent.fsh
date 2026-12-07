@@ -1,8 +1,8 @@
 #version 120
 
-// Translucent particles: smoke, potion swirls and Beyonder's power effects. Drawn premultiplied, so a
-// glowing piece can add its light (alpha 0) while smoke still covers what is behind it.
+// Translucent particles, when Iris draws them apart from the rest. Drawn premultiplied (see shaders.properties), so a glowing piece adds its light
+// while smoke and cards still cover what is behind them.
 #define FLAT_LIGHT
 #define PARTICLE
-#define PARTICLE_TRANSLUCENT
+#define PREMULTIPLIED
 #include "/lib/lit.fsh.glsl"

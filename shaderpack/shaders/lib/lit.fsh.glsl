@@ -102,7 +102,7 @@ void main() {
 #endif
 
     /* DRAWBUFFERS:0 */
-#ifdef PARTICLE_TRANSLUCENT
+#ifdef PREMULTIPLIED
     // Premultiplied (blend ONE, ONE_MINUS_SRC_ALPHA): light adds, everything else covers by its alpha.
     // A glow is faded by its alpha before it turns linear, as it would be painted: faded after, its
     // faint outskirts come out bright and the glow ends in a ring where its texture does. By day a glow
