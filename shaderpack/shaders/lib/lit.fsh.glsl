@@ -104,7 +104,14 @@ void main() {
     /* DRAWBUFFERS:0 */
 #ifdef PARTICLE_TRANSLUCENT
     // Premultiplied (blend ONE, ONE_MINUS_SRC_ALPHA): light adds, everything else covers by its alpha.
-    gl_FragData[0] = vec4(color * albedo.a, glowing ? 0.0 : albedo.a);
+    // A glow is faded by its alpha before it turns linear, as it would be painted: faded after, its
+    // faint outskirts come out bright and the glow ends in a ring where its texture does. By day a glow
+    // also covers a little of what is behind it, so its colour shows on sunlit ground.
+    if (glowing) {
+        gl_FragData[0] = vec4(toLinear(albedo.rgb * albedo.a) * mix(1.6, 2.0, day), albedo.a * 0.5 * day);
+    } else {
+        gl_FragData[0] = vec4(color * albedo.a, albedo.a);
+    }
 #else
     gl_FragData[0] = vec4(color, albedo.a);
 #endif
