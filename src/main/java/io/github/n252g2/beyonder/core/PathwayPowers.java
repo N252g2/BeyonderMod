@@ -9,4 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 public interface PathwayPowers {
     /** Once a second for every Beyonder of this pathway, on the server: steady acts, upkeep. */
     default void everySecond(ServerPlayer player, BeyonderData data) {}
+
+    /** Right after a player becomes a Beyonder of this pathway or advances to a new Sequence of it. */
+    default void onReach(ServerPlayer player, BeyonderData data) {}
 }

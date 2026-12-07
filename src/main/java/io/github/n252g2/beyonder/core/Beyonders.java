@@ -332,6 +332,10 @@ public final class Beyonders {
         if (d.sequence() >= d.pathway().lowestImplemented()) {
             tell(player, d.pathway().actingHint(d.sequence()).copy().withStyle(ChatFormatting.GRAY), false);
         }
+        PathwayPowers powers = POWERS.get(d.pathway());
+        if (powers != null) {
+            powers.onReach(player, d);
+        }
         sync(player);
     }
 

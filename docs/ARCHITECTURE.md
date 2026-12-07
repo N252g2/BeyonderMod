@@ -20,7 +20,7 @@ src/main/java/io/github/n252g2/beyonder/
     Beyonders              Spirituality, Spirit Vision, potions, loss of control, the per-second tick
     Acting, Act            digestion by acting out your Sequence
     Ability, Abilities     active powers: the base class, the registry and the rules for using one
-    PathwayPowers          a pathway's per-second hook
+    PathwayPowers          a pathway's hooks: every second, and on reaching a Sequence
     Balance, BeyonderConfig  every tunable number, and the server config they come from
     Characters, CharacterData, CharacterNames, Appearance, Background   the character a player makes
     Equipment*, EquipmentRules   clothing, weapon, ammo, accessory and belt slots; drawing and sheathing
@@ -108,7 +108,8 @@ Every number above can be tuned in `serverconfig/beyonder-server.toml` without a
 4. Formulas: a `Formula` constant per potion (pathway, Sequence, smoke colour, the potion, ingredients)
    and its `formula("<name>_formula", Formula.X)` item. Decide in `server/BeyonderLoot` where formulas drop.
 5. Powers: a package `pathway/<id>/` with a `<Id>Pathway` class like `SeerPathway`: its acts, its
-   abilities registered in wheel order, its passives, and `init()`, called from `Beyonder`'s constructor.
+   abilities registered in wheel order, its passives, its `PathwayPowers` (per-second upkeep, anything
+   granted on reaching a Sequence), and `init()`, called from `Beyonder`'s constructor.
 6. Run `python3 tools/check_lang.py`; add a game test for anything with rules of its own.
 
 ### Add an active ability

@@ -39,7 +39,7 @@ public enum Pathway {
         return id;
     }
 
-    /** The pathway's colour (RGB) for halos, potion smoke and the HUD. */
+    /** The pathway's colour (RGB), for anything that tells pathways apart at a glance. */
     public int color() {
         return color;
     }
