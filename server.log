@@ -1,0 +1,249 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+Calculating task graph as no cached configuration is available for tasks: runServer
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Task :writeServerLegacyClasspath
+> Task :generateModMetadata
+> Task :processResources
+
+> Task :createMinecraftArtifacts
+Loaded 131 artifacts from /home/runner/work/BeyonderMod/BeyonderMod/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
+[1m*** Started working on [4mdownloadJson[23;0m[23;0m
+
+> Task :downloadAssets
+Loaded 131 artifacts from /home/runner/work/BeyonderMod/BeyonderMod/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/4fd1f3eecfa1a60f70a8825f3c5bf65ec54b55b2/17.json
+
+> Task :prepareServerRun
+
+> Task :createMinecraftArtifacts
+ [1m[92m✓[23;0m Completed [4mdownloadJson[23;0m in 0.03s
+[1m*** Started working on [4mdownloadServer[23;0m[23;0m
+[1m*** Started working on [4mdownloadClientMappings[23;0m[23;0m
+[1m*** Started working on [4mdownloadClient[23;0m[23;0m
+ [1m[92m✓[23;0m Completed [4mdownloadClient[23;0m in 0.05s
+ [1m[92m✓[23;0m Completed [4mdownloadClientMappings[23;0m in 0.05s
+ [1m[92m✓[23;0m Completed [4mdownloadServer[23;0m in 0.06s
+[1m*** Started working on [4mmergeMappings[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mmergeMappings[23;0m in 0.00s
+[1m*** Started working on [4mextractServer[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mextractServer[23;0m in 0.00s
+[1m*** Started working on [4mstripClient[23;0m[23;0m
+[1m*** Started working on [4mstripServer[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mstripClient[23;0m in 0.00s
+ [1m[92m♻[23;0m Used cache of [4mstripServer[23;0m in 0.00s
+[1m*** Started working on [4mmerge[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mmerge[23;0m in 0.00s
+[1m*** Started working on [4mrename[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mrename[23;0m in 0.00s
+[1m*** Started working on [4mbinaryPatch[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mbinaryPatch[23;0m in 0.00s
+[1m*** Started working on [4mcopyUnpatchedClasses[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mcopyUnpatchedClasses[23;0m in 0.00s
+[1m*** Started working on [4mapplyDevTransforms[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mapplyDevTransforms[23;0m in 0.00s
+[1m*** Started working on [4mbinaryWithNeoForge[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mbinaryWithNeoForge[23;0m in 0.00s
+Total runtime: 2.12s
+
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :classes
+
+> Task :runServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[06:14:03] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.268, --fml.neoFormVersion, 20240808.144430, --nogui]
+[06:14:03] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[06:14:03] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1020-azure
+[06:14:03] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[06:14:03] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[06:14:03] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[06:14:03] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Beyonder 0.13.0 (beyonder)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.268 (neoforge)
+[06:14:04] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[06:14:04] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, ., --nogui]
+[06:14:06] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[06:14:12] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[06:14:12] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[06:14:12] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[06:14:12] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[06:14:12] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[06:14:12] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.268, for MC 1.21.1
+[06:14:12] [modloading-worker-0/INFO] [io.gi.n2.be.Beyonder/]: Beyonder loaded. The fog settles over Tingen.
+[06:14:13] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[06:14:13] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/BeyonderMod/BeyonderMod/build/moddev/artifacts/neoforge-21.1.268.jar%23125!/assets/.mcassetsroot' uses unexpected schema
+[06:14:13] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/BeyonderMod/BeyonderMod/build/moddev/artifacts/neoforge-21.1.268.jar%23125!/data/.mcassetsroot' uses unexpected schema
+[06:14:14] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[06:14:14] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[06:14:15] [main/INFO] [minecraft/RecipeManager]: Loaded 1318 recipes
+[06:14:15] [main/INFO] [minecraft/AdvancementTree]: Loaded 1399 advancements
+[06:14:15] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[06:14:15] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[06:14:15] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[06:14:15] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[06:14:15] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[06:14:15] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[06:14:16] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[06:14:16] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[06:14:16] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[06:14:16] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[06:14:16] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "smokeworld"
+[06:14:17] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[06:14:17] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[06:14:17] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 95%
+[06:14:17] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 511 ms
+[06:14:17] [Server thread/INFO] [minecraft/DedicatedServer]: Done (1.485s)! For help, type "help"
+[06:14:17] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [beyonder]
+[06:14:17] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[06:14:17] [Server thread/INFO] [io.gi.n2.be.se.ci.CityBuilder/]: City test: building
+[06:14:23] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2063ms or 41 ticks behind
+[06:14:42] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 3659ms or 73 ticks behind
+[06:14:49] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-207, y=-59, z=-260} but found not block entity block Block{minecraft:stone} at location
+[06:14:49] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-207, y=-59, z=-260}
+[06:14:49] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-207, y=-59, z=-261} but found not block entity block Block{minecraft:stone} at location
+[06:14:49] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-207, y=-59, z=-261}
+[06:14:49] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-174, y=-59, z=-260} but found not block entity block Block{minecraft:stone} at location
+[06:14:49] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-174, y=-59, z=-260}
+[06:14:49] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-173, y=-59, z=-272} but found not block entity block Block{minecraft:stone} at location
+[06:14:49] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-173, y=-59, z=-272}
+[06:14:49] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-173, y=-59, z=-260} but found not block entity block Block{minecraft:stone} at location
+[06:14:49] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-173, y=-59, z=-260}
+[06:14:50] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-221, y=-59, z=-252} but found not block entity block Block{minecraft:stone} at location
+[06:14:50] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-221, y=-59, z=-252}
+[06:14:52] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-196, y=-59, z=-245} but found not block entity block Block{minecraft:stone} at location
+[06:14:52] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-196, y=-59, z=-245}
+[06:14:52] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-195, y=-59, z=-245} but found not block entity block Block{minecraft:stone} at location
+[06:14:52] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-195, y=-59, z=-245}
+[06:14:52] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-187, y=-58, z=-247} but found not block entity block Block{minecraft:stone} at location
+[06:14:52] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-187, y=-58, z=-247}
+[06:14:52] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-187, y=-58, z=-255} but found not block entity block Block{minecraft:stone} at location
+[06:14:52] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-187, y=-58, z=-255}
+[06:14:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-234, y=-59, z=-249} but found not block entity block Block{minecraft:stone} at location
+[06:14:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-234, y=-59, z=-249}
+[06:14:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-234, y=-59, z=-250} but found not block entity block Block{minecraft:stone} at location
+[06:14:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-234, y=-59, z=-250}
+[06:14:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-216, y=-59, z=-239} but found not block entity block Block{minecraft:stone} at location
+[06:14:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-216, y=-59, z=-239}
+[06:14:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-216, y=-59, z=-238} but found not block entity block Block{minecraft:stone} at location
+[06:14:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-216, y=-59, z=-238}
+[06:14:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-195, y=-59, z=-236} but found not block entity block Block{minecraft:stone} at location
+[06:14:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-195, y=-59, z=-236}
+[06:14:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-195, y=-59, z=-237} but found not block entity block Block{minecraft:stone} at location
+[06:14:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-195, y=-59, z=-237}
+[06:14:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-170, y=-59, z=-224} but found not block entity block Block{minecraft:stone} at location
+[06:14:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-170, y=-59, z=-224}
+[06:15:00] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2457ms or 49 ticks behind
+[06:15:26] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2003ms or 40 ticks behind
+[06:15:33] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=93, y=-59, z=37} but found not block entity block Block{minecraft:stone} at location
+[06:15:33] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=93, y=-59, z=37}
+[06:15:36] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=84, y=-59, z=63} but found not block entity block Block{minecraft:stone} at location
+[06:15:36] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=84, y=-59, z=63}
+[06:15:36] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=111, y=-59, z=60} but found not block entity block Block{minecraft:stone} at location
+[06:15:36] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=111, y=-59, z=60}
+[06:15:44] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2001ms or 40 ticks behind
+[06:16:02] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2763ms or 55 ticks behind
+[06:16:11] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-152, y=-59, z=334} but found not block entity block Block{minecraft:stone} at location
+[06:16:11] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-152, y=-59, z=334}
+[06:16:12] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-228, y=-59, z=334} but found not block entity block Block{minecraft:stone} at location
+[06:16:12] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-228, y=-59, z=334}
+[06:16:12] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-228, y=-59, z=335} but found not block entity block Block{minecraft:stone} at location
+[06:16:12] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-228, y=-59, z=335}
+[06:16:13] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-205, y=-59, z=327} but found not block entity block Block{minecraft:stone} at location
+[06:16:13] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-205, y=-59, z=327}
+[06:16:13] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-204, y=-59, z=327} but found not block entity block Block{minecraft:stone} at location
+[06:16:13] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-204, y=-59, z=327}
+[06:16:13] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-140, y=-59, z=334} but found not block entity block Block{minecraft:stone} at location
+[06:16:13] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-140, y=-59, z=334}
+[06:16:13] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-140, y=-59, z=335} but found not block entity block Block{minecraft:stone} at location
+[06:16:13] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-140, y=-59, z=335}
+[06:16:15] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-201, y=-59, z=351} but found not block entity block Block{minecraft:stone} at location
+[06:16:15] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-201, y=-59, z=351}
+[06:16:15] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-202, y=-59, z=351} but found not block entity block Block{minecraft:stone} at location
+[06:16:15] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-202, y=-59, z=351}
+[06:16:15] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-194, y=-59, z=340} but found not block entity block Block{minecraft:stone} at location
+[06:16:15] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-194, y=-59, z=340}
+[06:16:15] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-215, y=-59, z=345} but found not block entity block Block{minecraft:stone} at location
+[06:16:15] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-215, y=-59, z=345}
+[06:16:15] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-215, y=-59, z=346} but found not block entity block Block{minecraft:stone} at location
+[06:16:15] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-215, y=-59, z=346}
+[06:16:15] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-119, y=-59, z=345} but found not block entity block Block{minecraft:stone} at location
+[06:16:15] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-119, y=-59, z=345}
+[06:16:15] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-119, y=-59, z=346} but found not block entity block Block{minecraft:stone} at location
+[06:16:15] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-119, y=-59, z=346}
+[06:16:16] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-202, y=-59, z=357} but found not block entity block Block{minecraft:stone} at location
+[06:16:16] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-202, y=-59, z=357}
+[06:16:17] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-226, y=-59, z=364} but found not block entity block Block{minecraft:stone} at location
+[06:16:17] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-226, y=-59, z=364}
+[06:16:17] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-227, y=-59, z=364} but found not block entity block Block{minecraft:stone} at location
+[06:16:17] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-227, y=-59, z=364}
+[06:16:19] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-191, y=-59, z=369} but found not block entity block Block{minecraft:stone} at location
+[06:16:19] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-191, y=-59, z=369}
+[06:16:19] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-190, y=-59, z=369} but found not block entity block Block{minecraft:stone} at location
+[06:16:19] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-190, y=-59, z=369}
+[06:16:21] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 4482ms or 89 ticks behind
+[06:16:29] [Server thread/INFO] [io.gi.n2.be.se.ci.CityBuilder/]: City tingen: starting pass 2
+[06:16:40] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 3950ms or 79 ticks behind
+[06:16:42] [Server thread/INFO] [io.gi.n2.be.se.ci.CityBuilder/]: City tingen: starting pass 3
+[06:16:52] [Server thread/INFO] [io.gi.n2.be.se.ci.CityBuilder/]: City tingen: writing signs
+[06:16:54] [Server thread/INFO] [io.gi.n2.be.se.ci.CityBuilder/]: City tingen finished: 15000097 blocks placed
+[06:16:54] [Server thread/INFO] [io.gi.n2.be.se.ci.CityBuilder/]: City test: done, stopping the server
+[06:16:54] [Server thread/INFO] [minecraft/MinecraftServer]: The city of tingen is finished.
+[06:16:54] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[06:16:54] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[06:16:54] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[06:16:54] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=68, y=-59, z=100} but found not block entity block Block{minecraft:stone} at location
+[06:16:54] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=68, y=-59, z=100}
+[06:16:54] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=68, y=-59, z=99} but found not block entity block Block{minecraft:stone} at location
+[06:16:54] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=68, y=-59, z=99}
+[06:16:54] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=77, y=-59, z=41} but found not block entity block Block{minecraft:stone} at location
+[06:16:54] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=77, y=-59, z=41}
+[06:16:54] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=92, y=-59, z=20} but found not block entity block Block{minecraft:stone} at location
+[06:16:54] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=92, y=-59, z=20}
+[06:16:54] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=92, y=-59, z=21} but found not block entity block Block{minecraft:stone} at location
+[06:16:54] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=92, y=-59, z=21}
+[06:16:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-179, y=-59, z=-220} but found not block entity block Block{minecraft:stone} at location
+[06:16:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-179, y=-59, z=-220}
+[06:16:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-178, y=-59, z=-220} but found not block entity block Block{minecraft:stone} at location
+[06:16:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-178, y=-59, z=-220}
+[06:16:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=114, y=-59, z=58} but found not block entity block Block{minecraft:stone} at location
+[06:16:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=114, y=-59, z=58}
+[06:16:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=114, y=-59, z=59} but found not block entity block Block{minecraft:stone} at location
+[06:16:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=114, y=-59, z=59}
+[06:16:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=57, y=-59, z=77} but found not block entity block Block{minecraft:stone} at location
+[06:16:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=57, y=-59, z=77}
+[06:16:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=56, y=-59, z=77} but found not block entity block Block{minecraft:stone} at location
+[06:16:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=56, y=-59, z=77}
+[06:16:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=57, y=-59, z=75} but found not block entity block Block{minecraft:stone} at location
+[06:16:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=57, y=-59, z=75}
+[06:16:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=56, y=-59, z=75} but found not block entity block Block{minecraft:stone} at location
+[06:16:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=56, y=-59, z=75}
+[06:16:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-188, y=-59, z=-195} but found not block entity block Block{minecraft:stone} at location
+[06:16:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-188, y=-59, z=-195}
+[06:16:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a DUMMY block entity @ BlockPos{x=-189, y=-59, z=-195} but found not block entity block Block{minecraft:stone} at location
+[06:16:55] [Server thread/WARN] [minecraft/LevelChunk]: Tried to load a block entity for block Block{minecraft:stone} but failed at location BlockPos{x=-189, y=-59, z=-195}
+[06:16:55] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[smokeworld]'/minecraft:overworld
+[06:16:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[smokeworld]'/minecraft:the_nether
+[06:16:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[smokeworld]'/minecraft:the_end
+[06:16:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (smokeworld): All chunks are saved
+[06:16:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[06:16:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[06:16:56] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796624023536.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/BeyonderMod/BeyonderMod/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 3m 19s
+8 actionable tasks: 8 executed
+Configuration cache entry stored.
