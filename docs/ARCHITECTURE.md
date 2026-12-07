@@ -181,6 +181,10 @@ Effects are composed on the client from Beyonder's own sprites (`tools/gen_parti
 3. Keep the first Sequences modest: scale counts and sizes by `power` (0.6 at Sequence 9).
 4. Every ability already casts a magic circle (`Abilities.use`). The VFX check workflow photographs
    every kind; add the new one to `client/VfxShots`.
+5. Under an Iris shader pack light pieces can't be additive (Iris draws particles with the pack's
+   `gbuffers_textured_lit`, blending by alpha). Beyonder Shaders recognises them by their light value:
+   full block and sky light is light (faded in gamma, past Iris's alpha cut), full block light with sky
+   light 14 (`solid().bright()`: cards, paper) is a solid thing shown unshaded. See `shaderpack/shaders/lib/lit.fsh.glsl`.
 
 ### Add a message or any text
 
