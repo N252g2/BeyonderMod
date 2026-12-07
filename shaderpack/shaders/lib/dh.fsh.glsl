@@ -1,8 +1,7 @@
 // Fragment stage for Distant Horizons LODs: the same hazy sun, red moonlight and gaslight as
-// near terrain (lib/lit.fsh.glsl), without shadows (LODs lie far beyond the shadow map).
-// LODs have a depth buffer of their own, so nothing stops them painting over the real world:
-// they give way wherever a real block is already drawn (some LOD passes, like distant water,
-// come after the world's), and fade out inside the normal render distance.
+// near terrain (lib/lit.fsh.glsl), without shadows (LODs lie far beyond the shadow map). Inside
+// the normal render distance the real chunks are drawn, so LODs fade out there instead of
+// poking through them.
 #include "/lib/settings.glsl"
 #include "/lib/common.glsl"
 
@@ -11,10 +10,7 @@ uniform float frameTimeCounter;
 uniform float rainStrength;
 uniform float nightVision;
 uniform float far;
-uniform float viewWidth;
-uniform float viewHeight;
 uniform int moonPhase;
-uniform sampler2D depthtex0; // the real world's depth, not the LODs'
 
 varying vec2 lmcoord;
 varying vec4 glcolor;
@@ -22,9 +18,6 @@ varying vec3 viewPos;
 varying float NdotL;
 
 void main() {
-    // A real block is already drawn here (a wall, a roof, the ground nearby): it is in front.
-    if (texture2D(depthtex0, gl_FragCoord.xy / vec2(viewWidth, viewHeight)).r < 1.0) discard;
-
     // Hand over to the real chunks inside the vanilla render distance, with a dithered seam.
     float dist = length(viewPos);
     float handover = smoothstep(far * 0.75, far * 0.9, dist);
