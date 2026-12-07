@@ -1,11 +1,13 @@
 package io.github.n252g2.beyonder.core;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -116,6 +118,18 @@ public abstract class Ability {
             level.sendParticles(particle, p.x, p.y - 0.1, p.z, 1, 0.0, 0.0, 0.0, 0.0);
         }
         return stop;
+    }
+
+    /** A short grey line over the hotbar: why a power did nothing, or what it found. */
+    public static void notice(ServerPlayer player, String key, Object... args) {
+        Beyonders.tell(player, Component.translatable(key, args).withStyle(ChatFormatting.GRAY), true);
+    }
+
+    /** Hands an item to the player, or drops it at their feet if their pockets are full. */
+    public static void give(ServerPlayer player, ItemStack stack) {
+        if (!player.getInventory().add(stack)) {
+            player.drop(stack, false);
+        }
     }
 
     /** A puff of particles around a body. */

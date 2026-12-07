@@ -1,6 +1,7 @@
 package io.github.n252g2.beyonder.item;
 
 import io.github.n252g2.beyonder.core.Acting;
+import io.github.n252g2.beyonder.core.Bearings;
 import io.github.n252g2.beyonder.core.BeyonderData;
 import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.EquipmentRules;
@@ -112,7 +113,7 @@ public class PendulumItem extends Item {
         double surface = surfaceY(level, mx, mz, from.y);
         PacketDistributor.sendToPlayer(player, new SpiritMarkerPayload(mx, surface, mz, question, 0xFFC860));
 
-        MutableComponent message = Component.translatable("message.beyonder.pendulum.swings", compass(angle), howFar(distance));
+        MutableComponent message = Component.translatable("message.beyonder.pendulum.swings", Bearings.compass(angle), Bearings.howFar(distance));
         if (distance < 160) {
             int below = (int) Math.round(surfaceY(level, target.x, target.z, target.y) - target.y);
             if (below > 4) {
@@ -166,18 +167,6 @@ public class PendulumItem extends Item {
             }
         }
         return best == null ? null : Vec3.atCenterOf(best);
-    }
-
-    private static Component compass(double angle) {
-        // Minecraft: +x east, +z south.
-        String[] names = {"east", "south_east", "south", "south_west", "west", "north_west", "north", "north_east"};
-        int index = Math.floorMod(Math.round((float) (angle / (Math.PI / 4))), 8);
-        return Component.translatable("direction.beyonder." + names[index]);
-    }
-
-    private static Component howFar(double distance) {
-        String key = distance < 24 ? "very_close" : distance < 100 ? "nearby" : distance < 500 ? "some_way" : "far";
-        return Component.translatable("distance.beyonder." + key);
     }
 
     @Override

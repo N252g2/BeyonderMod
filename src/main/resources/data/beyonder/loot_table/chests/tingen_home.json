@@ -1,0 +1,209 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "beyonder:chests/tingen_home",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:copper_penny",
+          "weight": 20,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:silver_soli",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:paper",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:candle",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bread",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:starlit_lavender",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:dream_moss",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:oathbound_wax",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:luminous_ink",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:revolver_round",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:midnight_dew",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:writable_book",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:seer_formula",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:reader_formula",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:lawyer_formula",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:marauder_formula",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:sleepless_formula",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:spectator_formula",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:bard_formula",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:mystery_pryer_formula",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:savant_formula",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:apothecary_formula",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:arbiter_formula",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:criminal_formula",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 279
+        }
+      ]
+    }
+  ]
+}

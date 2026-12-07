@@ -3,9 +3,11 @@ package io.github.n252g2.beyonder.brewing;
 import io.github.n252g2.beyonder.item.BeyonderPotionItem;
 import io.github.n252g2.beyonder.net.BrewResultPayload;
 import io.github.n252g2.beyonder.net.BrewStartPayload;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
@@ -32,6 +34,17 @@ public final class Brewing {
     private static final long TIMEOUT_TICKS = 20L * 60 * 5;
 
     private Brewing() {}
+
+    /** Told whenever a player finishes a Beyonder potion (for pathways whose role is brewing). */
+    public interface Listener {
+        void brewed(ServerPlayer player, Formula formula, int quality);
+    }
+
+    private static final List<Listener> LISTENERS = new CopyOnWriteArrayList<>();
+
+    public static void listen(Listener listener) {
+        LISTENERS.add(listener);
+    }
 
     public static boolean isBrewing(Player player) {
         Active a = ACTIVE.get(player.getUUID());
@@ -81,6 +94,9 @@ public final class Brewing {
         }
         player.displayClientMessage(Component.translatable("message.beyonder.brew.done", BeyonderPotionItem.qualityName(q),
                 potion.getHoverName()).withStyle(ChatFormatting.GOLD), true);
+        for (Listener l : LISTENERS) {
+            l.brewed(player, formula, q);
+        }
     }
 
     public static void forget(Player player) {

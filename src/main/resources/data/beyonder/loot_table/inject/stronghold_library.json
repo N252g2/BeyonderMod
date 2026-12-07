@@ -1,0 +1,62 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:reader_formula",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:mystery_pryer_formula",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:apprentice_formula",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 8
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.3
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:luminous_ink",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.2
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:starglass_splinter",
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_sequence": "beyonder:inject/stronghold_library"
+}

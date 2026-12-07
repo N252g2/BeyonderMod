@@ -1,0 +1,62 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:secrets_suppliant_formula",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:mystery_pryer_formula",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:corpse_collector_formula",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 14
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.25
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:whisperwisp",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.15
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:grave_frost",
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_sequence": "beyonder:inject/ancient_city"
+}

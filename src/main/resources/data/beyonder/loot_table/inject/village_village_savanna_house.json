@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:planter_formula",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 27
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.12
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:living_seed",
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_sequence": "beyonder:inject/village_village_savanna_house"
+}

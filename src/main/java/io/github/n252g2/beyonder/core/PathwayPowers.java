@@ -1,5 +1,6 @@
 package io.github.n252g2.beyonder.core;
 
+import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -12,4 +13,17 @@ public interface PathwayPowers {
 
     /** Right after a player becomes a Beyonder of this pathway or advances to a new Sequence of it. */
     default void onReach(ServerPlayer player, BeyonderData data) {}
+
+    /**
+     * The attribute bonuses this player has now (see {@link Traits}). Asked once a second, so a
+     * trait may depend on the moment (stronger at night).
+     */
+    default List<Traits.Trait> traits(ServerPlayer player, BeyonderData data) {
+        return List.of();
+    }
+
+    /** How fast Spirituality comes back for this player, as a factor of the usual rate. */
+    default float regenFactor(BeyonderData data) {
+        return 1.0F;
+    }
 }

@@ -375,7 +375,7 @@ def crimson_spore():
 
 # ---------------------------------------------------------------- formulas
 
-def formula(name, wax):
+def formula(name, wax=None):
     cv = Canvas()
     out = dark(PAPER[0], 0.6)
     rnd = random.Random(len(name))
@@ -411,7 +411,7 @@ def formula(name, wax):
     for a in range(0, 360, 30):
         cv.put(int(21 + math.cos(math.radians(a)) * 2.5), int(18 + math.sin(math.radians(a)) * 2.5), (120, 40, 40), 200)
     # the wax seal, with a ribbon tail
-    pal = WAX[name.split("_")[0]]
+    pal = wax or WAX[name.split("_")[0]]
     ellipsoid(cv, 13, 25, 4.2, 3.8, pal, dark(pal[0], 0.6))
     for i in range(4):
         cv.put(11 - i // 2, 28 + i // 2, pal[1])
@@ -504,7 +504,7 @@ def round_icon(name, tip_pal):
 
 # ---------------------------------------------------------------- potions and the pendulum
 
-def potion(name, liquid, shape):
+def potion(name, liquid, shape, wax=None):
     cv = Canvas()
     glow = liquid[3]
     cv.glow(16, 20, 15, glow, 60)
@@ -521,6 +521,17 @@ def potion(name, liquid, shape):
             return False
         neck = (13, 19, 3, 12)
         surface = 16
+    elif shape == "squat":    # a wide flask, low on the table
+        body = lambda x, y: ((x + 0.5 - 16) / 12.0) ** 2 + ((y + 0.5 - 22.5) / 7.5) ** 2 <= 1
+        neck = (13, 19, 7, 16)
+        surface = 20
+    elif shape == "vial":     # a slender vial with a rounded foot
+        def body(x, y):
+            if 9 <= y <= 25:
+                return abs(x + 0.5 - 16) <= 5.0
+            return ((x + 0.5 - 16) / 5.0) ** 2 + ((y + 0.5 - 25) / 4.5) ** 2 <= 1
+        neck = (14, 18, 4, 9)
+        surface = 13
     else:                     # Magician: a faceted vial
         def body(x, y):
             if 10 <= y <= 29:
@@ -550,7 +561,7 @@ def potion(name, liquid, shape):
     for y in range(y0 - 3, y0 + 1):
         for x in range(x0 + 1, x1 - 1):
             cv.put(x, y, WOOD[3 if x == x0 + 1 else 2], outline=dark(WOOD[0], 0.6))
-    wax = WAX["clown"]
+    wax = wax or WAX["clown"]
     for x in range(x0, x1):
         cv.put(x, y0 + 1, wax[2], outline=dark(wax[0], 0.6))
         cv.put(x, y0 + 2, wax[1], outline=dark(wax[0], 0.6))
@@ -595,6 +606,514 @@ def pendulum():
     cv.save("spirit_pendulum")
 
 
+# ---------------------------------------------------------------- Sequence 9 ingredients of the other pathways
+
+def ramp_from(hexstr):
+    """A five-step ramp (dark to light) around one colour."""
+    c = hexc(hexstr)
+    mix = lambda k: tuple(int(v * k) for v in c)
+    light = tuple(int(v + (255 - v) * 0.55) for v in c)
+    return [mix(0.28), mix(0.5), mix(0.75), c, light]
+
+
+def mound(cv, cx, top, bottom, half_width, pal, out):
+    """A heap of powder, shaded as a dome."""
+    for y in range(top, bottom + 1):
+        for x in range(N):
+            h = (bottom - y) / float(bottom - top)
+            half = half_width * (1 - h) + 1
+            dx = (x + 0.5 - cx) / half
+            if abs(dx) <= 1:
+                cv.put(x, y, pal[shade_index((dx * 0.8, -0.6, 0.5), pal, 0.35, False, (x, y))], outline=out)
+
+
+def teardrop(cv, cx, cy, r, pal, out):
+    """A drop: round below, pointed above."""
+    for y in range(N):
+        for x in range(N):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            inside_round = dx * dx + dy * dy <= r * r
+            inside_tip = -r * 2.2 <= dy <= 0 and abs(dx) <= r * (1 + dy / (r * 2.2))
+            if inside_round or inside_tip:
+                n = (dx / (r * 1.2), dy / (r * 2.0), 0.6)
+                cv.put(x, y, pal[shade_index(n, pal, 0.35, True, (x, y))], outline=out)
+
+
+def threshold_dust():
+    pal = ramp("1c4a52", "2c7480", "48a6b0", "7ed6dc", "d0fbff")
+    cv = Canvas()
+    cv.glow(16, 14, 15, (120, 230, 240), 70)
+    # a doorway of light standing in the dust
+    for y in range(3, 18):
+        for x in range(11, 22):
+            if y >= 8 or (x + 0.5 - 16.5) ** 2 + (y + 0.5 - 8) ** 2 <= 30:
+                edge = x in (11, 21) or (y < 8 and (x + 0.5 - 16.5) ** 2 + (y + 0.5 - 8) ** 2 > 18)
+                cv.put(x, y, (230, 255, 255), 210 if edge else 90)
+    mound(cv, 16, 17, 28, 13, pal, dark(pal[0], 0.6))
+    rnd = random.Random(21)
+    for _ in range(16):
+        x, y = rnd.randint(5, 27), rnd.randint(18, 27)
+        if cv.px[y][x] is not None and cv.px[y][x][3] >= 200:
+            cv.put(x, y, pal[4])
+    cv.outline()
+    sparkle(cv, 7, 9, (230, 255, 255), big=True)
+    sparkle(cv, 26, 12, (200, 245, 250))
+    cv.save("threshold_dust")
+
+
+def glimmer_mite():
+    pal = ramp("2c2a3c", "4c4866", "7a74a0", "aaa4d0", "eceaff")
+    out = dark(pal[0], 0.6)
+    cv = Canvas()
+    cv.glow(16, 16, 14, (200, 190, 255), 50)
+    segs = [(24, 8, 3.6), (20.5, 11.5, 4.2), (17, 15, 4.6), (13.5, 18.5, 4.4), (10.3, 21.7, 3.8), (7.5, 24.5, 3.0), (5.3, 26.7, 2.2)]
+    for i, (x, y, r) in enumerate(segs):  # legs first, so the body sits over them
+        if 1 <= i <= 4:
+            line(cv, x - 2, y + 2, x - 5, y + 6, pal[1], outline=out)
+            line(cv, x + 2, y - 2, x + 6, y - 4, pal[1], outline=out)
+    for (x, y, r) in reversed(segs):
+        ellipsoid(cv, x, y, r, r * 0.85, pal, out)
+        # a dark seam where this plate meets the one in front of it
+        for k in range(-3, 4):
+            px, py = x + 0.7 * r + k * 0.7, y - 0.7 * r + k * 0.7
+            if 0 <= int(py) < N and 0 <= int(px) < N and cv.px[int(py)][int(px)] is not None:
+                cv.put(int(px), int(py), pal[0])
+    line(cv, 26, 6, 29, 2, pal[2], outline=out)
+    line(cv, 27, 7, 31, 6, pal[2], outline=out)
+    cv.outline()
+    sparkle(cv, 22, 7, (255, 255, 255))
+    sparkle(cv, 15, 13, (255, 255, 255))
+    cv.save("glimmer_mite")
+
+
+def unblinking_eye():
+    cv = Canvas()
+    cv.glow(16, 16, 16, (255, 190, 80), 50)
+    flesh = ramp("3a4a3e", "5a7060", "86a08a", "b2c8b0", "dce8d6")
+    # the spines a guardian's eye grows round it
+    for a in range(0, 360, 45):
+        r0, r1 = 10.5, 14.5
+        x0, y0 = 16 + math.cos(math.radians(a)) * r0, 16 + math.sin(math.radians(a)) * r0
+        x1, y1 = 16 + math.cos(math.radians(a)) * r1, 16 + math.sin(math.radians(a)) * r1
+        line(cv, x0, y0, x1, y1, (226, 150, 70), outline=(90, 50, 20))
+    ellipsoid(cv, 16, 16, 11.5, 11, flesh, dark(flesh[0], 0.5))
+    iris = ramp("4a2a0a", "7a4a14", "b07a20", "e0b040", "fff0a0")
+    for y in range(N):
+        for x in range(N):
+            d = math.hypot(x + 0.5 - 16, y + 0.5 - 16)
+            if d <= 7:
+                k = int((1.0 - d / 7) * 3.6) + (1 if int(math.atan2(y - 16, x - 16) * 5) % 2 == 0 else 0)
+                cv.put(x, y, iris[max(0, min(4, k))])
+            if d <= 2.6:
+                cv.put(x, y, (12, 8, 6))
+    cv.put(13, 12, (255, 255, 255))
+    cv.put(14, 12, (255, 250, 230))
+    cv.outline()
+    cv.save("unblinking_eye")
+
+
+def petal(name, pal, glow, seed):
+    cv = Canvas()
+    cv.glow(16, 16, 15, glow, 70)
+    out = dark(pal[0], 0.6)
+    rnd = random.Random(seed)
+    # two petals: a big one and a smaller one behind it
+    for (cx, cy, length, width, angle) in ((11, 21, 9, 4.5, -0.9), (17, 18, 12, 6.0, -0.7)):
+        ca, sa = math.cos(angle), math.sin(angle)
+        for y in range(N):
+            for x in range(N):
+                dx, dy = x + 0.5 - cx, y + 0.5 - cy
+                u = dx * ca + dy * sa          # along the petal
+                v = -dx * sa + dy * ca         # across it
+                if 0 <= u <= length:
+                    half = width * math.sin(math.pi * (u / length) ** 0.8)
+                    if abs(v) <= half:
+                        n = (-0.3 + v / (half + 0.5) * 0.5, -0.5, 0.75)
+                        k = shade_index(n, pal, 0.4, False, (x, y))
+                        if abs(v) < 0.6 and u > 1:
+                            k = max(0, k - 1)   # the vein down the middle
+                        cv.put(x, y, pal[k], outline=out)
+    cv.outline()
+    for _ in range(3):
+        sparkle(cv, rnd.randint(5, 27), rnd.randint(3, 12), pal[4])
+    cv.save(name)
+
+
+def storm_pearl():
+    pal = ramp("1a2a40", "2e4a6c", "50749c", "88aed0", "e0f0ff")
+    cv = Canvas()
+    cv.glow(16, 17, 15, (140, 190, 255), 70)
+    ellipsoid(cv, 16, 17, 9, 9, pal, dark(pal[0], 0.6), ambient=0.3)
+    # a lightning thread caught inside
+    bolt = [(19, 10), (15, 16), (18, 17), (13, 24)]
+    for (a, b) in zip(bolt, bolt[1:]):
+        line(cv, a[0], a[1], b[0], b[1], (255, 250, 200), 230)
+    cv.outline()
+    sparkle(cv, 12, 12, (255, 255, 255), big=True)
+    sparkle(cv, 26, 6, (220, 235, 255))
+    cv.save("storm_pearl")
+
+
+def luminous_ink():
+    cv = Canvas()
+    cv.glow(15, 22, 13, (80, 255, 220), 80)
+    jar = ramp("101820", "1c2a36", "2c4252", "486478", "7a98aa")
+    out = dark(jar[0], 0.5)
+    ink = ramp("0a4a40", "10786a", "20b09a", "60e8cc", "c8fff2")
+    for y in range(15, 29):
+        for x in range(N):
+            dx = (x + 0.5 - 15) / 8.5
+            if abs(dx) <= 1 - max(0, y - 26) * 0.1:
+                n = (dx, 0.1, math.sqrt(max(0.0, 1 - dx * dx)))
+                if y >= 19:
+                    cv.put(x, y, ink[shade_index(n, ink, 0.45, False, (x, y))], outline=out)
+                else:
+                    cv.put(x, y, jar[shade_index(n, jar, 0.4, True, (x, y))], outline=out)
+    for x in range(11, 20):  # the rim
+        cv.put(x, 14, jar[3], outline=out)
+    # a quill standing in it
+    vane = ramp("8a8a90", "b0b0b8", "d4d4dc", "eeeef4", "ffffff")
+    line(cv, 16, 17, 27, 2, (60, 50, 40), outline=(30, 24, 20))
+    for i in range(12):
+        t = i / 11
+        x, y = 18 + t * 9, 14 - t * 12
+        w = 2.5 * math.sin(math.pi * t)
+        for k in range(int(w) + 1):
+            cv.put(int(x - k), int(y - k * 0.3), vane[2 + (k == 0)], outline=dark(vane[0], 0.6))
+            cv.put(int(x + k), int(y + k * 0.3), vane[3], outline=dark(vane[0], 0.6))
+    cv.outline()
+    for (x, y) in ((12, 21), (17, 24)):
+        cv.put(x, y, ink[4])
+    cv.save("luminous_ink")
+
+
+def whisperwisp():
+    pal = ramp("2a0e1c", "4e1a34", "803052", "b8607e", "f0c0d4")
+    cv = Canvas()
+    cv.glow(15, 17, 15, (220, 110, 160), 80)
+    # a curling tail, thinning as it goes
+    for i in range(40):
+        t = i / 39
+        x = 15 + math.sin(t * 6.5) * 6 * t + t * 8
+        y = 20 - t * 18
+        r = 3.6 * (1 - t) + 0.6
+        ellipsoid(cv, x, y, r, r, pal, dark(pal[0], 0.6), spec=False, ambient=0.5)
+    ellipsoid(cv, 14, 21, 6.5, 6.5, pal, dark(pal[0], 0.6), ambient=0.45)
+    # a mouth that keeps murmuring
+    for (x, y) in ((11, 20), (16, 20), (13, 23), (14, 23)):
+        cv.put(x, y, dark(pal[0], 0.6))
+    cv.outline()
+    sparkle(cv, 6, 8, (255, 210, 230))
+    sparkle(cv, 26, 24, (255, 210, 230))
+    cv.save("whisperwisp")
+
+
+def midnight_dew():
+    pal = ramp("0e1030", "1c2260", "343c9c", "6672d8", "c4ccff")
+    cv = Canvas()
+    cv.glow(16, 18, 15, (110, 120, 255), 70)
+    out = dark(pal[0], 0.6)
+    teardrop(cv, 11, 22, 5.0, pal, out)
+    teardrop(cv, 22, 19, 4.0, pal, out)
+    teardrop(cv, 18, 9, 2.8, pal, out)
+    cv.outline()
+    for (x, y) in ((9, 20), (21, 17), (17, 8)):
+        cv.put(x, y, (255, 255, 255))
+    sparkle(cv, 6, 7, (220, 225, 255), big=True)
+    sparkle(cv, 27, 9, (200, 205, 255))
+    cv.save("midnight_dew")
+
+
+def grave_frost():
+    bone = ramp("6a6458", "948c7c", "bcb4a2", "dcd6c6", "f6f2ea")
+    ice = ramp("2a4a5a", "4a7c90", "7ab4c8", "b4e2ee", "f0ffff")
+    cv = Canvas()
+    cv.glow(16, 16, 15, (170, 230, 255), 60)
+    outb = dark(bone[0], 0.6)
+    # a bone: a shaft with knobbed ends, lying across
+    line(cv, 8, 24, 24, 8, bone[2], outline=outb, width=3)
+    for (x, y) in ((6, 24), (8, 26), (24, 6), (26, 8)):
+        ellipsoid(cv, x, y, 2.6, 2.6, bone, outb, spec=False)
+    # rime crystals growing on it
+    outi = dark(ice[0], 0.6)
+    for (cx, cy, h) in ((13, 17, 8), (19, 13, 6), (10, 21, 5), (22, 11, 4)):
+        pts = [(cx - 1.6, cy), (cx, cy - h), (cx + 1.6, cy)]
+        polygon_fill(cv, pts, ice, outi, lambda x, y: (-0.5, -0.5, 0.7))
+    cv.outline()
+    sparkle(cv, 13, 9, (255, 255, 255), big=True)
+    sparkle(cv, 25, 18, (230, 250, 255))
+    cv.save("grave_frost")
+
+
+def champion_sinew():
+    pal = ramp("3a1010", "6a2018", "984030", "c87050", "f0b090")
+    cv = Canvas()
+    out = dark(pal[0], 0.6)
+    # a thick twisted cord in a loose S, its strands spiralling round it
+    pts = []
+    for i in range(120):
+        t = i / 119
+        pts.append((5 + t * 22, 16 + math.sin(t * math.pi * 1.6 + 0.3) * 8))
+    for i, (x, y) in enumerate(pts):
+        ellipsoid(cv, x, y, 3.0, 3.0, pal, out, spec=False, ambient=0.4)
+    for i, (x, y) in enumerate(pts):  # the twist: dark diagonal grooves every few pixels
+        if i % 9 == 0 and 0 < i < 118:
+            dx, dy = pts[i + 1][0] - x, pts[i + 1][1] - y
+            l = math.hypot(dx, dy) or 1
+            nx, ny = -dy / l, dx / l
+            for k in (-2, -1, 0, 1, 2):
+                cv.put(int(round(x + nx * k + dx / l * k * 0.6)), int(round(y + ny * k + dy / l * k * 0.6)), pal[1])
+    cv.outline()
+    for i in (20, 60, 100):  # glints along the top of the cord
+        cv.put(int(pts[i][0]), int(pts[i][1] - 2), pal[4])
+    # frayed ends
+    for (x, y) in ((3, 12), (2, 14), (3, 16), (29, 21), (30, 19), (29, 23)):
+        cv.put(x, y, pal[3], outline=out)
+    cv.save("champion_sinew")
+
+
+def widow_venom():
+    venom = ramp("1a2a0a", "2e5a14", "4c8c20", "80c840", "d8ff9a")
+    potion("widow_venom", venom, "vial", ramp("1a0a1e", "34143c", "54205e", "7c3a8a", "b070c0"))
+
+
+def felons_blood():
+    pal = ramp("2a0406", "500a0e", "86141a", "c02a2a", "ff8a80")
+    cv = Canvas()
+    cv.glow(16, 20, 14, (220, 40, 40), 70)
+    teardrop(cv, 16, 21, 7.5, pal, dark(pal[0], 0.6))
+    cv.outline()
+    cv.put(13, 18, (255, 220, 210))
+    cv.put(13, 19, (255, 180, 170))
+    for (x, y) in ((7, 29), (25, 28), (27, 29)):
+        cv.put(x, y, pal[2])
+    cv.save("felons_blood")
+
+
+def quarry_heart():
+    pal = ramp("2a0608", "5a1016", "901e24", "c8403c", "f89a88")
+    cv = Canvas()
+    cv.glow(16, 17, 14, (255, 80, 60), 50)
+    out = dark(pal[0], 0.6)
+    ellipsoid(cv, 12, 13, 6, 6, pal, out, ambient=0.35)
+    ellipsoid(cv, 20, 13, 6, 6, pal, out, ambient=0.35)
+    pts = [(6.3, 15), (25.7, 15), (16, 28)]
+    polygon_fill(cv, pts, pal, out, lambda x, y: ((x - 16) / 14.0, 0.3, 0.8))
+    # vessels on top
+    for (x0, y0, x1, y1) in ((14, 8, 13, 3), (18, 8, 20, 3)):
+        line(cv, x0, y0, x1, y1, pal[1], outline=out, width=2)
+    cv.outline()
+    cv.put(10, 10, (255, 210, 200))
+    cv.put(11, 10, (255, 180, 170))
+    cv.save("quarry_heart")
+
+
+def starglass_splinter():
+    pal = ramp("221040", "3e2470", "6644a8", "a07ad8", "e8dcff")
+    cv = Canvas()
+    cv.glow(16, 16, 16, (180, 140, 255), 70)
+    out = dark(pal[0], 0.6)
+    shards = [([(10, 28), (13, 6), (18, 4), (19, 28)], (-0.5, -0.4, 0.75)),
+              ([(17, 28), (23, 12), (26, 14), (24, 28)], (0.5, -0.2, 0.8)),
+              ([(6, 28), (5, 18), (9, 16), (11, 28)], (-0.6, 0.2, 0.75))]
+    for pts, n in shards:
+        polygon_fill(cv, pts, pal, out, lambda x, y, n=n: n)
+    for i in range(18):  # the bright edge of the main facet
+        cv.put(15, 7 + i, pal[4], 200)
+    cv.outline()
+    sparkle(cv, 17, 8, (255, 255, 255), big=True)
+    sparkle(cv, 27, 6, (230, 220, 255))
+    sparkle(cv, 6, 10, (230, 220, 255))
+    cv.save("starglass_splinter")
+
+
+def thinking_copper():
+    pal = ramp("4a2010", "7a3a1c", "b05c2c", "d88a50", "ffc89a")
+    cv = Canvas()
+    out = dark(pal[0], 0.6)
+    for (x, y, rx, ry) in ((15, 19, 9, 7), (10, 21, 5, 4), (21, 17, 5, 5), (16, 14, 5, 4)):
+        ellipsoid(cv, x, y, rx, ry, pal, out)
+    rnd = random.Random(31)
+    for _ in range(7):  # verdigris spots
+        x, y = rnd.randint(8, 24), rnd.randint(13, 25)
+        if cv.px[y][x] is not None:
+            cv.put(x, y, (90, 180, 150))
+    cv.outline()
+    # a strange current crackling off it
+    for path in (((22, 10), (25, 7), (24, 5), (28, 2)), ((8, 14), (5, 11), (7, 9), (3, 6)), ((25, 22), (29, 23), (28, 26))):
+        for (a, b) in zip(path, path[1:]):
+            line(cv, a[0], a[1], b[0], b[1], (140, 220, 255), 230)
+    sparkle(cv, 28, 2, (220, 245, 255))
+    cv.save("thinking_copper")
+
+
+def fortune_clover():
+    leaf = ramp("143a14", "1e5a1e", "2e862c", "52b844", "a8ec88")
+    cv = Canvas()
+    cv.glow(16, 14, 14, (180, 255, 120), 50)
+    out = dark(leaf[0], 0.6)
+    line(cv, 16, 16, 20, 30, leaf[1], outline=out, width=2)
+    for a in (0, 90, 180, 270):
+        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+        # a heart-shaped leaf: two lobes out at the edge, narrowing to a point at the middle
+        for y in range(N):
+            for x in range(N):
+                dx, dy = x + 0.5 - 16, y + 0.5 - 14
+                u = dx * ca + dy * sa
+                v = -dx * sa + dy * ca
+                if u < 0.8:
+                    continue
+                lobe = min(math.hypot(u - 7.0, v - 2.6), math.hypot(u - 7.0, v + 2.6)) <= 3.4
+                wedge = u <= 7.5 and abs(v) <= (u - 0.8) * 0.75
+                if lobe or wedge:
+                    n = (-0.3 + v * 0.08, -0.4 + (u - 6) * 0.05, 0.8)
+                    k = shade_index(n, leaf, 0.4, False, (x, y))
+                    if abs(v) < 0.6:
+                        k = max(0, k - 1)  # the crease down each leaf
+                    cv.put(x, y, leaf[k], outline=out)
+    cv.outline()
+    for a in (0, 90, 180, 270):  # pale chevrons on the leaves
+        cv.put(int(16 + math.cos(math.radians(a)) * 6), int(14 + math.sin(math.radians(a)) * 6), leaf[4])
+    sparkle(cv, 27, 4, (255, 240, 140), big=True)
+    sparkle(cv, 5, 25, (255, 240, 140))
+    cv.save("fortune_clover")
+
+
+def living_seed():
+    husk = ramp("3a2410", "5c3a1a", "86582a", "b08046", "dcb47a")
+    leaf = ramp("143a14", "1e5a1e", "2e862c", "52b844", "a8ec88")
+    cv = Canvas()
+    cv.glow(16, 18, 14, (160, 255, 120), 45)
+    ellipsoid(cv, 15, 22, 7, 5.5, husk, dark(husk[0], 0.6))
+    out = dark(leaf[0], 0.6)
+    line(cv, 16, 18, 17, 9, leaf[2], outline=out, width=2)
+    for (cx, cy, rx, ry) in ((12, 9, 4.5, 2.5), (21, 7, 4.5, 2.5)):
+        ellipsoid(cv, cx, cy, rx, ry, leaf, out, spec=False)
+    cv.outline()
+    for (x, y) in ((12, 20), (13, 19)):
+        cv.put(x, y, husk[4])
+    sparkle(cv, 25, 15, (220, 255, 200))
+    cv.save("living_seed")
+
+
+def rusted_shackle():
+    rust = ramp("2a1408", "4e2810", "7a4018", "a86a3a", "d8a070")
+    cv = Canvas()
+    out = dark(rust[0], 0.5)
+    # the cuff: a thick ring seen at an angle
+    for y in range(N):
+        for x in range(N):
+            dx, dy = (x + 0.5 - 13) / 9.5, (y + 0.5 - 17) / 8.0
+            d = math.sqrt(dx * dx + dy * dy)
+            if 0.62 <= d <= 1.0:
+                tube = (d - 0.81) / 0.19
+                n = (dx * 0.6, dy * 0.6 + tube * 0.3, 0.7)
+                cv.put(x, y, rust[shade_index(n, rust, 0.35, True, (x, y))], outline=out)
+    # a few chain links hanging off it
+    for i, (cx, cy) in enumerate(((22, 18), (25, 22), (27, 27))):
+        rx, ry = (2.2, 1.4) if i % 2 == 0 else (1.4, 2.2)
+        for y in range(N):
+            for x in range(N):
+                d = math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry)
+                if 0.45 <= d <= 1.15:
+                    cv.put(x, y, rust[2 if d < 0.8 else 3], outline=out)
+    cv.outline()
+    rnd = random.Random(41)
+    for _ in range(10):
+        x, y = rnd.randint(3, 28), rnd.randint(8, 28)
+        if cv.px[y][x] is not None and cv.px[y][x][3] >= 200:
+            cv.put(x, y, (150, 70, 30))
+    cv.save("rusted_shackle")
+
+
+def oathbound_wax():
+    wax = ramp("0c0a10", "1e1a26", "342c40", "52466a", "8a7aa8")
+    gold = ramp("5a3c10", "8a6018", "c08e28", "e8bc48", "fff0a0")
+    cv = Canvas()
+    out = (6, 4, 8)
+    # a blob of black sealing wax with a ragged edge
+    rnd = random.Random(51)
+    radius = [10.5 + rnd.uniform(-1.2, 1.2) for _ in range(16)]
+    for y in range(N):
+        for x in range(N):
+            dx, dy = x + 0.5 - 16, y + 0.5 - 16
+            a = (math.atan2(dy, dx) + math.pi) / math.tau * 16
+            r = radius[int(a) % 16] * (1 - (a % 1)) + radius[(int(a) + 1) % 16] * (a % 1)
+            d = math.hypot(dx, dy)
+            if d <= r:
+                n = (dx / r * 0.7, dy / r * 0.7, 0.7)
+                cv.put(x, y, wax[shade_index(n, wax, 0.3, True, (x, y))], outline=out)
+    # the pressed seal: a ring and a crown in tarnished gold
+    for a in range(0, 360, 10):
+        cv.put(int(16 + math.cos(math.radians(a)) * 6.5), int(16 + math.sin(math.radians(a)) * 6.5), gold[2])
+    crown = [(12, 18), (12, 13), (14, 15), (16, 12), (18, 15), (20, 13), (20, 18)]
+    polygon_fill(cv, crown, gold, dark(gold[0], 0.5), lambda x, y: (-0.4, -0.5, 0.7))
+    cv.outline()
+    cv.put(16, 12, gold[4])
+    cv.save("oathbound_wax")
+
+
+def trial_wind():
+    pal = ramp("2a4a5a", "4a7a8e", "7ab0c4", "b8e2ee", "f4ffff")
+    cv = Canvas()
+    cv.glow(16, 16, 14, (170, 230, 255), 45)
+    out = dark(pal[0], 0.6)
+    # three thin gusts winding into a spiral, each fading as it leaves the eye
+    for k in range(3):
+        for i in range(90):
+            t = i / 89
+            a = t * math.tau * 0.9 + k * math.tau / 3
+            r = 2.5 + t * 11
+            x = 16 + math.cos(a) * r
+            y = 16 + math.sin(a) * r * 0.8
+            cv.put(int(x), int(y), pal[3 if t < 0.6 else 2], outline=out)
+            if t < 0.7:
+                cv.put(int(x + 0.6), int(y + 0.6), pal[4 if t < 0.3 else 3], outline=out)
+    ellipsoid(cv, 16, 16, 2.6, 2.6, pal, out)
+    cv.outline()
+    sparkle(cv, 16, 16, (255, 255, 255))
+    sparkle(cv, 27, 5, (230, 250, 255))
+    cv.save("trial_wind")
+
+
+PATHWAY_COLOURS = {
+    "apprentice": "6FE0E8", "marauder": "A59BC2", "spectator": "E58FD0", "bard": "FFD24A", "sailor": "2F7FC8",
+    "reader": "EDE8D6", "secrets_suppliant": "A2445E", "sleepless": "5A5FC8", "corpse_collector": "B4C7C2",
+    "warrior": "D98E3F", "assassin": "C44FA0", "hunter": "E5532E", "mystery_pryer": "9468D6", "savant": "4CB8A0",
+    "monster": "9BD64C", "planter": "4FA846", "apothecary": "E07A9A", "criminal": "B3262E", "prisoner": "A86A4A",
+    "lawyer": "B8A26A", "arbiter": "5FB0E8",
+}
+SHAPES = ["round", "tall", "facet", "squat", "vial"]
+
+
+def sequence_nine():
+    threshold_dust()
+    glimmer_mite()
+    unblinking_eye()
+    petal("noonbloom_petal", ramp("6a4a08", "a07410", "d8a820", "f8d050", "fff4b0"), (255, 220, 90), 61)
+    petal("moonpetal", ramp("4a3440", "7a5a6a", "b08ca0", "dcc0cc", "fff4f8"), (255, 190, 220), 62)
+    storm_pearl()
+    luminous_ink()
+    whisperwisp()
+    midnight_dew()
+    grave_frost()
+    champion_sinew()
+    widow_venom()
+    felons_blood()
+    quarry_heart()
+    starglass_splinter()
+    thinking_copper()
+    fortune_clover()
+    living_seed()
+    rusted_shackle()
+    oathbound_wax()
+    trial_wind()
+    for i, (pathway, colour) in enumerate(PATHWAY_COLOURS.items()):
+        pal = ramp_from(colour)
+        formula(pathway + "_formula", pal)
+        potion(pathway + "_potion", pal, SHAPES[i % len(SHAPES)], pal)
+
+
 def main():
     starlit_lavender()
     dream_moss()
@@ -614,6 +1133,7 @@ def main():
     potion("clown_potion", ramp("4a0c14", "7c1822", "b02a32", "e04a48", "ff9a88"), "tall")
     potion("magician_potion", ramp("2a0e4a", "481e7a", "6c34b0", "9a5ad8", "dcb8ff"), "facet")
     pendulum()
+    sequence_nine()
     print("32px item icons written")
 
 

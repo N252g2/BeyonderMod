@@ -1,10 +1,13 @@
 package io.github.n252g2.beyonder.server.city;
 
 import com.mojang.logging.LogUtils;
+import io.github.n252g2.beyonder.Beyonder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.MobSpawnType;
@@ -13,12 +16,14 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
@@ -27,7 +32,8 @@ import org.slf4j.Logger;
  * Places a city into the overworld a slice at a time, so the server keeps ticking. Progress is saved with the
  * world, so a restart carries on where it stopped. Pass 1 lays every block (and clears what is above), pass 2
  * pours the water and lets stairs, fences, panes and walls join up, pass 3 eases the land around the city into
- * the surrounding ground, pass 4 writes the signs and sets the spawn.
+ * the surrounding ground, pass 4 writes the signs and sets the spawn. Pass 2 also stocks some of the city's chests
+ * and barrels with Tingen's loot tables; a city built before that existed gets a stocking-only pass once.
  * Natural monster spawns are refused in the streets of a finished city (the sewers below are left to them).
  */
 public final class CityBuilder extends SavedData {
@@ -39,7 +45,13 @@ public final class CityBuilder extends SavedData {
 
     String city = "tingen";
     boolean active;
-    int phase;              // 1 blocks, 2 water and shapes, 3 border, 4 signs, 5 done
+    int phase;              // 1 blocks, 2 water, shapes and stocking, 3 border, 4 signs, 5 done, 6 stocking only
+    static final int STOCK = 6;
+    /** Version of the stocking rules this city's containers have had (0: never stocked). */
+    static final int STOCK_VERSION = 1;
+    int stocked;
+    static final ResourceKey<LootTable> HOME = ResourceKey.create(Registries.LOOT_TABLE, Beyonder.id("chests/tingen_home"));
+    static final ResourceKey<LootTable> PANTRY = ResourceKey.create(Registries.LOOT_TABLE, Beyonder.id("chests/tingen_pantry"));
     /** Width of the ring of land outside the city that is eased into the surrounding ground. */
     static final int BORDER = 32;
     int chunk;
@@ -72,6 +84,7 @@ public final class CityBuilder extends SavedData {
         b.oz = tag.getInt("oz");
         b.built = tag.getBoolean("built");
         b.placed = tag.getLong("placed");
+        b.stocked = tag.getInt("stocked");
         return b;
     }
 
@@ -87,6 +100,7 @@ public final class CityBuilder extends SavedData {
         tag.putInt("oz", oz);
         tag.putBoolean("built", built);
         tag.putLong("placed", placed);
+        tag.putInt("stocked", stocked);
         return tag;
     }
 
@@ -115,7 +129,8 @@ public final class CityBuilder extends SavedData {
                 return built ? Component.translatable("command.beyonder.city.built", c.name, oy + c.street)
                         : Component.translatable("command.beyonder.city.idle");
             }
-            Component what = Component.translatable("command.beyonder.city.phase." + Math.min(phase, 4));
+            Component what = Component.translatable(phase == STOCK ? "command.beyonder.city.phase.stock"
+                    : "command.beyonder.city.phase." + Math.min(phase, 4));
             if (phase == 3) {
                 long ring = (long) (c.w + 2 * BORDER) * (c.d + 2 * BORDER);
                 return Component.translatable("command.beyonder.city.progress", c.name, what, (int) (chunk * 100L / ring));
@@ -150,7 +165,15 @@ public final class CityBuilder extends SavedData {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         BlockState air = Blocks.AIR.defaultBlockState();
         while (System.nanoTime() < deadline) {
-            if (phase >= 4) {
+            if (phase == STOCK && chunk >= total) {
+                active = false;
+                phase = 5;
+                stocked = STOCK_VERSION;
+                setDirty();
+                LOG.info("City {}: chests and barrels stocked", c.name);
+                return;
+            }
+            if (phase >= 4 && phase != STOCK) {
                 finish(server, level, c);
                 return;
             }
@@ -216,6 +239,8 @@ public final class CityBuilder extends SavedData {
                         level.setBlock(pos, want, FLAGS);
                         placed++;
                     }
+                } else if (phase == STOCK) {
+                    stock(level, pos, c.palette[id]);
                 } else if (c.fluid[id]) {
                     if (lc.getBlockState(pos) != c.palette[id]) {
                         level.setBlock(pos, c.palette[id], Block.UPDATE_CLIENTS);
@@ -228,6 +253,9 @@ public final class CityBuilder extends SavedData {
                         level.setBlock(pos, shaped, FLAGS);
                     }
                 }
+                if (phase == 2 && !c.fluid[id]) {
+                    stock(level, pos, c.palette[id]);
+                }
                 if ((++checked & 255) == 0 && System.nanoTime() >= deadline) {
                     setDirty();
                     return;
@@ -236,6 +264,28 @@ public final class CityBuilder extends SavedData {
             chunk++;
             voxel = 0;
             setDirty();
+        }
+    }
+
+    /**
+     * Gives a city chest or barrel one of Tingen's loot tables: about half the chests (homes and offices) and a
+     * third of the barrels (kitchens, shops and stores). Which ones is fixed by position, and a container that
+     * already holds something or already has a table is left alone.
+     */
+    static void stock(ServerLevel level, BlockPos pos, BlockState state) {
+        boolean chest = state.is(Blocks.CHEST);
+        if (!chest && !state.is(Blocks.BARREL)) {
+            return;
+        }
+        long seed = pos.asLong() * 0x9E3779B97F4A7C15L;
+        int roll = (int) Math.floorMod(seed >>> 40, 100L);
+        if (roll >= (chest ? 50 : 33)) {
+            return;
+        }
+        if (level.getBlockEntity(pos) instanceof RandomizableContainerBlockEntity box && box.getLootTable() == null
+                && box.isEmpty()) {
+            box.setLootTable(chest ? HOME : PANTRY, seed);
+            box.setChanged();
         }
     }
 
@@ -314,6 +364,7 @@ public final class CityBuilder extends SavedData {
         active = false;
         built = true;
         phase = 5;
+        stocked = STOCK_VERSION;
         setDirty();
         LOG.info("City {} finished: {} blocks placed", c.name, placed);
         if (CITY_TEST) {
@@ -346,6 +397,15 @@ public final class CityBuilder extends SavedData {
     public static void onServerStarted(net.neoforged.neoforge.event.server.ServerStartedEvent event) {
         MinecraftServer server = event.getServer();
         CityBuilder b = get(server);
+        if (b.built && !b.active && b.stocked < STOCK_VERSION) {
+            b.active = true;
+            b.phase = STOCK;
+            b.chunk = 0;
+            b.voxel = 0;
+            b.dataChunk = -1;
+            b.setDirty();
+            LOG.info("City {}: stocking its chests and barrels", b.city);
+        }
         if (CITY_TEST && !b.built && !b.active) {
             try {
                 b.start(server, "tingen", 0, CityCommand.defaultStreetY(server.overworld()), 0);
@@ -375,7 +435,7 @@ public final class CityBuilder extends SavedData {
     }
 
     public void resume() {
-        if (phase >= 1 && phase < 5) {
+        if (phase >= 1 && phase < 5 || phase == STOCK) {
             active = true;
             dataChunk = -1;
             setDirty();

@@ -20,13 +20,17 @@ src/main/java/io/github/n252g2/beyonder/
     Beyonders              Spirituality, Spirit Vision, potions, loss of control, the per-second tick
     Acting, Act            digestion by acting out your Sequence
     Ability, Abilities     active powers: the base class, the registry and the rules for using one
-    PathwayPowers          a pathway's hooks: every second, and on reaching a Sequence
+    PathwayPowers          a pathway's hooks: every second, on reaching a Sequence, its traits, its regen
+    Traits                 attribute bonuses a pathway gives (kept in place once a second)
+    Bearings               directions and distances in words, for powers that point somewhere
     Balance, BeyonderConfig  every tunable number, and the server config they come from
     Characters, CharacterData, CharacterNames, Appearance, Background   the character a player makes
     Equipment*, EquipmentRules   clothing, weapon, ammo, accessory and belt slots; drawing and sheathing
     PlayerAnim             the body animations the server asks clients to play
   pathway/
-    seer/                  the Seer pathway's acts, abilities and passives (the pattern for every pathway)
+    seer/                  the Seer pathway, Sequences 9 to 7 (abilities in their own files)
+    apprentice/ ... arbiter/   the other 21 pathways, Sequence 9 each: one <Id>Pathway class holding the
+                           acts, the abilities (as nested classes), the passives and the traits
   brewing/               potion formulas and the brewing checks
   item/, block/          item and block classes
   net/                   packets, and ClientInbox (what the server has told this client)
@@ -38,8 +42,10 @@ tools/                   Python generators for art, models, lang lines and the c
 docs/                    this file
 ```
 
-Rule of thumb: `core` knows nothing about any one pathway. Anything Seer-specific is in
-`pathway/seer`, in Seer items (the pendulum, the coin flip) or in the lang file.
+Rule of thumb: `core` knows nothing about any one pathway. Anything pathway-specific is in its
+`pathway/<id>` package, in its own items (the Seer's pendulum and coin flip) or in the lang file. Where
+shared code must let a pathway react (a potion brewed at the bench), it offers a listener
+(`Brewing.listen`) instead of naming the pathway.
 
 ## Start-up order
 
@@ -48,8 +54,8 @@ Rule of thumb: `core` knows nothing about any one pathway. Anything Seer-specifi
 1. Content classes are loaded (`TingenBlocks.init()`, `CityBlocks.init()`, `BeyonderItems.init()`,
    `BeyonderTab.init()`) so their entries join the registers, then the registers are handed to the mod bus.
 2. Attachments and the server balance config are registered.
-3. Pathways register their powers (`SeerPathway.init()`): abilities into `Abilities`, passive event
-   listeners, and the per-second hook. This runs on the client too, so the ability wheel can list them.
+3. Pathways register their powers (`SeerPathway.init()`, `ApprenticePathway.init()` and the rest, in
+   `Pathway` order): abilities into `Abilities`, passive event listeners, and the per-second hook. This runs on the client too, so the ability wheel can list them.
 4. Server event listeners, loot and the network are registered.
 
 `BeyonderClient` (client only) then adds keys, layers, screens, the HUD, sky and grading.
@@ -92,6 +98,11 @@ code reads from there.
   pathway and Sequence and the cooldown, then calls `perform`, which spends Spirituality with
   `spend` once the power is sure to go off. Cost and cooldown are scaled by the server config.
 - **Passives**: ordinary event listeners a pathway registers, gated with `Beyonders.has(player, pathway, sequence)`.
+- **Traits** (`Traits`): bodily changes as attribute bonuses (health, strength, speed, swimming, luck).
+  A pathway lists the ones a player has now in `PathwayPowers.traits`; every second
+  `Beyonders.secondTick` puts exactly those on (modifier id `beyonder:pathway`) and removes the rest, so
+  they follow advancing, a new pathway, death and logins. A trait may depend on the moment (the
+  Sleepless are stronger at night).
 
 Every number above can be tuned in `serverconfig/beyonder-server.toml` without a rebuild.
 
@@ -106,9 +117,12 @@ Every number above can be tuned in `serverconfig/beyonder-server.toml` without a
 3. Potions: in `BeyonderItems`, `potion("<name>_potion", Pathway.X, sequence, rarity)` for each
    implemented Sequence; an item model and texture (tools/gen_items32.py) and an `item.beyonder.<name>_potion` line.
 4. Formulas: a `Formula` constant per potion (pathway, Sequence, smoke colour, the potion, ingredients)
-   and its `formula("<name>_formula", Formula.X)` item. Decide in `server/BeyonderLoot` where formulas drop.
-5. Powers: a package `pathway/<id>/` with a `<Id>Pathway` class like `SeerPathway`: its acts, its
-   abilities registered in wheel order, its passives, its `PathwayPowers` (per-second upkeep, anything
+   and its `formula("<name>_formula", Formula.X)` item (new formulas go at the end of `Formula`). Give the
+   formula and its main ingredient themed sources: creature drops and wild finds in `server/BeyonderLoot`,
+   chests in `tools/gen_loot.py` (vanilla structures through global loot modifiers, and Tingen's own
+   chests and barrels), then run `python3 tools/gen_loot.py`.
+5. Powers: a package `pathway/<id>/` with a `<Id>Pathway` class like `ApprenticePathway`: its acts, its
+   abilities registered in wheel order, its passives, its traits, its `PathwayPowers` (per-second upkeep, anything
    granted on reaching a Sequence), and `init()`, called from `Beyonder`'s constructor.
 6. Run `python3 tools/check_lang.py`; add a game test for anything with rules of its own.
 

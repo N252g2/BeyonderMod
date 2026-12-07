@@ -15,6 +15,7 @@ import io.github.n252g2.beyonder.item.PendulumItem;
 import io.github.n252g2.beyonder.item.RevolverItem;
 import io.github.n252g2.beyonder.item.StaffItem;
 import io.github.n252g2.beyonder.item.SwordCaneItem;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -35,6 +36,29 @@ public final class BeyonderItems {
     public static final DeferredItem<BeyonderPotionItem> SEER_POTION = potion("seer_potion", Pathway.SEER, 9, Rarity.UNCOMMON);
     public static final DeferredItem<BeyonderPotionItem> CLOWN_POTION = potion("clown_potion", Pathway.SEER, 8, Rarity.UNCOMMON);
     public static final DeferredItem<BeyonderPotionItem> MAGICIAN_POTION = potion("magician_potion", Pathway.SEER, 7, Rarity.RARE);
+
+    // Sequence 9 of every other pathway (their 8s and 7s come later)
+    public static final DeferredItem<BeyonderPotionItem> APPRENTICE_POTION = potion("apprentice_potion", Pathway.APPRENTICE, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> MARAUDER_POTION = potion("marauder_potion", Pathway.MARAUDER, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> SPECTATOR_POTION = potion("spectator_potion", Pathway.SPECTATOR, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> BARD_POTION = potion("bard_potion", Pathway.BARD, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> SAILOR_POTION = potion("sailor_potion", Pathway.SAILOR, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> READER_POTION = potion("reader_potion", Pathway.READER, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> SECRETS_SUPPLIANT_POTION = potion("secrets_suppliant_potion", Pathway.SECRETS_SUPPLIANT, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> SLEEPLESS_POTION = potion("sleepless_potion", Pathway.SLEEPLESS, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> CORPSE_COLLECTOR_POTION = potion("corpse_collector_potion", Pathway.CORPSE_COLLECTOR, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> WARRIOR_POTION = potion("warrior_potion", Pathway.WARRIOR, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> ASSASSIN_POTION = potion("assassin_potion", Pathway.ASSASSIN, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> HUNTER_POTION = potion("hunter_potion", Pathway.HUNTER, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> MYSTERY_PRYER_POTION = potion("mystery_pryer_potion", Pathway.MYSTERY_PRYER, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> SAVANT_POTION = potion("savant_potion", Pathway.SAVANT, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> MONSTER_POTION = potion("monster_potion", Pathway.MONSTER, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> PLANTER_POTION = potion("planter_potion", Pathway.PLANTER, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> APOTHECARY_POTION = potion("apothecary_potion", Pathway.APOTHECARY, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> CRIMINAL_POTION = potion("criminal_potion", Pathway.CRIMINAL, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> PRISONER_POTION = potion("prisoner_potion", Pathway.PRISONER, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> LAWYER_POTION = potion("lawyer_potion", Pathway.LAWYER, 9, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> ARBITER_POTION = potion("arbiter_potion", Pathway.ARBITER, 9, Rarity.UNCOMMON);
     public static final DeferredItem<PendulumItem> PENDULUM = Beyonder.ITEMS.registerItem("spirit_pendulum",
             PendulumItem::new, new Item.Properties().stacksTo(1));
 
@@ -48,11 +72,56 @@ public final class BeyonderItems {
     public static final DeferredItem<LoreItem> MIRROR_SHARD = ingredient("mirror_shard", Rarity.UNCOMMON);
     public static final DeferredItem<LoreItem> CRIMSON_SPORE = ingredient("crimson_spore", Rarity.RARE);
 
+    // main ingredients of the Sequence 9 potions, one per pathway (server/BeyonderLoot says where each comes from)
+    public static final DeferredItem<LoreItem> THRESHOLD_DUST = ingredient("threshold_dust", Rarity.COMMON);
+    public static final DeferredItem<LoreItem> GLIMMER_MITE = ingredient("glimmer_mite", Rarity.COMMON);
+    public static final DeferredItem<LoreItem> UNBLINKING_EYE = ingredient("unblinking_eye", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> NOONBLOOM_PETAL = ingredient("noonbloom_petal", Rarity.COMMON);
+    public static final DeferredItem<LoreItem> STORM_PEARL = ingredient("storm_pearl", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> LUMINOUS_INK = ingredient("luminous_ink", Rarity.COMMON);
+    public static final DeferredItem<LoreItem> WHISPERWISP = ingredient("whisperwisp", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> MIDNIGHT_DEW = ingredient("midnight_dew", Rarity.COMMON);
+    public static final DeferredItem<LoreItem> GRAVE_FROST = ingredient("grave_frost", Rarity.COMMON);
+    public static final DeferredItem<LoreItem> CHAMPION_SINEW = ingredient("champion_sinew", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> WIDOW_VENOM = ingredient("widow_venom", Rarity.COMMON);
+    public static final DeferredItem<LoreItem> QUARRY_HEART = ingredient("quarry_heart", Rarity.COMMON);
+    public static final DeferredItem<LoreItem> STARGLASS_SPLINTER = ingredient("starglass_splinter", Rarity.COMMON);
+    public static final DeferredItem<LoreItem> THINKING_COPPER = ingredient("thinking_copper", Rarity.COMMON);
+    public static final DeferredItem<LoreItem> FORTUNE_CLOVER = ingredient("fortune_clover", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> LIVING_SEED = ingredient("living_seed", Rarity.COMMON);
+    public static final DeferredItem<LoreItem> MOONPETAL = ingredient("moonpetal", Rarity.COMMON);
+    public static final DeferredItem<LoreItem> FELONS_BLOOD = ingredient("felons_blood", Rarity.COMMON);
+    public static final DeferredItem<LoreItem> RUSTED_SHACKLE = ingredient("rusted_shackle", Rarity.COMMON);
+    public static final DeferredItem<LoreItem> OATHBOUND_WAX = ingredient("oathbound_wax", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> TRIAL_WIND = ingredient("trial_wind", Rarity.UNCOMMON);
+
     // ------------------------------------------------------------------ formulas
 
     public static final DeferredItem<FormulaItem> SEER_FORMULA = formula("seer_formula", Formula.SEER);
     public static final DeferredItem<FormulaItem> CLOWN_FORMULA = formula("clown_formula", Formula.CLOWN);
     public static final DeferredItem<FormulaItem> MAGICIAN_FORMULA = formula("magician_formula", Formula.MAGICIAN);
+
+    public static final DeferredItem<FormulaItem> APPRENTICE_FORMULA = formula("apprentice_formula", Formula.APPRENTICE);
+    public static final DeferredItem<FormulaItem> MARAUDER_FORMULA = formula("marauder_formula", Formula.MARAUDER);
+    public static final DeferredItem<FormulaItem> SPECTATOR_FORMULA = formula("spectator_formula", Formula.SPECTATOR);
+    public static final DeferredItem<FormulaItem> BARD_FORMULA = formula("bard_formula", Formula.BARD);
+    public static final DeferredItem<FormulaItem> SAILOR_FORMULA = formula("sailor_formula", Formula.SAILOR);
+    public static final DeferredItem<FormulaItem> READER_FORMULA = formula("reader_formula", Formula.READER);
+    public static final DeferredItem<FormulaItem> SECRETS_SUPPLIANT_FORMULA = formula("secrets_suppliant_formula", Formula.SECRETS_SUPPLIANT);
+    public static final DeferredItem<FormulaItem> SLEEPLESS_FORMULA = formula("sleepless_formula", Formula.SLEEPLESS);
+    public static final DeferredItem<FormulaItem> CORPSE_COLLECTOR_FORMULA = formula("corpse_collector_formula", Formula.CORPSE_COLLECTOR);
+    public static final DeferredItem<FormulaItem> WARRIOR_FORMULA = formula("warrior_formula", Formula.WARRIOR);
+    public static final DeferredItem<FormulaItem> ASSASSIN_FORMULA = formula("assassin_formula", Formula.ASSASSIN);
+    public static final DeferredItem<FormulaItem> HUNTER_FORMULA = formula("hunter_formula", Formula.HUNTER);
+    public static final DeferredItem<FormulaItem> MYSTERY_PRYER_FORMULA = formula("mystery_pryer_formula", Formula.MYSTERY_PRYER);
+    public static final DeferredItem<FormulaItem> SAVANT_FORMULA = formula("savant_formula", Formula.SAVANT);
+    public static final DeferredItem<FormulaItem> MONSTER_FORMULA = formula("monster_formula", Formula.MONSTER);
+    public static final DeferredItem<FormulaItem> PLANTER_FORMULA = formula("planter_formula", Formula.PLANTER);
+    public static final DeferredItem<FormulaItem> APOTHECARY_FORMULA = formula("apothecary_formula", Formula.APOTHECARY);
+    public static final DeferredItem<FormulaItem> CRIMINAL_FORMULA = formula("criminal_formula", Formula.CRIMINAL);
+    public static final DeferredItem<FormulaItem> PRISONER_FORMULA = formula("prisoner_formula", Formula.PRISONER);
+    public static final DeferredItem<FormulaItem> LAWYER_FORMULA = formula("lawyer_formula", Formula.LAWYER);
+    public static final DeferredItem<FormulaItem> ARBITER_FORMULA = formula("arbiter_formula", Formula.ARBITER);
 
     // ------------------------------------------------------------------ coins
 
@@ -112,14 +181,43 @@ public final class BeyonderItems {
     }
 
     public static List<DeferredItem<? extends Item>> tabItems() {
-        return List.of(SEER_POTION, CLOWN_POTION, MAGICIAN_POTION, PENDULUM,
+        List<DeferredItem<? extends Item>> all = new ArrayList<>(List.of(SEER_POTION, CLOWN_POTION, MAGICIAN_POTION, PENDULUM,
                 SEER_FORMULA, CLOWN_FORMULA, MAGICIAN_FORMULA,
-                STARLIT_LAVENDER, DREAM_MOSS, WRAITH_ASH, SHADOW_SILK, PHANTOM_EYE, MIRROR_SHARD, CRIMSON_SPORE,
+                STARLIT_LAVENDER, DREAM_MOSS, WRAITH_ASH, SHADOW_SILK, PHANTOM_EYE, MIRROR_SHARD, CRIMSON_SPORE));
+        all.addAll(List.of(
+                APPRENTICE_POTION, MARAUDER_POTION, SPECTATOR_POTION, BARD_POTION, SAILOR_POTION,
+                READER_POTION, SECRETS_SUPPLIANT_POTION, SLEEPLESS_POTION, CORPSE_COLLECTOR_POTION,
+                WARRIOR_POTION, ASSASSIN_POTION, HUNTER_POTION, MYSTERY_PRYER_POTION, SAVANT_POTION,
+                MONSTER_POTION, PLANTER_POTION, APOTHECARY_POTION, CRIMINAL_POTION, PRISONER_POTION,
+                LAWYER_POTION, ARBITER_POTION));
+        all.addAll(List.of(
+                APPRENTICE_FORMULA, MARAUDER_FORMULA, SPECTATOR_FORMULA, BARD_FORMULA, SAILOR_FORMULA,
+                READER_FORMULA, SECRETS_SUPPLIANT_FORMULA, SLEEPLESS_FORMULA, CORPSE_COLLECTOR_FORMULA,
+                WARRIOR_FORMULA, ASSASSIN_FORMULA, HUNTER_FORMULA, MYSTERY_PRYER_FORMULA,
+                SAVANT_FORMULA, MONSTER_FORMULA, PLANTER_FORMULA, APOTHECARY_FORMULA, CRIMINAL_FORMULA,
+                PRISONER_FORMULA, LAWYER_FORMULA, ARBITER_FORMULA));
+        all.addAll(List.of(
+                THRESHOLD_DUST, GLIMMER_MITE, UNBLINKING_EYE, NOONBLOOM_PETAL, STORM_PEARL,
+                LUMINOUS_INK, WHISPERWISP, MIDNIGHT_DEW, GRAVE_FROST, CHAMPION_SINEW, WIDOW_VENOM,
+                QUARRY_HEART, STARGLASS_SPLINTER, THINKING_COPPER, FORTUNE_CLOVER, LIVING_SEED,
+                MOONPETAL, FELONS_BLOOD, RUSTED_SHACKLE, OATHBOUND_WAX, TRIAL_WIND));
+        all.addAll(List.of(
                 COPPER_PENNY, SILVER_SOLI, GOLD_POUND,
                 REVOLVER, DEATH_KNELL, REVOLVER_ROUND, SILVER_ROUND,
                 LONGSWORD, SWORD_CANE, CRIMSON_GREATSWORD, CRESCENT_STAFF,
                 TOP_HAT, BOWLER_HAT, FLAT_CAP, FROCK_COAT, OVERCOAT, TWEED_JACKET, BURGUNDY_WAISTCOAT, BROCADE_WAISTCOAT,
-                LEATHER_GLOVES, WHITE_GLOVES, PINSTRIPE_TROUSERS, BLACK_TROUSERS, OXFORD_SHOES, RIDING_BOOTS);
+                LEATHER_GLOVES, WHITE_GLOVES, PINSTRIPE_TROUSERS, BLACK_TROUSERS, OXFORD_SHOES, RIDING_BOOTS));
+        return all;
+    }
+
+    /** Every Beyonder potion item, in creative-tab order. */
+    public static List<DeferredItem<BeyonderPotionItem>> potions() {
+        return List.of(SEER_POTION, CLOWN_POTION, MAGICIAN_POTION,
+                APPRENTICE_POTION, MARAUDER_POTION, SPECTATOR_POTION, BARD_POTION, SAILOR_POTION,
+                READER_POTION, SECRETS_SUPPLIANT_POTION, SLEEPLESS_POTION, CORPSE_COLLECTOR_POTION,
+                WARRIOR_POTION, ASSASSIN_POTION, HUNTER_POTION, MYSTERY_PRYER_POTION, SAVANT_POTION,
+                MONSTER_POTION, PLANTER_POTION, APOTHECARY_POTION, CRIMINAL_POTION, PRISONER_POTION,
+                LAWYER_POTION, ARBITER_POTION);
     }
 
     /** Loads this class so its entries join the registers before they fire. */

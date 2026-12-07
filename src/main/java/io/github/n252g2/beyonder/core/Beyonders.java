@@ -347,6 +347,8 @@ public final class Beyonders {
 
     public static void secondTick(ServerPlayer player) {
         BeyonderData d = get(player);
+        PathwayPowers powers = POWERS.get(d.pathway());
+        Traits.apply(player, powers != null && d.isBeyonder() ? powers.traits(player, d) : List.of());
         if (!d.isBeyonder()) {
             if (hasSpiritVision(player) && !free(player)) {
                 setSpiritVision(player, false);
@@ -365,7 +367,7 @@ public final class Beyonders {
                 addLossOfControl(player, Balance.DRY_VISION_LOSS);
             }
         } else if (d.spirituality() < d.maxSpirituality()) {
-            float regen = Balance.regenPerSecond(d.sequence());
+            float regen = Balance.regenPerSecond(d.sequence()) * (powers != null ? powers.regenFactor(d) : 1.0F);
             if (player.getMainHandItem().getItem() instanceof StaffItem && Equipment.isDrawn(player)) {
                 regen *= StaffItem.REGEN_BONUS; // the crescent staff gathers spirit
             }
@@ -373,7 +375,6 @@ public final class Beyonders {
             changed = true;
         }
 
-        PathwayPowers powers = POWERS.get(d.pathway());
         if (powers != null) {
             powers.everySecond(player, d);
         }

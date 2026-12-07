@@ -1,6 +1,8 @@
 package io.github.n252g2.beyonder.client;
 
 import io.github.n252g2.beyonder.brewing.Formula;
+import io.github.n252g2.beyonder.core.Pathway;
+import io.github.n252g2.beyonder.net.BeyonderSyncPayload;
 import io.github.n252g2.beyonder.net.BrewResultPayload;
 import io.github.n252g2.beyonder.net.BrewStartPayload;
 import io.github.n252g2.beyonder.net.CharacterSyncPayload;
@@ -89,12 +91,14 @@ public class BrewingScreen extends Screen {
         prevBandCenter = bandBase;
     }
 
-    /** Apothecary's Apprentices find the heat band a quarter wider. */
+    /** Apothecary's Apprentices and Beyonders of the Apothecary pathway find the heat band a quarter wider. */
     private static float bandHalf(Formula formula) {
         Minecraft mc = Minecraft.getInstance();
         CharacterSyncPayload self =
                 mc.player == null ? null : ClientInbox.character(mc.player.getId());
-        boolean apothecary = self != null && "apothecary".equals(self.background());
+        BeyonderSyncPayload beyonder = mc.player == null ? null : ClientInbox.get(mc.player.getId());
+        boolean apothecary = self != null && "apothecary".equals(self.background())
+                || beyonder != null && Pathway.APOTHECARY.id().equals(beyonder.pathway());
         return formula.bandHalfWidth() * (apothecary ? 1.25F : 1.0F);
     }
 

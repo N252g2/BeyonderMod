@@ -68,6 +68,13 @@ def built_keys(src):
         keys.add(f"distance.beyonder.{d}")
     for phase in range(1, 5):
         keys.add(f"command.beyonder.city.phase.{phase}")
+    # words some powers build from a family and a returned name (SpectatorPathway.mood, ReaderPathway.weakness...)
+    for family, method in (("mood", "mood"), ("health", "health"), ("weak", "weakness")):
+        for path, text in src.items():
+            m = re.search(r"public static String %s\(.*?\n    }" % method, text, re.S)
+            if m:
+                for word in re.findall(r'"([a-z_]+)"', m.group(0)):
+                    keys.add(f"message.beyonder.{family}.{word}")
     return keys
 
 
@@ -78,15 +85,21 @@ def registered_keys(src):
         keys.add(("item", name))
     for name in re.findall(r'register(?:Block|SimpleBlock)\("([a-z0-9_]+)"', every):
         keys.add(("block", name))
-    for name in re.findall(r'(?:ingredient|formula|clothing)\("([a-z0-9_]+)"', every):
+    for name in re.findall(r'(?:ingredient|formula|clothing|potion)\("([a-z0-9_]+)"', every):
         keys.add(("item", name))
     return keys
+
+
+def lore_keys(src):
+    """Ingredients are LoreItems: each needs a line of lore (item.beyonder.<name>.desc) too."""
+    every = "\n".join(src.values())
+    return {f"item.beyonder.{name}.desc" for name in re.findall(r'ingredient\("([a-z0-9_]+)"', every)}
 
 
 def main():
     src = java_sources()
     lang = json.load(open(LANG, encoding="utf-8"))
-    wanted = literal_keys(src) | built_keys(src)
+    wanted = literal_keys(src) | built_keys(src) | lore_keys(src)
     missing = sorted(k for k in wanted if k not in lang)
     for kind, name in sorted(registered_keys(src)):
         if f"item.beyonder.{name}" not in lang and f"block.beyonder.{name}" not in lang:
