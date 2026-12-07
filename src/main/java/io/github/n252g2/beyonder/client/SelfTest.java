@@ -44,8 +44,13 @@ public final class SelfTest {
             return;
         }
         t++;
-        if ("city".equals(System.getProperty("beyonder.selftest.mode"))) {
+        String mode = System.getProperty("beyonder.selftest.mode", "");
+        if (mode.equals("city")) {
             CityShots.tick(mc, server, t);
+            return;
+        }
+        if (mode.equals("distant")) {
+            DistantShots.tick(mc, server, t);
             return;
         }
         if (t % 20 == 0) {

@@ -60,6 +60,9 @@ neoForge {
                 if (System.getenv('BEYONDER_CITYTEST') != null) {
                     systemProperty 'beyonder.selftest.mode', 'city'
                 }
+                if (System.getenv('BEYONDER_DHTEST') != null) {
+                    systemProperty 'beyonder.selftest.mode', 'distant'
+                }
             }
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id

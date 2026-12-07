@@ -1,0 +1,70 @@
+name: Distant Horizons check
+
+# Plays the Standard pack's client mods (Sodium, Iris, Distant Horizons...) with this build of
+# Beyonder and this commit's Beyonder Shaders, rises above a world and photographs the horizon while
+# Distant Horizons fills it in. Fails if Iris switches Distant Horizons off. Screenshots and the log
+# go to the 'distant-screens' branch. Run by hand after shader or pack changes.
+on:
+  workflow_dispatch:
+
+jobs:
+  distant:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          java-version: "21"
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Make a world with the dedicated server (Beyonder only)
+        run: |
+          mkdir -p run && echo "eula=true" > run/eula.txt
+          printf 'online-mode=false\nspawn-protection=0\nlevel-name=smokeworld\n' > run/server.properties
+          ( ./gradlew runServer --console=plain > server.log 2>&1 & )
+          for i in $(seq 1 150); do grep -q "Done (" server.log && break; sleep 5; done
+          pkill -f "net.neoforged" || true; sleep 8
+          mkdir -p run/saves && mv run/smokeworld run/saves/smoke && ls run/saves/smoke
+      - name: Add the Standard pack's mods and configs, and this commit's shader pack
+        run: |
+          mkdir -p run/mods run/shaderpacks run/config
+          curl -sSL https://n252g2.github.io/BeyonderLauncher/pack/manifest.json -o manifest.json
+          URL=$(python3 -c "import json;m=json.load(open('manifest.json'));print([e for e in m['editions'] if e['id']=='standard'][0]['mrpackUrl'])")
+          curl -sSL "$URL" -o pack.mrpack && unzip -oq pack.mrpack -d pack
+          python3 - <<'PY'
+          import json, urllib.request, os
+          idx = json.load(open("pack/modrinth.index.json"))
+          for f in idx["files"]:
+              p = f["path"]
+              if not p.startswith("mods/") or "beyonder" in p.lower():
+                  continue
+              urllib.request.urlretrieve(f["downloads"][0], os.path.join("run", p))
+              print("got", p)
+          PY
+          cp -r pack/overrides/config/. run/config/ 2>/dev/null || true
+          (cd shaderpack && zip -q -X -r ../run/shaderpacks/BeyonderShaders.zip shaders README.txt)
+          printf 'enableShaders=true\nshaderPack=BeyonderShaders.zip\n' > run/config/iris.properties
+          printf 'renderDistance:6\nsimulationDistance:6\ngraphicsMode:1\nmaxFps:30\nonboardAccessibility:false\ntutorialStep:none\nnarrator:0\n' > run/options.txt
+          ls run/mods
+      - name: Rise above the world and photograph the horizon
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
+          export LIBGL_ALWAYS_SOFTWARE=1 BEYONDER_SELFTEST=1 BEYONDER_DHTEST=1
+          timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --console=plain > client.log 2>&1 || true
+          grep -nE "beyonder-selftest|Iris/|DH shader|Incompatible pack|Distant Horizons|Exception|Caused by|Crash" client.log \
+            | grep -v "Apply DH mixin\|Skip DH mixin\|SQL update" | head -80
+          ls -la run/screenshots || true
+      - name: Publish the screenshots to the 'distant-screens' branch
+        run: |
+          mkdir -p /tmp/shots && cp run/screenshots/*.png /tmp/shots/ 2>/dev/null || true
+          cp client.log /tmp/shots/client.log
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git checkout --orphan distant-tmp && git rm -rq --cached . && rm -rf -- * .github 2>/dev/null || true
+          cp /tmp/shots/* . ; git add -f ./*.png client.log 2>/dev/null || true
+          git commit -qm "Screenshots from the Distant Horizons check" && git push -f origin distant-tmp:distant-screens
+      - name: Fail if Iris switched Distant Horizons off
+        run: |
+          ! grep -qE "No DH shader found|Incompatible pack for DH" /tmp/shots/client.log
+          grep -q "distant tour done" /tmp/shots/client.log
