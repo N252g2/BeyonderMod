@@ -2,9 +2,12 @@ name: VFX check
 
 # Plays every power effect on a small stage at night (and a few by day) and photographs each one,
 # first with the plain client, then with the Standard pack's client mods and this commit's Beyonder
-# Shaders. Animated strips and contact sheets go to the 'vfx-screens-<branch>' branch. Run by hand.
+# Shaders. Animated strips and contact sheets go to the 'vfx-screens-<branch>' branch. Run by hand,
+# or by pushing to the 'vfx-check' branch (before the workflow is on main).
 on:
   workflow_dispatch:
+  push:
+    branches: [vfx-check]
 
 jobs:
   vfx:
