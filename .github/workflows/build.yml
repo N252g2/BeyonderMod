@@ -40,6 +40,7 @@ jobs:
         run: |
           pip install --quiet numpy scipy pillow
           python3 tools/city/build_city.py
+          python3 tools/city/export_buildings.py
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4

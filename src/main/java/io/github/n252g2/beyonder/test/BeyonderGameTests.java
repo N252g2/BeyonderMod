@@ -14,6 +14,7 @@ import io.github.n252g2.beyonder.core.Beyonders.Drink;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.item.BeyonderPotionItem;
 import io.github.n252g2.beyonder.pathway.seer.SeerPathway;
+import io.github.n252g2.beyonder.server.BuildCommand;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -228,6 +229,19 @@ public final class BeyonderGameTests {
         Abilities.use(p, SeerPathway.AIR_BULLET);
         h.assertTrue(d.spirituality() == before - SeerPathway.CARD_THROW.cost(), "a Clown can't fire Air Bullets");
         Abilities.forget(p);
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------ buildings
+
+    @GameTest(template = "empty")
+    public static void everyBuildingStructureLoads(GameTestHelper h) {
+        List<String> names = BuildCommand.buildings(h.getLevel().getServer());
+        h.assertTrue(names.size() >= 10, "the city's buildings are all there for /beyonder build: " + names);
+        for (String name : names) {
+            var template = h.getLevel().getStructureManager().get(Beyonder.id("tingen/" + name));
+            h.assertTrue(template.isPresent() && template.get().getSize().getX() > 0, name + " loads");
+        }
         h.succeed();
     }
 }

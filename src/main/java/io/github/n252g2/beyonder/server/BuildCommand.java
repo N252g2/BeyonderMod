@@ -40,7 +40,7 @@ public final class BuildCommand {
     }
 
     /** The buildings there are structures for, by name. */
-    static List<String> buildings(MinecraftServer server) {
+    public static List<String> buildings(MinecraftServer server) {
         List<String> names = new ArrayList<>();
         server.getResourceManager().listResources(FOLDER, id -> id.getNamespace().equals(Beyonder.MODID)
                 && id.getPath().endsWith(".nbt")).keySet().forEach(id -> {

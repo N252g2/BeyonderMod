@@ -1,0 +1,177 @@
+# How the Beyonder mod is put together
+
+This is the map for anyone adding to the mod: where each system lives, how the pieces talk, and
+step-by-step recipes for the things that get added most often (a pathway, an ability, a potion, an
+item, a block, a building). It describes the code as it is; keep it current when a system changes.
+
+## Layout
+
+```
+src/main/java/io/github/n252g2/beyonder/
+  Beyonder.java          entry point: the registers, then everything wired up in order
+  content/               what gets registered
+    TingenBlocks           hand-made blocks (street furniture, street stones, roofs, Apothecary Bench)
+    CityBlocks             the generated city block set (tools/gen_city_blocks.py draws them)
+    BeyonderItems          every item that isn't a block: potions, ingredients, formulas, coins, weapons, clothing
+    BeyonderTab            the creative tab
+  core/                  the rules every pathway shares (server side unless noted)
+    Pathway                the pathways and their Sequence names
+    BeyonderData           a player's Beyonder state (an attachment, saved, kept on death)
+    Beyonders              Spirituality, Spirit Vision, potions, loss of control, the per-second tick
+    Acting, Act            digestion by acting out your Sequence
+    Ability, Abilities     active powers: the base class, the registry and the rules for using one
+    PathwayPowers          a pathway's per-second hook
+    Balance, BeyonderConfig  every tunable number, and the server config they come from
+    Characters, CharacterData, CharacterNames, Appearance, Background   the character a player makes
+    Equipment*, EquipmentRules   clothing, weapon, ammo, accessory and belt slots; drawing and sheathing
+    PlayerAnim             the body animations the server asks clients to play
+  pathway/
+    seer/                  the Seer pathway's acts, abilities and passives (the pattern for every pathway)
+  brewing/               potion formulas and the brewing checks
+  item/, block/          item and block classes
+  net/                   packets, and ClientInbox (what the server has told this client)
+  server/                commands, server events, loot; city/ builds Tingen in a world
+  client/                everything only the game client does: HUD, screens, rendering, keys, sky and grading
+  mixin/                 the few vanilla changes that need mixins
+  test/                  game tests (run in CI, never in normal play)
+tools/                   Python generators for art, models, lang lines and the city
+docs/                    this file
+```
+
+Rule of thumb: `core` knows nothing about any one pathway. Anything Seer-specific is in
+`pathway/seer`, in Seer items (the pendulum, the coin flip) or in the lang file.
+
+## Start-up order
+
+`Beyonder` (both sides):
+
+1. Content classes are loaded (`TingenBlocks.init()`, `CityBlocks.init()`, `BeyonderItems.init()`,
+   `BeyonderTab.init()`) so their entries join the registers, then the registers are handed to the mod bus.
+2. Attachments and the server balance config are registered.
+3. Pathways register their powers (`SeerPathway.init()`): abilities into `Abilities`, passive event
+   listeners, and the per-second hook. This runs on the client too, so the ability wheel can list them.
+4. Server event listeners, loot and the network are registered.
+
+`BeyonderClient` (client only) then adds keys, layers, screens, the HUD, sky and grading.
+
+## Where state lives
+
+| What | Where | Saved | Synced |
+| --- | --- | --- | --- |
+| Pathway, Sequence, Spirituality, digestion, loss of control | `BeyonderData` attachment | with the player, kept on death | `BeyonderSyncPayload` to the player and those tracking them |
+| Spirit Vision open | `Beyonders` (in memory) | no | inside `BeyonderSyncPayload` |
+| Character (name, background, look) | `CharacterData` attachment | yes, kept on death | `CharacterSyncPayload` |
+| Character names taken | `CharacterNames` (world saved data) | yes | no |
+| Equipment slots, drawn or not | `EquipmentData` attachment | yes; emptied on death unless keepInventory | `EquipStatePayload` |
+| Acting staleness, cooldowns, pending potion outcomes | in memory, per player | no | no |
+| The city build in progress | `CityBuilder` (world saved data) | yes | no |
+| Balance numbers | `serverconfig/beyonder-server.toml` | per world | NeoForge syncs it on join |
+| Visual settings | `config/beyonder-client.toml` | per player | no |
+
+Client code never reads server classes' state directly: packets land in `ClientInbox`, and client
+code reads from there.
+
+## The Beyonder rules
+
+- **Pathways** (`Pathway`): an id, a colour, the English names of Sequences 9 to 0, the lowest
+  Sequence that has a potion so far, and the Sequence at which Spirit Vision opens. Names shown in
+  game come from the lang file (`pathway.beyonder.<id>.<n>`).
+- **Potions** (`BeyonderPotionItem`): drinking calls `Beyonders.drinkPotion`. `Beyonders.judge`
+  decides what kind of drink it is (awaken, advance, already passed, too far for a mortal, another
+  pathway, a skipped Sequence). A potion vision plays on the client; the outcome lands at its climax.
+  Advancing before the last potion is digested is a gamble (`Balance.rushedPotionRisk`); a better
+  brew makes it safer.
+- **Digestion** (`Acting`): each `Act` names a pathway and Sequence. Only a Beyonder of exactly that
+  Sequence digests by it. The same act repeated soon after counts for less, unless it is a steady
+  act (like observing with Spirit Vision). Pace and penalties are in `Balance`.
+- **Spirituality**: the pool abilities spend (`Beyonders.trySpend`). It regenerates every second
+  and grows with every Sequence.
+- **Loss of control**: builds from rushed potions, mixed pathways and running dry; fades slowly; at
+  100 the Beyonder is consumed (the `lost_control` damage type). Death clears it.
+- **Abilities** (`Ability`): registered in `Abilities` in wheel order. `Abilities.use` checks the
+  pathway and Sequence and the cooldown, then calls `perform`, which spends Spirituality with
+  `spend` once the power is sure to go off. Cost and cooldown are scaled by the server config.
+- **Passives**: ordinary event listeners a pathway registers, gated with `Beyonders.has(player, pathway, sequence)`.
+
+Every number above can be tuned in `serverconfig/beyonder-server.toml` without a rebuild.
+
+## Recipes
+
+### Add a pathway
+
+1. `core/Pathway.java`: add a constant with its id, colour, the ten Sequence names (9 first), the
+   lowest Sequence implemented and the Sequence Spirit Vision opens at.
+2. Lang (`assets/beyonder/lang/en_us.json`): `pathway.beyonder.<id>.9` … `.0`, and an acting hint
+   `acting.beyonder.<id>.<n>` for every implemented Sequence (shown when it is reached).
+3. Potions: in `BeyonderItems`, `potion("<name>_potion", Pathway.X, sequence, rarity)` for each
+   implemented Sequence; an item model and texture (tools/gen_items32.py) and an `item.beyonder.<name>_potion` line.
+4. Formulas: a `Formula` constant per potion (pathway, Sequence, smoke colour, the potion, ingredients)
+   and its `formula("<name>_formula", Formula.X)` item. Decide in `server/BeyonderLoot` where formulas drop.
+5. Powers: a package `pathway/<id>/` with a `<Id>Pathway` class like `SeerPathway`: its acts, its
+   abilities registered in wheel order, its passives, and `init()`, called from `Beyonder`'s constructor.
+6. Run `python3 tools/check_lang.py`; add a game test for anything with rules of its own.
+
+### Add an active ability
+
+1. A class extending `Ability` in the pathway's package: `super(id, pathway, sequence, cost, cooldownTicks, castPose)`.
+2. `perform(player, data)`: check what it needs (a target, a flame), `spend(player)` once it will go
+   off, do it, and `Acting.perform(player, SOME_ACT)` if it is part of the role. Return true if it went off.
+3. Register it in the pathway class, where its position decides its place on the wheel.
+4. Lang: `ability.beyonder.<id>`. A new casting pose needs a `PlayerAnim.CAST_*` value and a pose in `client/PlayerAnimator`.
+
+### Add an act (a way to digest)
+
+`public static final Act X = Act.of("id", Pathway.SEER, 9, amount);` in the pathway class, then
+`Acting.perform(player, X)` where it happens. Amounts are percent at Sequence 9 pace before the
+pace factor; compare with the existing acts. Update the acting hint so players know.
+
+### Add an item
+
+1. Register it in `BeyonderItems` (and add it to `tabItems()`).
+2. Model and texture: icons come from `tools/gen_items32.py`, 3D models from `tools/gen_models.py`.
+3. Lang: `item.beyonder.<name>`, plus any `tooltip.beyonder.*` lines its tooltip uses.
+4. If it goes in an equipment slot, add it to the slot's tag under `data/beyonder/tags/item/`.
+
+Clothing: `tools/gen_clothing.py` draws the overlay and icon; register with `clothing(...)` in
+`BeyonderItems` with its slot; tag it `clothing/<slot>`.
+
+### Add a block
+
+Hand-made: register in `TingenBlocks` (block, then its item), with blockstate, models, loot table and
+`block.beyonder.<name>`. City set: add it to `tools/gen_city_blocks.py` (it writes everything but
+the Java) and register it in `CityBlocks`.
+
+### Add or change a city building
+
+Buildings are Python: `tools/city/buildings.py` draws a volume facing north, `interiors.py` plans
+the rooms. Lots are filled by `blocks.py`, landmarks by `specials.py`, the outer ring by `ring.py`.
+`python3 tools/city/build_city.py` writes the city (`data/beyonder/city/tingen.bin`) and a
+top-down preview; `/beyonder city build` places it. `python3 tools/city/export_buildings.py`
+writes one of each building as a structure for `/beyonder build <name>`; CI runs both.
+
+### Add a message or any text
+
+Never `Component.literal` for words a player reads. Use `Component.translatable("message.beyonder.x", args...)`
+(or `I18n.get` in client-only drawing code) and add the English line to `en_us.json`.
+Key families: `message`, `tooltip`, `screen`, `hud`, `command`, `ability`, `pathway`, `acting`,
+`quality`, `slot`, `appearance`, `background`. `tools/check_lang.py` fails the build if a key is missing.
+
+## Tests and CI
+
+- **Build** (every push): checks the lang file and the shaders, generates the city and the building
+  structures, builds the jar. Pushes to `main` publish a pre-release the launcher pack points at.
+- **Smoke** (pushes to `main`, or by hand): starts a dedicated server, runs the game tests
+  (`test/`), and starts the client to the title screen. Started by hand it also plays the scripted
+  self-test (`client/SelfTest`) and publishes screenshots to the `screens` branch.
+- **City** (by hand): builds Tingen on a server and tours it (`client/CityShots`), screenshots to `city-screens`.
+- Game tests use `TestPlayers.quiet(...)`: a server player whose connection swallows packets, so
+  rules that message or sync can run without a client.
+
+Before pushing: `python3 tools/check_lang.py` and `python3 tools/tidy_imports.py`.
+
+## Conventions
+
+- Player-facing English is plain and in-world; no exclamation-mark spam, no jargon.
+- Save-data ids (registry names, attachment fields, pathway and ability ids) never change once
+  released; rename what players see in the lang file instead.
+- Everything art-related is original and generated by the tools, so it can be re-tuned.

@@ -1,55 +1,77 @@
 # Beyonder (mod)
 
 The NeoForge 1.21.1 mod behind **Beyonder**, a Lord of the Mysteries inspired MMORPG for Minecraft.
-It ships to players through the [Beyonder Launcher](https://github.com/N252g2/BeyonderLauncher) pack.
+It reaches players through the [Beyonder Launcher](https://github.com/N252g2/BeyonderLauncher) pack.
+How the code is organised, and how to add pathways, abilities, items, blocks and buildings:
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## What's in it so far: Tingen at Night
+## What's in it
 
-- **Color grade**: a muted Victorian palette with cool shadows, warm gaslight highlights, vignette and film grain.
-- **Fog and night tint**: industrial haze by day; close, cold fog by night.
-- **Red moon**: an original eight-phase moon texture.
-- **Street blocks**: gas lamp, lamp post, Tingen cobbles, soot-stained bricks (Beyonder creative tab).
-- **Spirit Vision** (default key **V**): the world washes into watercolor. Players and mobs show a faint halo whose
-  size, colour and pulse follow how strong they are. Halos are animated: wisps stream off them, faster for stronger spirits,
-  and marker beams carry rising bands of light. Halo colours run pale → teal → gold → crimson → violet; hostile ones lean red.
-  You can sense halos faintly through walls. Spirit markers (waypoints) appear as columns of light with a label;
-  test with `/spiritmark <name>` and `/spiritmark clear`.
+**Tingen.** A generated Victorian city of about 900 × 900 blocks: terraces, shops and pubs, tenements,
+Golden Indus townhouses, the docks, mills, universities, the cathedral of the Evernight Goddess and the
+Nighthawks' hall below it, cemeteries, sewers, gaslit streets with their names on signs, and an outer
+ring of brickfields, wharves, the asylum and the gaol. Houses have halls, stairs and furnished rooms.
+An op builds it once with `/beyonder city build` (a few minutes; `/beyonder city status` shows progress);
+spawn moves to the cathedral plaza and monsters don't spawn in its streets. 56 original blocks.
 
-Visual settings are in *Mods > Beyonder > Config* or `config/beyonder-client.toml`.
+**Becoming a Beyonder.** Drink a Sequence 9 potion to join a pathway (the Seer pathway so far: Seer,
+Clown, Magician). Digest each potion by acting out its role; advancing before it is digested, skipping a
+Sequence or mixing pathways builds loss of control, and at 100% you are consumed. Spirituality powers
+everything and grows with each Sequence.
 
-## The Seer pathway (0.3.0)
+- Seer: Spirit Vision (V), the Spirit Pendulum, coin divination.
+- Clown: Card Throw; acrobatics soften falls.
+- Magician: Air Bullet, Flame Jump; a paper figurine takes heavy blows for you.
+- Ability wheel: hold **G**, point, release; **R** uses the chosen ability.
 
-- **Potions**: Seer (Sequence 9), Clown (8), Magician (7). Drinking the Seer potion makes you a Beyonder.
-  Advance only to the next Sequence, and only once the current potion is **fully digested**; drinking early,
-  skipping a Sequence or mixing pathways builds **loss of control**. At 100% you are consumed.
-- **Spirituality** powers your abilities and regenerates over time. Spirit Vision (V) is a Seer ability and
-  drains it while open; running dry closes the vision and unsettles you.
-- **Acting** digests the potion: as a Seer, divine and observe with Spirit Vision.
-- **Spirit Pendulum**: rename it in an anvil to ask a question (a player's name, `village`, `home`, or an ore
-  like `diamond`). It swings toward the answer and leaves a spirit marker. Costs 15 Spirituality.
-- **HUD**: your Sequence, Spirituality, digestion and loss of control, top left.
-- Halos in Spirit Vision blaze brighter for higher-Sequence Beyonders.
-- Test commands (ops): `/beyonder set <player> seer [sequence]`, `/beyonder digestion <player> <percent>`,
-  `/beyonder spirituality <player> <amount>`, `/beyonder calm <player>`; anyone: `/beyonder status`.
+**Potions are brewed.** Formulas drop from witches; ingredients from the wild and from monsters.
+Brewing at the Apothecary Bench is a short minigame (heat, timing, stability) that decides the potion's
+quality, and a better brew is safer to drink early.
 
-## Ability wheel, potion visions and buildings (0.5.0)
+**Your character.** Name, look and background are chosen on first join; backgrounds give a start
+(a formula, a revolver, a sword cane, coin). Names are unique on the server.
 
-- **Ability wheel**: hold **G**, point at a power (or Spirit Vision), let go. **R** uses the chosen power.
-- **Potion visions**: drinking plays a vision: an icy chill, the world swirling and splitting, a racing
-  heart and whispers, then a flash at the climax when the outcome lands (red darkness if it goes wrong).
-- **Buildings** (ops): `/beyonder build <terrace_house | terrace_house_b | corner_shop | street | chapel | tingen_street>`
-  places a building two blocks ahead, front facing you. Designs live in `tools/gen_structures.py`
-  (`python3 tools/gen_structures.py --preview out/` renders previews).
+**Equipment.** Clothing worn under armour (or over it, by choice), a main weapon and a sidearm drawn
+with **X** and swapped with **C**, an ammo pouch, accessories, a worn Sealed Artifact, and a potion
+belt used with **Z**, **B**, **N**. Weapons only work drawn. Revolvers with silver rounds, longswords,
+a sword cane, a crimson greatsword, a crescent staff, and the Death Knell.
 
-## Beyonder Shaders
+**The look.** A muted colour grade, fog, a red moon and crimson nights, a watercolour Spirit Vision with
+halos that grow with a Beyonder's strength, a brass-and-glass HUD, and Beyonder Shaders (our own Iris
+pack, Standard edition). Visual settings: *Mods > Beyonder > Config* or `config/beyonder-client.toml`.
 
-`shaderpack/` is our own Iris shader pack (Standard edition): soft shadows, hazy sun, red moonlight, flickering
-gaslight, coal-smoke fog, lamp bloom and the Tingen grade. CI checks every program with glslang and publishes
-`BeyonderShaders-<version>.zip` beside the jar. `python3 tools/check_shaders.py` checks it locally.
+**Coins.** Copper pence, silver soli and gold pounds (12 pence = 1 soli, 20 soli = 1 pound).
 
-## Building
+All art is original and generated by the scripts in `tools/`.
 
-Push to GitHub: Actions builds the jar. Every push to `main` publishes a pre-release with the jar, the shader pack and `release.json` (hashes).
-Locally: `./gradlew build` (Java 21), or `./gradlew runClient` to test.
+## Commands
 
-Textures are generated by `tools/gen_textures.py` (Python 3 + Pillow). All art is original.
+| Command | Who | What |
+| --- | --- | --- |
+| `/beyonder status [player]` | anyone (others: ops) | pathway, Sequence, Spirituality, digestion, loss of control |
+| `/beyonder set <players> <pathway> [sequence]` | ops | make players Beyonders, or `none` |
+| `/beyonder digestion <players> <percent>` | ops | set digestion |
+| `/beyonder spirituality <players> <amount>` | ops | set Spirituality |
+| `/beyonder calm <players>` | ops | clear loss of control |
+| `/beyonder character reset <player>` | ops | the player makes their character again |
+| `/beyonder city build [x z [streetY]]` | ops | build Tingen (centred on 0, 0 by default) |
+| `/beyonder city status`, `pause`, `resume` | status: anyone | watch or control the build |
+| `/beyonder city goto <place>` | ops | go to a named place in Tingen |
+| `/beyonder build <building>` | ops | place one of the city's buildings in front of you |
+| `/spiritmark <name>`, `/spiritmark clear` | anyone (client) | a spirit marker where you stand |
+
+## Balance
+
+Every number of the Beyonder rules (Spirituality, regeneration, digestion pace and repeats, loss of
+control, ability costs and cooldowns) is in `serverconfig/beyonder-server.toml` in each world.
+
+## Building and testing
+
+Push to GitHub and Actions builds the jar; every push to `main` publishes a pre-release with the jar,
+the shader pack and `release.json` (hashes) that the launcher pack points at. Locally: `./gradlew build`
+(Java 21), `./gradlew runClient`, `./gradlew runGameTestServer`.
+
+Before pushing: `python3 tools/check_lang.py` (every text key has an English line) and
+`python3 tools/tidy_imports.py`. The smoke workflow runs the game tests on every push to `main`;
+started by hand it also plays a scripted self-test and publishes screenshots to the `screens` branch.
+The city workflow builds and tours Tingen and publishes to `city-screens`.
