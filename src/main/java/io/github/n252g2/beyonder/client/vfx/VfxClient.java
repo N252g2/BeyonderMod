@@ -607,22 +607,29 @@ public final class VfxClient {
         Fx.of(Fx.STAR).at(at.add(0.0, 1.2, 0.0)).color(0xFFFFFF).size(0.35F, 0.0F).life(5).key().spawn();
     }
 
-    /** Fury flares off a body: a red burst at the chest, streaks rising, a hot ring at the feet. */
+    /** Fury flares off a body: a red burst at the chest, streaks and embers rising, hot rings at the feet. */
     static void rage(Vec3 at, int c, float p) {
-        int hot = mix(c, 0xFF3A20, 0.55F);
+        int hot = mix(c, 0xFF3A20, 0.72F);
         Vec3 chest = at.add(0.0, 1.0, 0.0);
-        Fx.of(Fx.IMPACT).at(chest).roll(R.nextFloat() * TAU).color(light(hot, 0.3F)).alpha(0.85F).size(0.3F, 0.7F + 0.2F * p)
-                .easeOut().life(6).key().spawn();
-        Fx.of(Fx.GLOW).at(chest).color(hot).alpha(0.45F).size(0.9F).life(10).spawn();
-        for (int i = 0; i < count(6, 6, p); i++) {
+        Fx.of(Fx.IMPACT).at(chest).roll(R.nextFloat() * TAU).color(light(hot, 0.15F)).alpha(0.9F).size(0.3F, 0.8F + 0.2F * p)
+                .easeOut().life(7).key().spawn();
+        Fx.of(Fx.STAR).at(chest).color(light(hot, 0.6F)).size(0.4F, 0.0F).life(4).key().spawn();
+        Fx.of(Fx.GLOW).at(chest).color(hot).alpha(0.6F).size(1.1F).life(14).spawn();
+        for (int i = 0; i < count(7, 6, p); i++) {
             double a = R.nextDouble() * Math.PI * 2;
             Fx.of(Fx.SPARK).at(at.add(Math.cos(a) * 0.45, R.nextDouble() * 1.4, Math.sin(a) * 0.45))
-                    .vel(Math.cos(a) * 0.03, f(0.2F, 0.38F), Math.sin(a) * 0.03).streak(1.5F).thin(0.2F)
-                    .color(light(hot, 0.4F)).fadeTo(hot).size(0.045F).life(8 + R.nextInt(5)).drag(0.9F).delay(R.nextInt(4))
+                    .vel(Math.cos(a) * 0.03, f(0.2F, 0.38F), Math.sin(a) * 0.03).streak(1.6F).thin(0.2F)
+                    .color(light(hot, 0.3F)).fadeTo(hot).size(0.05F).life(9 + R.nextInt(5)).drag(0.9F).delay(R.nextInt(4))
                     .key().spawn();
         }
-        Fx.of(Fx.SHOCK).at(at.add(0.0, 0.05, 0.0)).plane(UP).color(hot).alpha(0.5F).size(0.2F, 0.9F + 0.3F * p)
+        for (int i = 0; i < count(4, 4, p); i++) { // embers drifting up after the flare
+            Fx.of(Fx.GLOW).at(at.add(f(-0.5F, 0.5F), f(0.2F, 1.4F), f(-0.5F, 0.5F))).vel(0.0, f(0.02F, 0.05F), 0.0)
+                    .color(light(hot, 0.2F)).alpha(0.8F).size(0.08F).life(16 + R.nextInt(8)).delay(2 + R.nextInt(6)).spawn();
+        }
+        Fx.of(Fx.SHOCK).at(at.add(0.0, 0.05, 0.0)).plane(UP).color(hot).alpha(0.7F).size(0.2F, 1.0F + 0.3F * p)
                 .easeOut().life(9).key().spawn();
+        Fx.of(Fx.RING).at(at.add(0.0, 0.05, 0.0)).plane(UP).color(light(hot, 0.2F)).alpha(0.5F).size(0.2F, 1.3F + 0.3F * p)
+                .easeOut().life(10).delay(3).spawn();
     }
 
     /** A blow into the ground: shockwave rings across it, dust rolling out, stones thrown up. */
