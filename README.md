@@ -39,9 +39,10 @@ with **X** and swapped with **C**, an ammo pouch, accessories, a worn Sealed Art
 belt used with **Z**, **B**, **N**. Weapons only work drawn. Revolvers with silver rounds, longswords,
 a sword cane, a crimson greatsword, a crescent staff, and the Death Knell.
 
-**The look.** A muted colour grade, fog, a red moon and crimson nights, a watercolour Spirit Vision with
-halos that grow with a Beyonder's strength, a brass-and-glass HUD, and Beyonder Shaders (our own Iris
-pack, Standard edition). Visual settings: *Mods > Beyonder > Config* or `config/beyonder-client.toml`.
+**The look.** A muted colour grade, fog, a red moon and crimson nights (when the monsters are stronger
+too), smog days, a watercolour Spirit Vision with halos that grow with a Beyonder's strength, losing
+control you can see and hear (a heartbeat, red edges, a world that swims), a brass-and-glass HUD, and
+Beyonder Shaders (our own Iris pack, Standard edition). Visual settings: *Mods > Beyonder > Config* or `config/beyonder-client.toml`.
 
 **Coins.** Copper pence, silver soli and gold pounds (12 pence = 1 soli, 20 soli = 1 pound).
 

@@ -23,6 +23,7 @@ src/main/java/io/github/n252g2/beyonder/
     PathwayPowers          a pathway's hooks: every second, on reaching a Sequence, its traits, its regen
     Traits                 attribute bonuses a pathway gives (kept in place once a second)
     Timed                  short-lived marks on entities (a flag, a link to another entity, charges) for powers
+    TingenWeather          smog days, worked out from the day so server and every client agree without syncing
     Bearings               directions and distances in words, for powers that point somewhere
     Balance, BeyonderConfig  every tunable number, and the server config they come from
     Characters, CharacterData, CharacterNames, Appearance, Background   the character a player makes
@@ -36,8 +37,10 @@ src/main/java/io/github/n252g2/beyonder/
   vfx/                   Vfx: the server's side of visual effects (one packet per effect, a colour, a power)
   item/, block/          item and block classes
   net/                   packets, and ClientInbox (what the server has told this client)
-  server/                commands, server events, loot; city/ builds Tingen in a world
+  server/                commands, server events, loot, crimson nights (CrimsonNights); city/ builds Tingen in a world
   client/                everything only the game client does: HUD, screens, rendering, keys, sky and grading
+                           (GradingRenderer runs the post shader: grade, smog, Spirit Vision, potion visions and
+                           Madness, what losing control does to your sight)
     vfx/                   VfxClient builds each effect from Beyonder's particle sprites; Fx and VfxParticle draw them
   mixin/                 the few vanilla changes that need mixins
   test/                  game tests (run in CI, never in normal play)
