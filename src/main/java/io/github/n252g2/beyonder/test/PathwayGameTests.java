@@ -262,7 +262,8 @@ public final class PathwayGameTests {
         tamer.setXRot(31.0F);
         Wolf wolf = h.spawnWithNoFreeWill(EntityType.WOLF, new Vec3(2.5, 1.0, 1.5));
         h.assertTrue(ApothecaryPathway.TAME_BEAST.perform(tamer, Beyonders.get(tamer)), "the taming goes off");
-        h.assertTrue(wolf.isTame() && wolf.isOwnedBy(tamer), "the wolf is the Beast Tamer's");
+        // the test player isn't in the world, so the owner is checked by id rather than looked up
+        h.assertTrue(wolf.isTame() && tamer.getUUID().equals(wolf.getOwnerUUID()), "the wolf is the Beast Tamer's");
         h.assertFalse(ApothecaryPathway.TAME_BEAST.perform(tamer, Beyonders.get(tamer)), "and can't be tamed twice");
         h.succeed();
     }
