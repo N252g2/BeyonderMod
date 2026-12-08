@@ -11,6 +11,7 @@ import io.github.n252g2.beyonder.net.CreateCharacterPayload;
 import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.server.IntegratedServer;
@@ -23,7 +24,8 @@ import org.slf4j.LoggerFactory;
 /**
  * CI only (beyonder.selftest.mode=vfx): on a small stage at night, a villager stands in front of the
  * camera while every power effect plays on or around it, three frames each, then a few again by day,
- * then the screen states: losing control (part way, and nearly gone), a smog day and a crimson night.
+ * then the screen states: losing control (part way, and nearly gone), a smog day and a crimson night,
+ * and last the player as a monster, seen from the front.
  * Entries named prep_* only set the scene. The workflow turns the frames into an animated strip each.
  */
 final class VfxShots {
@@ -122,6 +124,20 @@ final class VfxShots {
         }));
         SHOTS.add(new Shot("prep_crimson_settle", () -> {}));
         SHOTS.add(new Shot("crimson", () -> {}));
+        // the player as a monster, seen from the front by day
+        SHOTS.add(new Shot("prep_monster", () -> {
+            server(s -> {
+                command(s, "time set " + ((TingenWeather.day(Minecraft.getInstance().level) / 8L + 1L) * 8L * 24000L + 5000L));
+                command(s, "beyonder corrupt @a");
+            });
+            Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        }));
+        SHOTS.add(new Shot("prep_monster_settle", () -> {}));
+        SHOTS.add(new Shot("monster", () -> {}));
+        SHOTS.add(new Shot("prep_human", () -> {
+            server(s -> command(s, "beyonder purify @a"));
+            Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+        }));
     }
 
     private static void server(java.util.function.Consumer<IntegratedServer> task) {
