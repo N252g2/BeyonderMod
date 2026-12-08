@@ -241,11 +241,14 @@ vec3 madness(vec3 col, vec2 uv) {
     float l = luma(col);
     col = mix(col, vec3(l) * vec3(1.12, 0.86, 0.86), Madness * 0.4);
     float d = aspectDistance(uv);
-    float vig = smoothstep(0.32 - 0.14 * Madness, 1.0, d);
-    float throb = 0.55 + 0.45 * Pulse;
-    col = mix(col, vec3(0.14, 0.0, 0.02), vig * Madness * throb * 0.85);
-    float vein = 1.0 - smoothstep(0.0, 0.035, abs(fbm(uv * 5.0 + vec2(Clock * 0.015, -Clock * 0.01)) - 0.5));
-    col *= 1.0 - vein * smoothstep(0.35, 0.9, d) * Madness * 0.65;
+    // The frame closes in: dark, blood-red edges that grow and throb with every heartbeat.
+    float vig = smoothstep(0.18, 0.95 - 0.25 * Madness, d);
+    float throb = 0.6 + 0.4 * Pulse;
+    float close = clamp(vig * (0.35 + 0.9 * Madness) * throb, 0.0, 0.95) * smoothstep(0.0, 0.15, Madness);
+    col = mix(col, col * vec3(0.45, 0.08, 0.1) + vec3(0.07, 0.0, 0.01), close);
+    // Thin dark veins creep in from the frame.
+    float vein = 1.0 - smoothstep(0.0, 0.018, abs(fbm(uv * 8.0 + vec2(Clock * 0.012, -Clock * 0.008)) - 0.5));
+    col *= 1.0 - vein * smoothstep(0.5, 1.0, d) * Madness * 0.8;
     return col;
 }
 
