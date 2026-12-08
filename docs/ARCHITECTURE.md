@@ -22,6 +22,7 @@ src/main/java/io/github/n252g2/beyonder/
     Ability, Abilities     active powers: the base class, the registry and the rules for using one
     PathwayPowers          a pathway's hooks: every second, on reaching a Sequence, its traits, its regen
     Traits                 attribute bonuses a pathway gives (kept in place once a second)
+    Timed                  short-lived marks on entities (a flag, a link to another entity, charges) for powers
     Bearings               directions and distances in words, for powers that point somewhere
     Balance, BeyonderConfig  every tunable number, and the server config they come from
     Characters, CharacterData, CharacterNames, Appearance, Background   the character a player makes
@@ -29,8 +30,8 @@ src/main/java/io/github/n252g2/beyonder/
     PlayerAnim             the body animations the server asks clients to play
   pathway/
     seer/                  the Seer pathway, Sequences 9 to 7 (abilities in their own files)
-    apprentice/ ... arbiter/   the other 21 pathways, Sequence 9 each: one <Id>Pathway class holding the
-                           acts, the abilities (as nested classes), the passives and the traits
+    apprentice/ ... arbiter/   the other 21 pathways, Sequences 9 and 8 each: one <Id>Pathway class holding
+                           the acts, the abilities (as nested classes), the passives and the traits
   brewing/               potion formulas and the brewing checks
   vfx/                   Vfx: the server's side of visual effects (one packet per effect, a colour, a power)
   item/, block/          item and block classes
@@ -122,7 +123,9 @@ Every number above can be tuned in `serverconfig/beyonder-server.toml` without a
    and its `formula("<name>_formula", Formula.X)` item (new formulas go at the end of `Formula`). Give the
    formula and its main ingredient themed sources: creature drops and wild finds in `server/BeyonderLoot`,
    chests in `tools/gen_loot.py` (vanilla structures through global loot modifiers, and Tingen's own
-   chests and barrels), then run `python3 tools/gen_loot.py`.
+   chests and barrels), then run `python3 tools/gen_loot.py`. Archaeology tables give exactly one item,
+   so finds there replace the vanilla one (`beyonder:replace`, `server/ReplaceLootModifier`) instead of
+   being added beside it.
 5. Powers: a package `pathway/<id>/` with a `<Id>Pathway` class like `ApprenticePathway`: its acts, its
    abilities registered in wheel order, its passives, its traits, its `PathwayPowers` (per-second upkeep, anything
    granted on reaching a Sequence), and `init()`, called from `Beyonder`'s constructor.

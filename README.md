@@ -14,17 +14,20 @@ ring of brickfields, wharves, the asylum and the gaol. Houses have halls, stairs
 An op builds it once with `/beyonder city build` (a few minutes; `/beyonder city status` shows progress);
 spawn moves to the cathedral plaza and monsters don't spawn in its streets. 56 original blocks.
 
-**Becoming a Beyonder.** Drink a Sequence 9 potion to join a pathway (the Seer pathway so far: Seer,
-Clown, Magician). Digest each potion by acting out its role; advancing before it is digested, skipping a
+**Becoming a Beyonder.** Drink a Sequence 9 potion to join a pathway: all 22 pathways go to Sequence 8,
+and the Seer's to Sequence 7 (Seer, Clown, Magician). Digest each potion by acting out its role; advancing before it is digested, skipping a
 Sequence or mixing pathways builds loss of control, and at 100% you are consumed. Spirituality powers
 everything and grows with each Sequence.
 
 - Seer: Spirit Vision (V), the Spirit Pendulum, coin divination.
 - Clown: Card Throw; acrobatics soften falls.
 - Magician: Air Bullet, Flame Jump; a paper figurine takes heavy blows for you.
+- The other 21 pathways: a power at Sequence 9 and another at Sequence 8 each (Door Opening and Flash
+  Trick, Pilfer and Silver Tongue, Ground Smash, Jurisdiction, Tame Beast, Bloodlust and the rest).
 - Ability wheel: hold **G**, point, release; **R** uses the chosen ability.
 
-**Potions are brewed.** Formulas drop from witches; ingredients from the wild and from monsters.
+**Potions are brewed.** Formulas come from monsters that fit each pathway and from old places (strongholds,
+temples, fortresses, bastions, trial vaults); ingredients from the wild, from monsters and from archaeology.
 Brewing at the Apothecary Bench is a short minigame (heat, timing, stability) that decides the potion's
 quality, and a better brew is safer to drink early.
 
