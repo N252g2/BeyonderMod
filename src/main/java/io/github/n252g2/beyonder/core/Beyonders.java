@@ -84,14 +84,15 @@ public final class Beyonders {
     public static BeyonderSyncPayload payload(Player player) {
         BeyonderData d = get(player);
         return new BeyonderSyncPayload(player.getId(), d.pathway().id(), d.sequence(), d.spirituality(),
-                d.maxSpirituality(), d.digestion(), d.lossOfControl(), hasSpiritVision(player));
+                d.maxSpirituality(), d.digestion(), d.lossOfControl(), hasSpiritVision(player), d.corrupted(),
+                d.trialLives(), d.corruption());
     }
 
-    /** What others may know: the pathway and Sequence their halo shows, and whether Spirit Vision is open. */
+    /** What others may know: the pathway and Sequence their halo shows, whether Spirit Vision is open, and whether they are a monster. */
     public static BeyonderSyncPayload publicPayload(Player player) {
         BeyonderData d = get(player);
         return new BeyonderSyncPayload(player.getId(), d.pathway().id(), d.sequence(), 0.0F, 0.0F, 0.0F, 0.0F,
-                hasSpiritVision(player));
+                hasSpiritVision(player), d.corrupted(), 0, 0.0F);
     }
 
     /** Sends the player's state to them, and the public part to everyone who can see them (for halos). */
@@ -150,8 +151,8 @@ public final class Beyonders {
     // ---------------------------------------------------------------- loss of control
 
     public static void addLossOfControl(ServerPlayer player, float amount) {
-        if (free(player)) {
-            return;
+        if (free(player) || get(player).corrupted()) {
+            return; // a monster has nothing left to lose
         }
         BeyonderData d = get(player);
         d.setLossOfControl(d.lossOfControl() + amount);
@@ -209,6 +210,10 @@ public final class Beyonders {
     public static void drinkPotion(ServerPlayer player, Pathway pathway, int sequence, int quality) {
         if (PENDING.containsKey(player.getUUID())) {
             return; // already in a vision
+        }
+        if (get(player).corrupted()) {
+            tell(player, Component.translatable("message.beyonder.corrupted.no_potion").withStyle(ChatFormatting.DARK_RED), true);
+            return;
         }
         BeyonderData d = get(player);
         Component name = pathway.sequenceName(sequence);
@@ -348,7 +353,10 @@ public final class Beyonders {
     public static void secondTick(ServerPlayer player) {
         BeyonderData d = get(player);
         PathwayPowers powers = POWERS.get(d.pathway());
-        Traits.apply(player, powers != null && d.isBeyonder() ? powers.traits(player, d) : List.of());
+        List<Traits.Trait> traits = new java.util.ArrayList<>(powers != null && d.isBeyonder() ? powers.traits(player, d) : List.of());
+        traits.addAll(Corruption.traits(player, d));
+        Traits.apply(player, traits);
+        Corruption.everySecond(player, d);
         if (!d.isBeyonder()) {
             if (hasSpiritVision(player) && !free(player)) {
                 setSpiritVision(player, false);

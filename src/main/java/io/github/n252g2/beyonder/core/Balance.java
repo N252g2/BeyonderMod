@@ -17,6 +17,22 @@ public final class Balance {
         return BeyonderConfig.SPEC.isLoaded() ? value.get() : value.getDefault();
     }
 
+    private static boolean get(ModConfigSpec.BooleanValue value) {
+        return BeyonderConfig.SPEC.isLoaded() ? value.get() : value.getDefault();
+    }
+
+    // ------------------------------------------------------------------ corruption
+
+    /** Whether a monster player keeps their pathway when brought down and turned human again. */
+    public static boolean freedKeepPathway() {
+        return get(BeyonderConfig.FREED_KEEP_PATHWAY);
+    }
+
+    /** Corruption a monster earns per minute survived. */
+    public static float corruptionPerMinute() {
+        return (float) get(BeyonderConfig.CORRUPTION_PER_MINUTE);
+    }
+
     /** How many Sequences past 9 (0 at Sequence 9, 9 at Sequence 0). */
     private static int climbed(int sequence) {
         return Math.max(0, 9 - sequence);

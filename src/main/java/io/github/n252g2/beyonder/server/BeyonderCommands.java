@@ -9,6 +9,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.n252g2.beyonder.core.BeyonderData;
 import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.Characters;
+import io.github.n252g2.beyonder.core.Corruption;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.server.city.CityCommand;
 import java.util.Collection;
@@ -66,7 +67,28 @@ public final class BeyonderCommands {
                                 }))))
                 .then(Commands.literal("calm").requires(s -> s.hasPermission(2))
                         .then(Commands.argument("players", EntityArgument.players())
-                                .executes(ctx -> each(ctx, p -> Beyonders.get(p).setLossOfControl(0.0F))))));
+                                .executes(ctx -> each(ctx, p -> Beyonders.get(p).setLossOfControl(0.0F)))))
+                .then(Commands.literal("lifewave").requires(s -> s.hasPermission(2))
+                        .executes(ctx -> {
+                            int wave = Corruption.lifeWave(ctx.getSource().getServer());
+                            ctx.getSource().sendSuccess(() -> Component.translatable("command.beyonder.lifewave", wave), true);
+                            return wave;
+                        }))
+                .then(Commands.literal("purify").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("players", EntityArgument.players())
+                                .executes(ctx -> each(ctx, p -> {
+                                    if (Beyonders.get(p).corrupted()) {
+                                        Corruption.free(p, true);
+                                        Beyonders.secondTick(p);
+                                    }
+                                }))))
+                .then(Commands.literal("corrupt").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("players", EntityArgument.players())
+                                .executes(ctx -> each(ctx, Corruption::corruptNow))))
+                .then(Commands.literal("corruption").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("players", EntityArgument.players())
+                                .then(Commands.argument("amount", FloatArgumentType.floatArg(0))
+                                        .executes(ctx -> each(ctx, p -> Beyonders.get(p).setCorruption(FloatArgumentType.getFloat(ctx, "amount"))))))));
     }
 
     private interface Change {
@@ -107,6 +129,12 @@ public final class BeyonderCommands {
                         Math.round(d.digestion()), Math.round(d.lossOfControl()))
                 : Component.translatable("command.beyonder.status.mortal", player.getName());
         source.sendSuccess(() -> text, false);
+        int rank = Corruption.rank(d.corruption());
+        Component more = Component.translatable("command.beyonder.status.corruption", d.trialLives(), Corruption.rankName(rank),
+                Math.round(d.corruption()), d.corrupted()
+                        ? Component.translatable("command.beyonder.status.monster")
+                        : Component.empty());
+        source.sendSuccess(() -> more, false);
         return 1;
     }
 }

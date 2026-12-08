@@ -24,7 +24,7 @@ public final class Acting {
     /** Digests the player's potion by this act, if it is their role. Returns the digestion gained. */
     public static float perform(ServerPlayer player, Act act) {
         BeyonderData d = Beyonders.get(player);
-        if (d.pathway() != act.pathway() || d.sequence() != act.sequence() || d.digestion() >= 100.0F) {
+        if (d.pathway() != act.pathway() || d.sequence() != act.sequence() || d.digestion() >= 100.0F || d.corrupted()) {
             return 0.0F;
         }
         float gain = act.amount() * Balance.digestionPace(act.sequence());

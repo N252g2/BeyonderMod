@@ -2,6 +2,7 @@ package io.github.n252g2.beyonder.block;
 
 import io.github.n252g2.beyonder.brewing.Brewing;
 import io.github.n252g2.beyonder.brewing.Formula;
+import io.github.n252g2.beyonder.core.Corruption;
 import io.github.n252g2.beyonder.item.FormulaItem;
 import java.util.ArrayList;
 import java.util.List;
@@ -68,6 +69,10 @@ public class ApothecaryBenchBlock extends Block {
         }
         if (level.isClientSide || !(player instanceof ServerPlayer sp)) {
             return ItemInteractionResult.SUCCESS;
+        }
+        if (Corruption.isMonster(sp)) {
+            sp.displayClientMessage(Component.translatable("message.beyonder.corrupted.no_brew").withStyle(ChatFormatting.DARK_RED), true);
+            return ItemInteractionResult.CONSUME;
         }
         if (Brewing.isBrewing(sp)) {
             sp.displayClientMessage(Component.translatable("message.beyonder.brew.busy").withStyle(ChatFormatting.GRAY), true);

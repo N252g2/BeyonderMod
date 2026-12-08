@@ -1,8 +1,10 @@
 package io.github.n252g2.beyonder.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import io.github.n252g2.beyonder.net.BeyonderSyncPayload;
 import io.github.n252g2.beyonder.net.CharacterSyncPayload;
 import io.github.n252g2.beyonder.net.ClientInbox;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
@@ -13,7 +15,7 @@ import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 
 /**
  * Players' name tags show their character's name. While you look straight at someone, their
- * account name appears underneath, smaller and a little transparent.
+ * account name appears underneath, smaller and a little transparent. A monster's name is blood red.
  */
 public final class NameTags {
     private static final float SMALL = 0.65F;
@@ -28,7 +30,10 @@ public final class NameTags {
         if (c == null || !c.created() || c.name().isEmpty()) {
             return;
         }
-        event.setContent(Component.literal(c.name()));
+        BeyonderSyncPayload b = ClientInbox.get(player.getId());
+        event.setContent(b != null && b.corrupted()
+                ? Component.translatable("hud.beyonder.corrupted_name", c.name()).withStyle(ChatFormatting.DARK_RED)
+                : Component.literal(c.name()));
 
         Minecraft mc = Minecraft.getInstance();
         if (player == mc.player || mc.crosshairPickEntity != player || player.isInvisible()) {

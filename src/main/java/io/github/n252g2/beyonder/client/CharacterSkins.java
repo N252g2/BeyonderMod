@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import io.github.n252g2.beyonder.Beyonder;
 import io.github.n252g2.beyonder.core.Appearance;
 import io.github.n252g2.beyonder.core.Appearance.Slot;
+import io.github.n252g2.beyonder.net.BeyonderSyncPayload;
 import io.github.n252g2.beyonder.net.CharacterSyncPayload;
 import io.github.n252g2.beyonder.net.ClientInbox;
 import java.io.InputStream;
@@ -69,7 +70,8 @@ public final class CharacterSkins {
         if (appearance == null) {
             return null;
         }
-        ResourceLocation texture = texture(appearance);
+        BeyonderSyncPayload b = ClientInbox.get(player.getId());
+        ResourceLocation texture = texture(appearance, b != null && b.corrupted());
         if (texture == null) {
             return null;
         }
@@ -87,14 +89,14 @@ public final class CharacterSkins {
         PARTS.clear();
     }
 
-    private static ResourceLocation texture(int[] appearance) {
+    private static ResourceLocation texture(int[] appearance, boolean corrupted) {
         int[] a = Appearance.sanitize(appearance);
-        String key = Appearance.key(a);
+        String key = Appearance.key(a) + (corrupted ? ":corrupted" : "");
         ResourceLocation cached = TEXTURES.get(key);
         if (cached != null) {
             return cached;
         }
-        NativeImage image = compose(a);
+        NativeImage image = compose(a, corrupted);
         if (image == null) {
             return null;
         }
@@ -104,7 +106,11 @@ public final class CharacterSkins {
         return id;
     }
 
-    private static NativeImage compose(int[] a) {
+    /**
+     * The skin for an appearance. A monster's is the same person gone wrong: ashen grey-violet skin
+     * cracked with dark veins, black where the whites of the eyes were, and eyes burning red.
+     */
+    private static NativeImage compose(int[] a, boolean corrupted) {
         boolean slim = Appearance.slim(a);
         List<String> parts = new ArrayList<>();
         parts.add(slim ? "base_slim" : "base_wide");
@@ -120,6 +126,12 @@ public final class CharacterSkins {
         parts.add("hair_" + Appearance.get(a, Slot.HAIR));
 
         Map<Integer, int[][]> pal = palettes(a);
+        if (corrupted) {
+            pal.put(SKIN, ramp(new int[] {118, 102, 116}, 300.0));
+            pal.put(WHITE, ramp(new int[] {22, 14, 18}, 300.0));
+            pal.put(IRIS, ramp(new int[] {236, 44, 40}, 20.0));
+            pal.put(LIP, ramp(new int[] {70, 22, 34}, 340.0));
+        }
         NativeImage image = new NativeImage(64, 64, true);
         image.fillRect(0, 0, 64, 64, 0);
         for (String name : parts) {
@@ -137,11 +149,20 @@ public final class CharacterSkins {
                     continue;
                 }
                 int[] c = ramp[Math.min(5, v & 0xFF)];
+                if (corrupted && (v >> 8) == SKIN && vein(i % 64, i / 64)) {
+                    c = new int[] {c[0] / 3, c[1] / 4, c[2] / 3};
+                }
                 // NativeImage stores ABGR
                 image.setPixelRGBA(i % 64, i / 64, 0xFF000000 | (c[2] << 16) | (c[1] << 8) | c[0]);
             }
         }
         return image;
+    }
+
+    /** Dark veins across a monster's skin: thin wandering lines, the same on every monster. */
+    private static boolean vein(int x, int y) {
+        int h = (x * 7 + y * 13 + (x / 3) * (y / 5)) % 23;
+        return h == 0 || h == 11 && (x + y) % 3 == 0;
     }
 
     private static int[] part(String name) {

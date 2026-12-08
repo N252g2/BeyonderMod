@@ -11,6 +11,8 @@ public final class BeyonderConfig {
     public static final ModConfigSpec SPEC;
 
     // Spirituality
+    static final ModConfigSpec.BooleanValue FREED_KEEP_PATHWAY;
+    static final ModConfigSpec.DoubleValue CORRUPTION_PER_MINUTE;
     static final ModConfigSpec.DoubleValue SPIRITUALITY_BASE;
     static final ModConfigSpec.DoubleValue SPIRITUALITY_PER_SEQUENCE;
     static final ModConfigSpec.DoubleValue REGEN_BASE;
@@ -63,6 +65,14 @@ public final class BeyonderConfig {
                 .defineInRange("calmPerSecond", 0.1, 0.0, 100.0);
         RUSHED_POTION_RISK = b.comment("Chance scale of a potion going wrong when the last one isn't fully digested.")
                 .defineInRange("rushedPotionRisk", 0.9, 0.0, 10.0);
+        b.pop();
+
+        b.comment("Death and corruption: one trial life, then a monster (see Corruption).").push("corruption");
+        FREED_KEEP_PATHWAY = b.comment("When a monster player is brought down by another player and turns human again, do they keep their pathway?"
+                        + " false = they come back as a mortal (their corruption gifts always stay).")
+                .define("freedKeepPathway", false);
+        CORRUPTION_PER_MINUTE = b.comment("Corruption a monster player earns for every minute it survives (twice under the crimson moon).")
+                .defineInRange("perMinute", 1.0, 0.0, 1000.0);
         b.pop();
 
         b.comment("Active abilities.").push("abilities");

@@ -8,6 +8,7 @@ import io.github.n252g2.beyonder.content.CityBlocks;
 import io.github.n252g2.beyonder.content.TingenBlocks;
 import io.github.n252g2.beyonder.core.BeyonderAttachments;
 import io.github.n252g2.beyonder.core.BeyonderConfig;
+import io.github.n252g2.beyonder.core.Corruption;
 import io.github.n252g2.beyonder.core.EquipmentRules;
 import io.github.n252g2.beyonder.net.BeyonderNetwork;
 import io.github.n252g2.beyonder.pathway.apothecary.ApothecaryPathway;
@@ -102,6 +103,7 @@ public class Beyonder {
         BeyonderServerEvents.register();
         BeyonderLoot.register();
         CrimsonNights.register();
+        Corruption.register();
         modBus.addListener(BeyonderNetwork::register);
         LOGGER.info("Beyonder loaded. The fog settles over Tingen.");
     }

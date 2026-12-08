@@ -5,6 +5,7 @@ import io.github.n252g2.beyonder.net.ClientInbox;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -19,18 +20,24 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * starts, the edges of sight darken and throb red with it, colours drain and fringe, and the
  * world swims at the edges; whispers come and go. Close to 100% the whole view begins to turn.
  * The grade shader draws it (uniforms Madness, Pulse, Distort); the distortion and fringes can be
- * turned off in the client settings, the vignette and heartbeat stay.
+ * turned off in the client settings, the vignette and heartbeat stay. A monster (see
+ * {@link io.github.n252g2.beyonder.core.Corruption}) always sees the world through red-edged eyes, and
+ * smoke and crimson motes drift off every monster in sight.
  */
 public final class Madness {
     /** Loss of control (percent) where it begins, and where it is at its worst. */
     static final float FROM = 40.0F;
     static final float FULL = 100.0F;
+    /** How red-edged a monster's sight always is. */
+    static final float MONSTER_SIGHT = 0.3F;
 
     private static final List<String> WHISPERS = List.of(
             "message.beyonder.madness.0", "message.beyonder.madness.1", "message.beyonder.madness.2",
             "message.beyonder.madness.3", "message.beyonder.madness.4", "message.beyonder.madness.5");
 
     private static float level;
+    private static float sight;
+    private static float previousSight;
     private static float previousLevel;
     private static float pulse;
     private static float previousPulse;
@@ -50,8 +57,9 @@ public final class Madness {
         return Math.round(Mth.lerp(madness, 34.0F, 9.0F));
     }
 
+    /** How much of it the screen shows (losing control, or a monster's eyes). */
     public static float amount(float partial) {
-        return Mth.lerp(partial, previousLevel, level);
+        return Mth.lerp(partial, previousSight, sight);
     }
 
     public static float pulse(float partial) {
@@ -68,8 +76,10 @@ public final class Madness {
         Player player = mc.player;
         previousLevel = level;
         previousPulse = pulse;
+        previousSight = sight;
         if (player == null || mc.level == null) {
             level = 0.0F;
+            sight = 0.0F;
             pulse = 0.0F;
             return;
         }
@@ -82,6 +92,13 @@ public final class Madness {
         if (level < 0.002F && goal == 0.0F) {
             level = 0.0F;
         }
+        boolean monster = self != null && self.corrupted() && player.isAlive();
+        float sightGoal = Math.max(level, monster ? MONSTER_SIGHT : 0.0F);
+        sight += (sightGoal - sight) * 0.06F;
+        if (sight < 0.002F && sightGoal == 0.0F) {
+            sight = 0.0F;
+        }
+        monsters(mc);
         pulse *= 0.78F;
         if (level <= 0.05F) {
             beatTimer = 0;
@@ -100,6 +117,21 @@ public final class Madness {
             whisperTimer = 260 + r.nextInt(300);
             player.displayClientMessage(Component.translatable(WHISPERS.get(r.nextInt(WHISPERS.size())))
                     .withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC), true);
+        }
+    }
+
+    /** Smoke and crimson motes drifting off every monster player in sight. */
+    private static void monsters(Minecraft mc) {
+        RandomSource r = mc.level.getRandom();
+        for (Player other : mc.level.players()) {
+            BeyonderSyncPayload b = ClientInbox.get(other.getId());
+            if (b == null || !b.corrupted() || other.isInvisible() || r.nextFloat() > 0.5F) {
+                continue;
+            }
+            double x = other.getX() + (r.nextDouble() - 0.5) * other.getBbWidth() * 1.4;
+            double y = other.getY() + r.nextDouble() * other.getBbHeight();
+            double z = other.getZ() + (r.nextDouble() - 0.5) * other.getBbWidth() * 1.4;
+            mc.level.addParticle(r.nextFloat() < 0.7F ? ParticleTypes.SMOKE : ParticleTypes.CRIMSON_SPORE, x, y, z, 0.0, 0.02, 0.0);
         }
     }
 
