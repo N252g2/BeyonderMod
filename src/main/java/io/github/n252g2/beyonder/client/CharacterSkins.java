@@ -108,7 +108,8 @@ public final class CharacterSkins {
 
     /**
      * The skin for an appearance. A monster's is the same person gone wrong: ashen grey-violet skin
-     * cracked with dark veins, black where the whites of the eyes were, and eyes burning red.
+     * cracked with dark veins, black where the whites of the eyes were, eyes burning red, and hair and
+     * clothes gone dark and filthy.
      */
     private static NativeImage compose(int[] a, boolean corrupted) {
         boolean slim = Appearance.slim(a);
@@ -149,8 +150,13 @@ public final class CharacterSkins {
                     continue;
                 }
                 int[] c = ramp[Math.min(5, v & 0xFF)];
-                if (corrupted && (v >> 8) == SKIN && vein(i % 64, i / 64)) {
-                    c = new int[] {c[0] / 3, c[1] / 4, c[2] / 3};
+                if (corrupted) {
+                    int mat = v >> 8;
+                    if (mat == SKIN && vein(i % 64, i / 64)) {
+                        c = new int[] {c[0] / 3, c[1] / 4, c[2] / 3};
+                    } else if (mat != SKIN && mat != WHITE && mat != IRIS && mat != LIP) {
+                        c = new int[] {c[0] * 55 / 100, c[1] / 2, c[2] * 55 / 100}; // hair and clothes gone dark and filthy
+                    }
                 }
                 // NativeImage stores ABGR
                 image.setPixelRGBA(i % 64, i / 64, 0xFF000000 | (c[2] << 16) | (c[1] << 8) | c[0]);

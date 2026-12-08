@@ -24,6 +24,7 @@ src/main/java/io/github/n252g2/beyonder/
     Traits                 attribute bonuses a pathway gives (kept in place once a second)
     Timed                  short-lived marks on entities (a flag, a link to another entity, charges) for powers
     TingenWeather          smog days, worked out from the day so server and every client agree without syncing
+    Corruption             death: the trial life, rising as a monster, corruption's ranks and gifts, life waves
     Bearings               directions and distances in words, for powers that point somewhere
     Balance, BeyonderConfig  every tunable number, and the server config they come from
     Characters, CharacterData, CharacterNames, Appearance, Background   the character a player makes
