@@ -1,4 +1,5 @@
-"""Compile-checks the shader pack with glslangValidator the way Iris sees it.
+"""Compile-checks the shader pack with glslangValidator the way Iris sees it, and the mod's own
+post-processing shaders (the Tingen grade, Spirit Vision, potion visions, losing control).
 
 Usage: python3 tools/check_shaders.py [path/to/glslangValidator]
 """
@@ -58,5 +59,18 @@ for name in sorted(os.listdir(ROOT)):
         if r.returncode != 0:
             failed += 1
             print(f"FAIL {name}{label}\n{r.stdout}{r.stderr}")
+# The mod's post-processing programs (vanilla's post-chain format: plain GLSL 150, no includes).
+POST = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "assets", "beyonder", "shaders", "program")
+for name in sorted(os.listdir(POST)):
+    if not name.endswith((".vsh", ".fsh")):
+        continue
+    stage = "vert" if name.endswith(".vsh") else "frag"
+    with tempfile.NamedTemporaryFile("w", suffix="." + stage, delete=False) as f:
+        f.write(open(os.path.join(POST, name)).read())
+    r = subprocess.run([VALIDATOR, f.name], capture_output=True, text=True)
+    os.unlink(f.name)
+    if r.returncode != 0:
+        failed += 1
+        print(f"FAIL post/{name}\n{r.stdout}{r.stderr}")
 print("all shaders compile" if not failed else f"{failed} shader(s) failed")
 sys.exit(1 if failed else 0)

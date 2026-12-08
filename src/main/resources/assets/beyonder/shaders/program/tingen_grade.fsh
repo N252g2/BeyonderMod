@@ -3,6 +3,8 @@
 // Beyonder: the Tingen look.
 //  - Grade: muted Victorian palette, cool shadows, warm gaslight highlights, vignette, grain.
 //  - Spirit: the Seer's Spirit Vision, a watercolor wash with ink edges and paper grain.
+//  - Madness: losing control. The edges throb dark red with the heartbeat, colour drains and splits,
+//    sight swims at the edges, and near the end the whole view turns.
 
 uniform sampler2D DiffuseSampler;
 
@@ -13,11 +15,15 @@ uniform float Spirit;     // 0..1 Spirit Vision amount
 uniform float Clock;      // seconds, for slow animation
 uniform float Crimson;    // 0..1 crimson full-moon night
 uniform float Rain;       // 0..1 rain
+uniform float Smog;       // 0..1 a smog day
 uniform float Glow;       // 1 = soft glow around lamps and flames
 uniform float Ascend;     // 0..1 potion vision: how warped the world is
 uniform float Flash;      // 0..1 the flash at the vision's climax
 uniform float Chill;      // 0..1 the icy first moments of a potion
 uniform float Dark;       // 1 when the vision is going wrong
+uniform float Madness;    // 0..1 losing control
+uniform float Pulse;      // 0..1 the heartbeat, 1 on the beat
+uniform float Distort;    // 1 = the world may swim and split while losing control
 
 in vec2 texCoord;
 in vec2 oneTexel;
@@ -84,6 +90,10 @@ vec3 grade(vec3 c, vec2 uv) {
     // Rain: greyer, darker, wetter.
     c = mix(c, vec3(luma(c)) * vec3(0.92, 0.96, 1.02), Rain * 0.35);
     c *= 1.0 - 0.12 * Rain;
+
+    // Smog: a sallow, flat light; the haze lifts the blacks and steals the contrast.
+    c = mix(c, vec3(luma(c)) * vec3(1.10, 1.03, 0.80), Smog * 0.45);
+    c = mix(c, vec3(0.42, 0.39, 0.30), Smog * 0.12);
 
     // Night: deeper blues, slightly lifted blacks so shapes still read in the fog.
     c = mix(c, c * vec3(0.82, 0.88, 1.08) + vec3(0.010, 0.012, 0.022), Night * 0.8);
@@ -186,15 +196,57 @@ vec2 warp(vec2 uv) {
     return 0.5 + d;
 }
 
+// Turns the view around its centre, most at the middle of sight.
+vec2 swirl(vec2 uv, float amount) {
+    vec2 d = uv - 0.5;
+    d.x *= InSize.x / InSize.y;
+    float r = length(d);
+    float a = amount * (1.0 - smoothstep(0.0, 0.8, r));
+    float s = sin(a);
+    float c = cos(a);
+    d = vec2(d.x * c - d.y * s, d.x * s + d.y * c);
+    d.x /= InSize.x / InSize.y;
+    return 0.5 + d;
+}
+
 vec3 sampleWarped(vec2 uv) {
-    if (Ascend <= 0.001) {
+    float mad = Madness * Distort;
+    if (Ascend <= 0.001 && mad <= 0.001) {
         return texture(DiffuseSampler, uv).rgb;
     }
+    vec2 wuv = Ascend > 0.001 ? warp(uv) : uv;
     vec2 dir = (uv - 0.5) * 0.018 * Ascend;
-    vec2 wuv = warp(uv);
+    if (mad > 0.001) {
+        float edge = smoothstep(0.2, 0.95, aspectDistance(uv));
+        // Sight swims, most at the edges, and breathes in with each heartbeat.
+        vec2 n = vec2(fbm(uv * 3.0 + Clock * 0.35), fbm(uv * 3.0 + 7.7 - Clock * 0.3)) - 0.5;
+        wuv += n * 0.028 * mad * (0.25 + edge);
+        wuv = 0.5 + (wuv - 0.5) * (1.0 - 0.012 * Pulse * mad);
+        // At the very end the whole view starts to turn.
+        float spin = smoothstep(0.8, 1.0, Madness) * Distort;
+        if (spin > 0.001) {
+            wuv = swirl(wuv, spin * 0.55 * sin(Clock * 0.6));
+        }
+        // Colours split apart toward the edges.
+        dir += (uv - 0.5) * (0.003 + 0.014 * edge) * mad * (1.0 + 0.8 * Pulse);
+    }
     return vec3(texture(DiffuseSampler, wuv + dir).r,
                 texture(DiffuseSampler, wuv).g,
                 texture(DiffuseSampler, wuv - dir).b);
+}
+
+// Losing control, in colour: it drains, the edges close in dark red and throb with the heartbeat,
+// and thin dark veins creep in from the frame.
+vec3 madness(vec3 col, vec2 uv) {
+    float l = luma(col);
+    col = mix(col, vec3(l) * vec3(1.12, 0.86, 0.86), Madness * 0.4);
+    float d = aspectDistance(uv);
+    float vig = smoothstep(0.32 - 0.14 * Madness, 1.0, d);
+    float throb = 0.55 + 0.45 * Pulse;
+    col = mix(col, vec3(0.14, 0.0, 0.02), vig * Madness * throb * 0.85);
+    float vein = 1.0 - smoothstep(0.0, 0.035, abs(fbm(uv * 5.0 + vec2(Clock * 0.015, -Clock * 0.01)) - 0.5));
+    col *= 1.0 - vein * smoothstep(0.35, 0.9, d) * Madness * 0.65;
+    return col;
 }
 
 void main() {
@@ -209,6 +261,10 @@ void main() {
     col = mix(col, src, smoothstep(0.55, 0.9, peak) * smoothstep(0.3, 0.65, sat) * 0.7 * Strength);
     if (Spirit > 0.001) {
         col = mix(col, watercolor(texCoord), Spirit);
+    }
+
+    if (Madness > 0.001) {
+        col = madness(col, texCoord);
     }
 
     if (Ascend > 0.001 || Flash > 0.001 || Chill > 0.001) {

@@ -34,6 +34,7 @@ import io.github.n252g2.beyonder.pathway.spectator.SpectatorPathway;
 import io.github.n252g2.beyonder.pathway.warrior.WarriorPathway;
 import io.github.n252g2.beyonder.server.BeyonderLoot;
 import io.github.n252g2.beyonder.server.BeyonderServerEvents;
+import io.github.n252g2.beyonder.server.CrimsonNights;
 import io.github.n252g2.beyonder.server.ReplaceLootModifier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -100,6 +101,7 @@ public class Beyonder {
         EquipmentRules.registerEvents();
         BeyonderServerEvents.register();
         BeyonderLoot.register();
+        CrimsonNights.register();
         modBus.addListener(BeyonderNetwork::register);
         LOGGER.info("Beyonder loaded. The fog settles over Tingen.");
     }

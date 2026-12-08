@@ -13,7 +13,8 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 /**
  * Runs the Tingen post-processing chain after the world is drawn (before the hand and HUD):
- * the muted Victorian grade, and the watercolor palette while Spirit Vision is open.
+ * the muted Victorian grade, the watercolor palette while Spirit Vision is open, and what losing
+ * control does to your sight ({@link Madness}).
  */
 public final class GradingRenderer {
     private static final ResourceLocation CHAIN_ID = Beyonder.id("shaders/post/tingen.json");
@@ -92,7 +93,8 @@ public final class GradingRenderer {
                 : 0.0F;
         float ascend = PotionVision.intensity(partial);
         float flash = PotionVision.flash(partial);
-        if (strength <= 0.0F && spirit <= 0.001F && ascend <= 0.0F && flash <= 0.0F) {
+        float madness = Madness.amount(partial);
+        if (strength <= 0.0F && spirit <= 0.001F && ascend <= 0.0F && flash <= 0.0F && madness <= 0.001F) {
             return;
         }
 
@@ -116,10 +118,14 @@ public final class GradingRenderer {
         postChain.setUniform("Clock", clock);
         postChain.setUniform("Crimson", overworld ? TingenAtmosphere.crimsonFactor(mc.level, partial) : 0.0F);
         postChain.setUniform("Rain", mc.level.getRainLevel(partial));
+        postChain.setUniform("Smog", overworld ? TingenAtmosphere.smogFactor(mc.level, partial) : 0.0F);
         postChain.setUniform("Ascend", ascend);
         postChain.setUniform("Flash", flash);
         postChain.setUniform("Chill", PotionVision.chill(partial));
         postChain.setUniform("Dark", PotionVision.darkness());
+        postChain.setUniform("Madness", madness);
+        postChain.setUniform("Pulse", Madness.pulse(partial));
+        postChain.setUniform("Distort", Madness.distort() ? 1.0F : 0.0F);
         postChain.setUniform("Glow", ClientConfig.bool(ClientConfig.LAMP_GLOW, true) ? 1.0F : 0.0F);
         postChain.process(event.getPartialTick().getGameTimeDeltaTicks());
         main.bindWrite(false);

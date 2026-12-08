@@ -50,6 +50,10 @@ public final class ClientConfig {
             .comment("Soft glow around bright lights (Lite; Beyonder Shaders has its own).")
             .define("lampGlow", true);
 
+    public static final ModConfigSpec.BooleanValue MADNESS_DISTORTION = BUILDER
+            .comment("As you lose control the world swims and its colours split. Turn off if that makes you queasy (the red vignette and heartbeat stay).")
+            .define("lossOfControlDistortion", true);
+
     static {
         BUILDER.pop();
     }

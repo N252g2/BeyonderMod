@@ -1,5 +1,6 @@
 package io.github.n252g2.beyonder.client;
 
+import io.github.n252g2.beyonder.core.TingenWeather;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -16,13 +17,15 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
  * Small things that make Tingen feel inhabited: soot and ash drifting through the night air, dust by day,
- * crimson spores under a full moon, and church bells at dawn, dusk and midnight.
+ * thick soot on smog days, crimson spores and whispers under a full moon, and church bells at dawn, dusk
+ * and midnight.
  */
 public final class TingenAmbience {
     private static long lastTime = -1;
     private static int tollsLeft;
     private static int tollTimer;
     private static boolean crimsonAnnounced;
+    private static long smogAnnounced = Long.MIN_VALUE;
 
     private TingenAmbience() {}
 
@@ -37,10 +40,24 @@ public final class TingenAmbience {
         boolean crimson = TingenAtmosphere.isCrimsonNight(level);
         boolean outdoors = level.canSeeSky(BlockPos.containing(player.getEyePosition()));
 
+        float smog = TingenAtmosphere.smogFactor(level, 1.0F);
         if (outdoors && ClientConfig.bool(ClientConfig.AMBIENT_PARTICLES, true)) {
-            drift(level, player, night, crimson);
+            drift(level, player, night, crimson, smog);
         }
         bells(mc, level, player);
+
+        // Under the crimson moon something keeps whispering just out of sight.
+        if (crimson && night > 0.6F && level.getRandom().nextFloat() < 0.0012F) {
+            level.playLocalSound(player.getX() + (level.getRandom().nextDouble() - 0.5) * 16.0, player.getEyeY(),
+                    player.getZ() + (level.getRandom().nextDouble() - 0.5) * 16.0, SoundEvents.AMBIENT_CAVE.value(),
+                    SoundSource.AMBIENT, 0.5F, 0.6F + level.getRandom().nextFloat() * 0.3F, false);
+        }
+
+        long day = TingenWeather.day(level);
+        if (smog > 0.5F && outdoors && smogAnnounced != day) {
+            smogAnnounced = day;
+            player.displayClientMessage(Component.translatable("message.beyonder.smog_day").withStyle(ChatFormatting.GOLD), true);
+        }
 
         if (crimson && night > 0.6F && !crimsonAnnounced) {
             crimsonAnnounced = true;
@@ -51,9 +68,13 @@ public final class TingenAmbience {
         }
     }
 
-    private static void drift(ClientLevel level, Player player, float night, boolean crimson) {
+    private static void drift(ClientLevel level, Player player, float night, boolean crimson, float smog) {
         RandomSource r = level.getRandom();
         int count = crimson ? 4 : night > 0.5F ? 3 : 1;
+        if (smog > 0.2F) {
+            count += 3; // soot hangs in the air all day
+            night = Math.max(night, 0.6F);
+        }
         for (int i = 0; i < count; i++) {
             if (night <= 0.5F && r.nextFloat() > 0.45F) {
                 continue; // daytime dust is sparse

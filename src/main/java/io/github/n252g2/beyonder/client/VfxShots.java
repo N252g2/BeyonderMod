@@ -3,8 +3,10 @@ package io.github.n252g2.beyonder.client;
 import io.github.n252g2.beyonder.client.vfx.VfxClient;
 import io.github.n252g2.beyonder.core.Appearance;
 import io.github.n252g2.beyonder.core.Background;
+import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.Characters;
 import io.github.n252g2.beyonder.core.Pathway;
+import io.github.n252g2.beyonder.core.TingenWeather;
 import io.github.n252g2.beyonder.net.CreateCharacterPayload;
 import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.ArrayList;
@@ -20,8 +22,9 @@ import org.slf4j.LoggerFactory;
 
 /**
  * CI only (beyonder.selftest.mode=vfx): on a small stage at night, a villager stands in front of the
- * camera while every power effect plays on or around it, three frames each, then a few again by day.
- * The workflow turns the frames into an animated strip per effect.
+ * camera while every power effect plays on or around it, three frames each, then a few again by day,
+ * then the screen states: losing control (part way, and nearly gone), a smog day and a crimson night.
+ * Entries named prep_* only set the scene. The workflow turns the frames into an animated strip each.
  */
 final class VfxShots {
     private static final Logger LOG = LoggerFactory.getLogger("beyonder-selftest");
@@ -101,6 +104,42 @@ final class VfxShots {
         shot("day_hit", Vfx.Kind.HIT, chest(), east, Pathway.SEER, 8);
         shot("day_song", Vfx.Kind.SONG, feet(), Vec3.ZERO, Pathway.BARD, 9);
         shot("day_awaken", Vfx.Kind.AWAKEN, feet(), Vec3.ZERO, Pathway.SEER, 9);
+        // the screen itself: losing control, smog, the crimson moon
+        SHOTS.add(new Shot("prep_madness", () -> lossOfControl(75.0F)));
+        SHOTS.add(new Shot("madness_75", () -> {}));
+        SHOTS.add(new Shot("prep_madness_end", () -> lossOfControl(97.0F)));
+        SHOTS.add(new Shot("madness_97", () -> {}));
+        SHOTS.add(new Shot("prep_smog", () -> {
+            lossOfControl(0.0F);
+            long day = TingenWeather.nextSmogDay(TingenWeather.day(Minecraft.getInstance().level) + 1);
+            server(s -> command(s, "time set " + (day * 24000L + 6000L)));
+        }));
+        SHOTS.add(new Shot("prep_smog_settle", () -> {}));
+        SHOTS.add(new Shot("smog", () -> {}));
+        SHOTS.add(new Shot("prep_crimson", () -> {
+            long day = (TingenWeather.day(Minecraft.getInstance().level) / 8L + 1L) * 8L;
+            server(s -> command(s, "time set " + (day * 24000L + 18000L)));
+        }));
+        SHOTS.add(new Shot("prep_crimson_settle", () -> {}));
+        SHOTS.add(new Shot("crimson", () -> {}));
+    }
+
+    private static void server(java.util.function.Consumer<IntegratedServer> task) {
+        IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
+        if (server != null) {
+            server.execute(() -> task.accept(server));
+        }
+    }
+
+    private static void lossOfControl(float percent) {
+        Minecraft mc = Minecraft.getInstance();
+        server(s -> {
+            ServerPlayer sp = s.getPlayerList().getPlayer(mc.player.getUUID());
+            if (sp != null) {
+                Beyonders.get(sp).setLossOfControl(percent);
+                Beyonders.sync(sp);
+            }
+        });
     }
 
     private static void command(IntegratedServer server, String cmd) {
@@ -166,6 +205,9 @@ final class VfxShots {
         }
         if (k == 0) {
             s.play().run();
+        }
+        if (s.name().startsWith("prep")) {
+            return;
         }
         for (int f = 0; f < FRAMES.length; f++) {
             if (k == FRAMES[f]) {

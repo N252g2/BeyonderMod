@@ -1,5 +1,6 @@
 package io.github.n252g2.beyonder.client;
 
+import io.github.n252g2.beyonder.core.TingenWeather;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -30,6 +31,11 @@ public final class TingenAtmosphere {
     public static boolean isCrimsonNight(ClientLevel level) {
         return level.dimension() == Level.OVERWORLD && level.getMoonPhase() == 0
                 && ClientConfig.bool(ClientConfig.CRIMSON_NIGHTS, true);
+    }
+
+    /** 0..1 how thick the smog is right now (see {@link TingenWeather}); follows the fog setting. */
+    public static float smogFactor(ClientLevel level, float partialTick) {
+        return ClientConfig.bool(ClientConfig.TINGEN_FOG, true) ? TingenWeather.smog(level, partialTick) : 0.0F;
     }
 
     /** 0..1 strength of the crimson tint right now. */
@@ -77,8 +83,11 @@ public final class TingenAtmosphere {
             targetFar *= Mth.lerp(night, 1.0F, 0.8F); // the red haze closes in
         }
         targetFar = Mth.lerp(rain * 0.5F, targetFar, targetFar * 0.7F);
+        // Smog days: a sallow haze swallows the far end of every street.
+        float smog = smogFactor(mc.level, (float) event.getPartialTick());
+        targetFar = Mth.lerp(smog, targetFar, Math.min(targetFar, 44.0F));
         targetFar = Math.min(far, targetFar);
-        float targetNear = targetFar * Mth.lerp(night, 0.30F, 0.02F);
+        float targetNear = targetFar * Mth.lerp(Math.max(night, smog), 0.30F, 0.02F);
 
         event.setFarPlaneDistance(Mth.lerp(strength, far, targetFar));
         event.setNearPlaneDistance(Mth.lerp(strength, near, Math.min(near, targetNear)));
@@ -104,6 +113,12 @@ public final class TingenAtmosphere {
         r = Mth.lerp(day, r, luma * 0.92F);
         g = Mth.lerp(day, g, luma * 0.97F);
         b = Mth.lerp(day, b, luma * 1.08F);
+
+        // Smog: yellow-grey by day, a dirty brown after dark.
+        float smog = smogFactor(mc.level, (float) event.getPartialTick()) * 0.85F;
+        r = Mth.lerp(smog, r, Mth.lerp(night, 0.60F, 0.17F));
+        g = Mth.lerp(smog, g, Mth.lerp(night, 0.56F, 0.14F));
+        b = Mth.lerp(smog, b, Mth.lerp(night, 0.42F, 0.10F));
 
         // Night: cold murk with a faint crimson cast from the moon.
         r = Mth.lerp(night * 0.85F, r, 0.120F);

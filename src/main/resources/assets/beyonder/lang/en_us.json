@@ -262,7 +262,7 @@
   "message.beyonder.coin.tails": "Tails.",
   "message.beyonder.coin.danger": "Heads: danger is near. Your spirit prickles.",
   "message.beyonder.coin.safe": "Tails: no danger nearby. The coin is cool in your palm.",
-  "message.beyonder.crimson_night": "The moon turns crimson. Something stirs in Tingen tonight.",
+  "message.beyonder.crimson_night": "The moon turns crimson. Whatever walks tonight walks stronger.",
   "message.beyonder.death_knell.toll": "The knell takes its toll from you.",
   "message.beyonder.draw.fists": "Fists raised. Put a weapon in your weapon slot (%s) to draw it.",
   "message.beyonder.draw.from_slot": "Weapons only work from the weapon slot: equip it (%s), then draw it (%s).",
@@ -1000,5 +1000,13 @@
   "message.beyonder.tame_beast.none": "There is no beast there to tame or calm.",
   "message.beyonder.tame_beast.calmed": "%s is calm. It will leave you be.",
   "message.beyonder.ground_smash.airborne": "You need your feet on the ground.",
-  "message.beyonder.jurisdiction": "This ground is under your jurisdiction."
+  "message.beyonder.jurisdiction": "This ground is under your jurisdiction.",
+  "beyonder.configuration.lossOfControlDistortion": "Loss-of-control distortion",
+  "message.beyonder.madness.0": "...it's in the walls...",
+  "message.beyonder.madness.1": "...let it out...",
+  "message.beyonder.madness.2": "...your skin is too small...",
+  "message.beyonder.madness.3": "...whose face is that...",
+  "message.beyonder.madness.4": "...listen... listen...",
+  "message.beyonder.madness.5": "...nothing left to hold on to...",
+  "message.beyonder.smog_day": "A yellow smog has settled over the city."
 }

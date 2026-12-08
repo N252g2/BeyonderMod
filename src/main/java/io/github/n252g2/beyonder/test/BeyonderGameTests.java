@@ -12,16 +12,21 @@ import io.github.n252g2.beyonder.core.BeyonderData;
 import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.Beyonders.Drink;
 import io.github.n252g2.beyonder.core.Pathway;
+import io.github.n252g2.beyonder.core.TingenWeather;
 import io.github.n252g2.beyonder.item.BeyonderPotionItem;
 import io.github.n252g2.beyonder.pathway.seer.SeerPathway;
 import io.github.n252g2.beyonder.server.BuildCommand;
+import io.github.n252g2.beyonder.server.CrimsonNights;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -242,6 +247,38 @@ public final class BeyonderGameTests {
             var template = h.getLevel().getStructureManager().get(Beyonder.id("tingen/" + name));
             h.assertTrue(template.isPresent() && template.get().getSize().getX() > 0, name + " loads");
         }
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------ weather and crimson nights
+
+    @GameTest(template = "empty")
+    public static void smogComesSomeDays(GameTestHelper h) {
+        int smoggy = 0;
+        for (long day = 0; day < 800; day++) {
+            boolean smog = TingenWeather.isSmogDay(day);
+            h.assertTrue(smog == TingenWeather.isSmogDay(day), "day " + day + " is the same for everyone");
+            h.assertFalse(smog && Math.floorMod(day, 8L) == 0, "no smog on the crimson moon's day (" + day + ")");
+            if (smog) {
+                smoggy++;
+            }
+        }
+        h.assertTrue(smoggy > 120 && smoggy < 280, "about one day in four is smoggy, got " + smoggy + " of 800");
+        long next = TingenWeather.nextSmogDay(37);
+        h.assertTrue(next >= 37 && TingenWeather.isSmogDay(next), "the next smog day is one, got " + next);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theCrimsonMoonMakesMonstersWorse(GameTestHelper h) {
+        Zombie zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new Vec3(1.5, 1.0, 1.5));
+        float health = zombie.getMaxHealth();
+        CrimsonNights.empower(zombie);
+        h.assertTrue(CrimsonNights.empowered(zombie), "the zombie is crimson-touched");
+        h.assertTrue(zombie.getMaxHealth() == health * 1.5F, "with half as much health again, got " + zombie.getMaxHealth());
+        h.assertTrue(zombie.getHealth() == zombie.getMaxHealth(), "and starts at full health");
+        CrimsonNights.empower(zombie);
+        h.assertTrue(zombie.getMaxHealth() == health * 1.5F, "only once");
         h.succeed();
     }
 }
