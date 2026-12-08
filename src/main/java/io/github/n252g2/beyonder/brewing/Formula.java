@@ -107,7 +107,113 @@ public enum Formula {
     ARBITER(Pathway.ARBITER, 9, 0x5FB0E8, () -> BeyonderItems.ARBITER_POTION.get(), ingredients(
             BeyonderItems.TRIAL_WIND, 1,
             (Supplier<Item>) () -> Items.IRON_NUGGET, 1,
-            BeyonderItems.STARLIT_LAVENDER, 1));
+            BeyonderItems.STARLIT_LAVENDER, 1)),
+    // Sequence 8 of the other pathways (appended: formulas are saved by their place in this list)
+    TRICKMASTER(Pathway.APPRENTICE, 8, 0x3FB8C8, () -> BeyonderItems.TRICKMASTER_POTION.get(), ingredients(
+            BeyonderItems.TRICKSTER_EMBER, 1,
+            BeyonderItems.THRESHOLD_DUST, 1,
+            (Supplier<Item>) () -> Items.GLOWSTONE_DUST, 1,
+            BeyonderItems.DREAM_MOSS, 1)),
+    SWINDLER(Pathway.MARAUDER, 8, 0x8A7FB0, () -> BeyonderItems.SWINDLER_POTION.get(), ingredients(
+            BeyonderItems.GILDED_TONGUE, 1,
+            BeyonderItems.GLIMMER_MITE, 1,
+            (Supplier<Item>) () -> Items.GOLD_NUGGET, 2,
+            BeyonderItems.SHADOW_SILK, 1)),
+    TELEPATHIST(Pathway.SPECTATOR, 8, 0xC86AB4, () -> BeyonderItems.TELEPATHIST_POTION.get(), ingredients(
+            BeyonderItems.ECHOING_TEAR, 1,
+            BeyonderItems.UNBLINKING_EYE, 1,
+            (Supplier<Item>) () -> Items.AMETHYST_SHARD, 1,
+            BeyonderItems.DREAM_MOSS, 1)),
+    LIGHT_SUPPLIANT(Pathway.BARD, 8, 0xF0C030, () -> BeyonderItems.LIGHT_SUPPLIANT_POTION.get(), ingredients(
+            BeyonderItems.DAWN_BLOOM, 2,
+            BeyonderItems.NOONBLOOM_PETAL, 1,
+            (Supplier<Item>) () -> Items.GLOWSTONE_DUST, 1,
+            (Supplier<Item>) () -> Items.HONEYCOMB, 1)),
+    FOLK_OF_RAGE(Pathway.SAILOR, 8, 0x2A64B0, () -> BeyonderItems.FOLK_OF_RAGE_POTION.get(), ingredients(
+            BeyonderItems.RAGE_SPINE, 1,
+            BeyonderItems.STORM_PEARL, 1,
+            (Supplier<Item>) () -> Items.PRISMARINE_SHARD, 1,
+            (Supplier<Item>) () -> Items.BLAZE_POWDER, 1)),
+    STUDENT_OF_RATIOCINATION(Pathway.READER, 8, 0xD8D0B8, () -> BeyonderItems.STUDENT_OF_RATIOCINATION_POTION.get(), ingredients(
+            BeyonderItems.REASONING_LENS, 1,
+            BeyonderItems.LUMINOUS_INK, 1,
+            (Supplier<Item>) () -> Items.BOOK, 1,
+            BeyonderItems.STARLIT_LAVENDER, 1)),
+    LISTENER(Pathway.SECRETS_SUPPLIANT, 8, 0x8A3450, () -> BeyonderItems.LISTENER_POTION.get(), ingredients(
+            BeyonderItems.LISTENING_SHELL, 1,
+            BeyonderItems.WHISPERWISP, 1,
+            (Supplier<Item>) () -> Items.SCULK, 1,
+            BeyonderItems.WRAITH_ASH, 1)),
+    MIDNIGHT_POET(Pathway.SLEEPLESS, 8, 0x4A4FB0, () -> BeyonderItems.MIDNIGHT_POET_POTION.get(), ingredients(
+            BeyonderItems.NOCTURNE_QUILL, 1,
+            BeyonderItems.MIDNIGHT_DEW, 2,
+            (Supplier<Item>) () -> Items.INK_SAC, 1,
+            (Supplier<Item>) () -> Items.PHANTOM_MEMBRANE, 1)),
+    GRAVEDIGGER(Pathway.CORPSE_COLLECTOR, 8, 0x98ACA6, () -> BeyonderItems.GRAVEDIGGER_POTION.get(), ingredients(
+            BeyonderItems.RESTLESS_EARTH, 2,
+            BeyonderItems.GRAVE_FROST, 1,
+            (Supplier<Item>) () -> Items.BONE, 2,
+            BeyonderItems.WRAITH_ASH, 1)),
+    PUGILIST(Pathway.WARRIOR, 8, 0xC07830, () -> BeyonderItems.PUGILIST_POTION.get(), ingredients(
+            BeyonderItems.BRAWLERS_KNUCKLE, 1,
+            BeyonderItems.CHAMPION_SINEW, 1,
+            (Supplier<Item>) () -> Items.IRON_INGOT, 1,
+            (Supplier<Item>) () -> Items.LEATHER, 1)),
+    INSTIGATOR(Pathway.ASSASSIN, 8, 0xA83E88, () -> BeyonderItems.INSTIGATOR_POTION.get(), ingredients(
+            BeyonderItems.RANCOR_GLAND, 1,
+            BeyonderItems.WIDOW_VENOM, 1,
+            (Supplier<Item>) () -> Items.SPIDER_EYE, 1,
+            BeyonderItems.SHADOW_SILK, 1)),
+    PROVOKER(Pathway.HUNTER, 8, 0xC84422, () -> BeyonderItems.PROVOKER_POTION.get(), ingredients(
+            BeyonderItems.GOADING_HORN, 1,
+            BeyonderItems.QUARRY_HEART, 1,
+            (Supplier<Item>) () -> Items.BLAZE_POWDER, 1,
+            (Supplier<Item>) () -> Items.FLINT, 1)),
+    MELEE_SCHOLAR(Pathway.MYSTERY_PRYER, 8, 0x7A54B8, () -> BeyonderItems.MELEE_SCHOLAR_POTION.get(), ingredients(
+            BeyonderItems.TEMPERED_BONE, 1,
+            BeyonderItems.STARGLASS_SPLINTER, 1,
+            (Supplier<Item>) () -> Items.BOOK, 1,
+            (Supplier<Item>) () -> Items.IRON_NUGGET, 2)),
+    ARCHAEOLOGIST(Pathway.SAVANT, 8, 0x3C9C88, () -> BeyonderItems.ARCHAEOLOGIST_POTION.get(), ingredients(
+            BeyonderItems.RELIC_SHARD, 2,
+            BeyonderItems.THINKING_COPPER, 1,
+            (Supplier<Item>) () -> Items.CLAY_BALL, 1,
+            (Supplier<Item>) () -> Items.FLINT, 1)),
+    ROBOT(Pathway.MONSTER, 8, 0x80B83C, () -> BeyonderItems.ROBOT_POTION.get(), ingredients(
+            BeyonderItems.RECKONING_CRYSTAL, 1,
+            BeyonderItems.FORTUNE_CLOVER, 1,
+            (Supplier<Item>) () -> Items.REDSTONE, 2,
+            (Supplier<Item>) () -> Items.COPPER_INGOT, 1)),
+    DOCTOR(Pathway.PLANTER, 8, 0x3E9038, () -> BeyonderItems.DOCTOR_POTION.get(), ingredients(
+            BeyonderItems.HEALING_BLOSSOM, 1,
+            BeyonderItems.LIVING_SEED, 1,
+            (Supplier<Item>) () -> Items.GLISTERING_MELON_SLICE, 1,
+            (Supplier<Item>) () -> Items.HONEY_BOTTLE, 1)),
+    BEAST_TAMER(Pathway.APOTHECARY, 8, 0xC86482, () -> BeyonderItems.BEAST_TAMER_POTION.get(), ingredients(
+            BeyonderItems.BOND_HAIR, 2,
+            BeyonderItems.MOONPETAL, 1,
+            (Supplier<Item>) () -> Items.BONE, 1,
+            (Supplier<Item>) () -> Items.WHEAT, 1)),
+    UNWINGED_ANGEL(Pathway.CRIMINAL, 8, 0x941E26, () -> BeyonderItems.UNWINGED_ANGEL_POTION.get(), ingredients(
+            BeyonderItems.SHORN_FEATHER, 1,
+            BeyonderItems.FELONS_BLOOD, 1,
+            (Supplier<Item>) () -> Items.FEATHER, 2,
+            BeyonderItems.WRAITH_ASH, 1)),
+    LUNATIC(Pathway.PRISONER, 8, 0x8C5638, () -> BeyonderItems.LUNATIC_POTION.get(), ingredients(
+            BeyonderItems.MAD_FUSE, 1,
+            BeyonderItems.RUSTED_SHACKLE, 1,
+            (Supplier<Item>) () -> Items.GUNPOWDER, 1,
+            (Supplier<Item>) () -> Items.FERMENTED_SPIDER_EYE, 1)),
+    BARBARIAN(Pathway.LAWYER, 8, 0x9C8852, () -> BeyonderItems.BARBARIAN_POTION.get(), ingredients(
+            BeyonderItems.RAVAGER_HORN, 1,
+            BeyonderItems.OATHBOUND_WAX, 1,
+            (Supplier<Item>) () -> Items.LEATHER, 1,
+            (Supplier<Item>) () -> Items.IRON_INGOT, 1)),
+    SHERIFF(Pathway.ARBITER, 8, 0x4A94CC, () -> BeyonderItems.SHERIFF_POTION.get(), ingredients(
+            BeyonderItems.MARSHAL_STAR, 1,
+            BeyonderItems.TRIAL_WIND, 1,
+            (Supplier<Item>) () -> Items.IRON_INGOT, 1,
+            (Supplier<Item>) () -> Items.GOLD_NUGGET, 1));
 
     private final Pathway pathway;
     private final int sequence;

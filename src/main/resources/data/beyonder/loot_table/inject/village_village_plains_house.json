@@ -51,6 +51,20 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:doctor_formula",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 65
+        }
+      ]
     }
   ],
   "random_sequence": "beyonder:inject/village_village_plains_house"

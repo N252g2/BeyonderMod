@@ -34,6 +34,7 @@ import io.github.n252g2.beyonder.pathway.spectator.SpectatorPathway;
 import io.github.n252g2.beyonder.pathway.warrior.WarriorPathway;
 import io.github.n252g2.beyonder.server.BeyonderLoot;
 import io.github.n252g2.beyonder.server.BeyonderServerEvents;
+import io.github.n252g2.beyonder.server.ReplaceLootModifier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
@@ -70,6 +71,7 @@ public class Beyonder {
         TABS.register(modBus);
         BeyonderParticles.register(modBus);
         BeyonderAttachments.register(modBus);
+        ReplaceLootModifier.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, BeyonderConfig.SPEC);
 
         // rules and powers

@@ -40,6 +40,57 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:light_suppliant_formula",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:archaeologist_formula",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 37
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.1
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:dawn_bloom",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.15
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:relic_shard",
+          "weight": 1
+        }
+      ]
     }
   ],
   "random_sequence": "beyonder:inject/desert_pyramid"

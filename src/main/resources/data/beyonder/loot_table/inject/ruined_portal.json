@@ -35,6 +35,25 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:robot_formula",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:trickmaster_formula",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 31
+        }
+      ]
     }
   ],
   "random_sequence": "beyonder:inject/ruined_portal"

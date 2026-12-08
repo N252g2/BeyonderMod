@@ -1,0 +1,46 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:sheriff_formula",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:pugilist_formula",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:archaeologist_formula",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 8
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.4
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:marshal_star",
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_sequence": "beyonder:inject/trial_chambers_reward_ominous"
+}

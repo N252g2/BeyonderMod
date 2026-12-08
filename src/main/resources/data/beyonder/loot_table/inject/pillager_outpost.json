@@ -51,6 +51,46 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:swindler_formula",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:unwinged_angel_formula",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:barbarian_formula",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 36
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.05
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:ravager_horn",
+          "weight": 1
+        }
+      ]
     }
   ],
   "random_sequence": "beyonder:inject/pillager_outpost"

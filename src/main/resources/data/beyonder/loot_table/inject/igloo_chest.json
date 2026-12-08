@@ -51,6 +51,46 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:beast_tamer_formula",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:provoker_formula",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:doctor_formula",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 23
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.15
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:bond_hair",
+          "weight": 1
+        }
+      ]
     }
   ],
   "random_sequence": "beyonder:inject/igloo_chest"

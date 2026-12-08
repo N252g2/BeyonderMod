@@ -40,6 +40,46 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:sheriff_formula",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:pugilist_formula",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:archaeologist_formula",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 63
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.1
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:marshal_star",
+          "weight": 1
+        }
+      ]
     }
   ],
   "random_sequence": "beyonder:inject/trial_chambers_reward"

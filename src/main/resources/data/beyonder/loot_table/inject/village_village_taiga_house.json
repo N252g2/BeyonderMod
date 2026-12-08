@@ -35,6 +35,25 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:provoker_formula",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:beast_tamer_formula",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 97
+        }
+      ]
     }
   ],
   "random_sequence": "beyonder:inject/village_village_taiga_house"

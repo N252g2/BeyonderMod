@@ -12,6 +12,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.PatrollingMonster;
 import net.minecraft.world.entity.player.Player;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
@@ -41,6 +43,10 @@ import net.neoforged.neoforge.event.level.BlockEvent;
  *   <li>Creatures you defeat: see {@link #onDrops}; formulas from the creature that fits each pathway
  *       (witches for the Seer and the Apothecary, endermen for the Apprentice, phantoms for the
  *       Sleepless, and so on).</li>
+ *   <li>Sequence 8 main ingredients come from harder places: the Nether (blazes, ghasts, piglins,
+ *       hoglins, wither skeletons, soul sand, quartz), raids and trial vaults, the deep dark, rare
+ *       blocks broken at the right hour (sunflowers at dawn), creatures bred by hand, fists, and
+ *       archaeology. Their formulas are rarer than Sequence 9's: mostly chests, a few creatures.</li>
  *   <li>Crimson nights (full moon): crimson spores from any hostile, and everything wild is twice as likely.</li>
  * </ul>
  * Players with luck (the Monster pathway's gift) find a little more of everything.
@@ -51,6 +57,7 @@ public final class BeyonderLoot {
     public static void register() {
         NeoForge.EVENT_BUS.addListener(BeyonderLoot::onDrops);
         NeoForge.EVENT_BUS.addListener(BeyonderLoot::onBreak);
+        NeoForge.EVENT_BUS.addListener(BeyonderLoot::onBred);
     }
 
     /** The full moon is a crimson night, matching the client's red sky. */
@@ -189,6 +196,65 @@ public final class BeyonderLoot {
             d.maybe(BeyonderItems.ARBITER_FORMULA, 0.04F);
         }
 
+        // ---- Sequence 8: main ingredients, then formulas
+        if (type == EntityType.BLAZE) {
+            d.maybe(BeyonderItems.TRICKSTER_EMBER, 0.2F);
+            d.maybe(BeyonderItems.TRICKMASTER_FORMULA, 0.03F);
+        }
+        if (type == EntityType.PIGLIN) {
+            d.maybe(BeyonderItems.GILDED_TONGUE, 0.15F);
+            d.maybe(BeyonderItems.SWINDLER_FORMULA, 0.02F);
+        }
+        if (type == EntityType.GHAST) {
+            d.maybe(BeyonderItems.ECHOING_TEAR, 0.35F);
+            d.maybe(BeyonderItems.TELEPATHIST_FORMULA, 0.05F);
+        }
+        if (type == EntityType.PUFFERFISH) {
+            d.maybe(BeyonderItems.RAGE_SPINE, 0.3F);
+        }
+        if (type == EntityType.DROWNED && level.isThundering()) {
+            d.maybe(BeyonderItems.FOLK_OF_RAGE_FORMULA, 0.02F);
+        }
+        if (type == EntityType.BAT) {
+            d.maybe(BeyonderItems.NOCTURNE_QUILL, level.isNight() ? 0.35F : 0.2F);
+        }
+        if (type == EntityType.PHANTOM) {
+            d.maybe(BeyonderItems.MIDNIGHT_POET_FORMULA, 0.015F);
+        }
+        if (melee && dead instanceof Enemy && player.getMainHandItem().isEmpty()) {
+            d.maybe(BeyonderItems.BRAWLERS_KNUCKLE, 0.06F);
+        }
+        if (type == EntityType.ZOMBIFIED_PIGLIN) {
+            d.maybe(BeyonderItems.RANCOR_GLAND, 0.12F);
+            d.maybe(BeyonderItems.INSTIGATOR_FORMULA, 0.01F);
+        }
+        if (type == EntityType.HOGLIN) {
+            d.maybe(BeyonderItems.GOADING_HORN, 0.2F);
+            d.maybe(BeyonderItems.PROVOKER_FORMULA, 0.02F);
+        }
+        if (type == EntityType.WITHER_SKELETON) {
+            d.maybe(BeyonderItems.TEMPERED_BONE, 0.2F);
+            d.maybe(BeyonderItems.MELEE_SCHOLAR_FORMULA, 0.02F);
+        }
+        if (type == EntityType.VEX) {
+            d.maybe(BeyonderItems.SHORN_FEATHER, 0.2F);
+        }
+        if (type == EntityType.EVOKER) {
+            d.maybe(BeyonderItems.UNWINGED_ANGEL_FORMULA, 0.05F);
+        }
+        if (dead instanceof Creeper creeper) {
+            d.maybe(BeyonderItems.MAD_FUSE, creeper.isPowered() ? 1.0F : 0.06F);
+            d.maybe(BeyonderItems.LUNATIC_FORMULA, creeper.isPowered() ? 0.25F : 0.005F);
+        }
+        if (type == EntityType.RAVAGER) {
+            d.maybe(BeyonderItems.RAVAGER_HORN, 0.4F);
+            d.maybe(BeyonderItems.BARBARIAN_FORMULA, 0.05F);
+        }
+        if (type == EntityType.BREEZE) {
+            d.maybe(BeyonderItems.MARSHAL_STAR, 0.05F);
+            d.maybe(BeyonderItems.SHERIFF_FORMULA, 0.01F);
+        }
+
         // ---- every hostile: crimson spores on a crimson night, and pocket money
         if (dead instanceof Enemy) {
             if (isCrimsonNight(level)) {
@@ -261,6 +327,43 @@ public final class BeyonderLoot {
         boolean sculk = state.is(Blocks.SCULK_SENSOR) || state.is(Blocks.CALIBRATED_SCULK_SENSOR) || state.is(Blocks.SCULK_SHRIEKER);
         if (sculk && r.nextFloat() < 0.15F * boost) {
             pop(level, pos, BeyonderItems.WHISPERWISP);
+        }
+
+        // ---- Sequence 8 finds
+        boolean dawn = time >= 23000 || time <= 1000;
+        if (state.is(Blocks.SUNFLOWER) && dawn && sky && r.nextFloat() < 0.3F * boost) {
+            pop(level, pos, BeyonderItems.DAWN_BLOOM);
+        }
+        if ((state.is(Blocks.NETHER_QUARTZ_ORE)) && r.nextFloat() < 0.04F * boost) {
+            pop(level, pos, BeyonderItems.REASONING_LENS);
+        }
+        if (state.is(Blocks.SCULK_CATALYST) && r.nextFloat() < 0.35F * boost) {
+            pop(level, pos, BeyonderItems.LISTENING_SHELL);
+        }
+        if ((state.is(Blocks.SOUL_SAND) || state.is(Blocks.SOUL_SOIL)) && r.nextFloat() < 0.06F * boost) {
+            pop(level, pos, BeyonderItems.RESTLESS_EARTH);
+        }
+        if ((state.is(Blocks.SUSPICIOUS_SAND) || state.is(Blocks.SUSPICIOUS_GRAVEL)) && r.nextFloat() < 0.25F * boost) {
+            pop(level, pos, BeyonderItems.RELIC_SHARD);
+        }
+        if ((state.is(Blocks.REDSTONE_ORE) || state.is(Blocks.DEEPSLATE_REDSTONE_ORE)) && r.nextFloat() < 0.05F * boost) {
+            pop(level, pos, BeyonderItems.RECKONING_CRYSTAL);
+        }
+        float blossom = state.is(Blocks.SPORE_BLOSSOM) ? 0.4F
+                : state.is(Blocks.FLOWERING_AZALEA) || state.is(Blocks.FLOWERING_AZALEA_LEAVES) ? 0.05F : 0.0F;
+        if (blossom > 0 && r.nextFloat() < blossom * boost) {
+            pop(level, pos, BeyonderItems.HEALING_BLOSSOM);
+        }
+    }
+
+    /** Animals bred by hand leave a little of the bond behind: the Beast Tamer's hair. */
+    private static void onBred(BabyEntitySpawnEvent event) {
+        Player player = event.getCausedByPlayer();
+        if (player == null || !(event.getParentA().level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (level.random.nextFloat() < 0.15F * luckFactor(player)) {
+            pop(level, event.getParentA().blockPosition(), BeyonderItems.BOND_HAIR);
         }
     }
 

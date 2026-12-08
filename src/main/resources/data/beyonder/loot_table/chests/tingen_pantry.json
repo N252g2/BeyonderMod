@@ -195,8 +195,13 @@
           "weight": 1
         },
         {
+          "type": "minecraft:item",
+          "name": "beyonder:doctor_formula",
+          "weight": 1
+        },
+        {
           "type": "minecraft:empty",
-          "weight": 240
+          "weight": 264
         }
       ]
     }

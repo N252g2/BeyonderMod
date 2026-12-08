@@ -10,9 +10,15 @@ import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PathwayPowers;
 import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.vfx.Vfx;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Animal;
@@ -20,17 +26,24 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * The Spectator pathway (Visionary), Sequence 9 so far. A Spectator watches without taking part:
+ * The Spectator pathway (Visionary), Sequences 9 and 8 so far. A Spectator watches without taking part:
  * Read Mind tells what a creature feels and how hurt it is, and their Spirit Vision shows the living.
  * Watching (crouched, eyes on a living thing that isn't after you) and reading minds are their acts.
+ *
+ * <p>Telepathist (8): Sense Malice hears every hostile mind within thirty blocks that is turned toward you, and makes each one glow. Listening to minds is the act: sensing malice, and Read Mind still counts.
  */
 public final class SpectatorPathway implements PathwayPowers {
     /** Spectator: watching a living thing, per second. */
     public static final Act WATCH = Act.steady("watch", Pathway.SPECTATOR, 9, 0.12F);
     /** Spectator: reading a mind. */
     public static final Act READ = Act.of("read_mind", Pathway.SPECTATOR, 9, 2.0F);
+    /** Telepathist: sensing the hostile minds turned toward you. */
+    public static final Act SENSE = Act.of("sense_malice", Pathway.SPECTATOR, 8, 2.0F);
+    /** Telepathist: reading a mind, still. */
+    public static final Act READ_DEEP = Act.of("read_mind_deep", Pathway.SPECTATOR, 8, 1.5F);
 
     public static final ReadMind READ_MIND = Abilities.register(new ReadMind());
+    public static final SenseMalice SENSE_MALICE = Abilities.register(new SenseMalice());
 
     private SpectatorPathway() {}
 
@@ -103,6 +116,45 @@ public final class SpectatorPathway implements PathwayPowers {
             Vfx.of(player, Vfx.Kind.DIVINE, player.getEyePosition(), player.getLookAngle());
             Vfx.of(player, Vfx.Kind.MIND, seen.position().add(0.0, seen.getBbHeight() + 0.6, 0.0));
             Acting.perform(player, READ);
+            Acting.perform(player, READ_DEEP);
+            return true;
+        }
+    }
+
+    /** Telepathist, Sequence 8: hears the hostile minds within thirty blocks that are turned toward you, and makes each glow. */
+    public static final class SenseMalice extends Ability {
+        static final double RADIUS = 32.0;
+        static final int GLOW_TICKS = 200;
+
+        SenseMalice() {
+            super("sense_malice", Pathway.SPECTATOR, 8, 6.0F, 300, PlayerAnim.CAST_DIVINE);
+        }
+
+        /** Whether a creature's mind is turned toward this player: hunting them, or hostile and watching them. */
+        public static boolean malicious(ServerPlayer player, Mob m) {
+            return m.getTarget() == player || m instanceof Enemy && m.hasLineOfSight(player);
+        }
+
+        @Override
+        public boolean perform(ServerPlayer player, BeyonderData data) {
+            if (!spend(player)) {
+                return false;
+            }
+            ServerLevel level = player.serverLevel();
+            List<Mob> minds = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(RADIUS),
+                    m -> m.isAlive() && m.distanceToSqr(player) <= RADIUS * RADIUS && malicious(player, m));
+            for (Mob m : minds) {
+                m.addEffect(new MobEffectInstance(MobEffects.GLOWING, GLOW_TICKS, 0));
+            }
+            Vfx.of(player, Vfx.Kind.MIND, player.position().add(0.0, player.getBbHeight() + 0.5, 0.0));
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE,
+                    SoundSource.PLAYERS, 0.8F, 0.7F);
+            if (minds.isEmpty()) {
+                notice(player, "message.beyonder.sense_malice.none");
+                return true;
+            }
+            notice(player, "message.beyonder.sense_malice", minds.size());
+            Acting.perform(player, SENSE);
             return true;
         }
     }

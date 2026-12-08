@@ -10,8 +10,11 @@ import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.item.BeyonderPotionItem;
 import io.github.n252g2.beyonder.item.FormulaItem;
+import io.github.n252g2.beyonder.pathway.apothecary.ApothecaryPathway;
 import io.github.n252g2.beyonder.pathway.apprentice.ApprenticePathway;
+import io.github.n252g2.beyonder.pathway.lawyer.LawyerPathway;
 import io.github.n252g2.beyonder.pathway.marauder.MarauderPathway;
+import io.github.n252g2.beyonder.pathway.planter.PlanterPathway;
 import io.github.n252g2.beyonder.pathway.reader.ReaderPathway;
 import io.github.n252g2.beyonder.pathway.savant.SavantPathway;
 import io.github.n252g2.beyonder.server.city.CityBuilder;
@@ -27,10 +30,13 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -45,7 +51,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** Every pathway's first Sequence, and where its formulas are found (run by the CI smoke test). */
+/** Every pathway's first two Sequences, and where their formulas are found (run by the CI smoke test). */
 @GameTestHolder(Beyonder.MODID)
 @PrefixGameTestTemplate(false)
 public final class PathwayGameTests {
@@ -185,6 +191,82 @@ public final class PathwayGameTests {
         h.succeed();
     }
 
+    // ------------------------------------------------------------------ Sequence 8
+
+    @GameTest(template = "empty")
+    public static void everyPathwayReachesSequenceEight(GameTestHelper h) {
+        Set<String> powers = new HashSet<>();
+        for (Pathway pathway : Pathway.values()) {
+            if (pathway == Pathway.NONE || pathway == Pathway.SEER) {
+                continue;
+            }
+            h.assertTrue(BeyonderItems.potions().stream().anyMatch(p -> p.get().pathway() == pathway && p.get().sequence() == 8),
+                    pathway.id() + " has a Sequence 8 potion");
+            boolean formula = false;
+            for (Formula f : Formula.values()) {
+                if (f.pathway() == pathway && f.sequence() == 8) {
+                    formula = true;
+                    h.assertTrue(f.result() instanceof BeyonderPotionItem made && made.pathway() == pathway && made.sequence() == 8,
+                            f + " brews " + pathway.id() + "'s Sequence 8 potion");
+                    h.assertTrue(f.ingredients().size() >= 3, f + " has its ingredients");
+                }
+            }
+            h.assertTrue(formula, pathway.id() + " has a Sequence 8 formula");
+            List<Ability> eight = Abilities.availableFor(pathway, 8).stream().filter(a -> a.sequence() == 8).toList();
+            h.assertTrue(!eight.isEmpty(), pathway.id() + " gains a Sequence 8 power");
+            for (Ability a : eight) {
+                h.assertTrue(a.pathway() == pathway, a.id() + " belongs to " + pathway.id());
+                h.assertTrue(powers.add(a.id()), a.id() + " is registered once");
+            }
+            h.assertTrue(Abilities.availableFor(pathway, 9).stream().noneMatch(a -> a.sequence() == 8),
+                    pathway.id() + "'s Sequence 8 powers wait for Sequence 8");
+        }
+        h.assertTrue(powers.size() >= 21, "twenty-one Sequence 8 powers, got " + powers.size());
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aDoctorDrawsOutPoison(GameTestHelper h) {
+        ServerPlayer doctor = beyonder(h, Pathway.PLANTER, 8);
+        doctor.setXRot(-90.0F); // looking at the sky: no one to treat but themselves
+        doctor.setHealth(10.0F);
+        doctor.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 0));
+        doctor.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 0));
+        h.assertTrue(PlanterPathway.TREAT_ABILITY.perform(doctor, Beyonders.get(doctor)), "the treatment goes off");
+        h.assertTrue(doctor.getHealth() > 10.0F, "the Doctor is healed, got " + doctor.getHealth());
+        h.assertFalse(doctor.hasEffect(MobEffects.POISON), "the poison is drawn out");
+        h.assertTrue(doctor.hasEffect(MobEffects.MOVEMENT_SPEED), "but not what does them good");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void groundSmashStaggersTheCrowd(GameTestHelper h) {
+        ServerPlayer barbarian = beyonder(h, Pathway.LAWYER, 8);
+        barbarian.setOnGround(true);
+        Zombie a = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new Vec3(0.5, 1.0, 0.5));
+        Zombie b = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new Vec3(2.5, 1.0, 2.5));
+        float before = Beyonders.get(barbarian).digestion();
+        h.assertTrue(LawyerPathway.GROUND_SMASH.perform(barbarian, Beyonders.get(barbarian)), "the smash goes off");
+        h.assertTrue(a.getHealth() < a.getMaxHealth() && b.getHealth() < b.getMaxHealth(), "both zombies are struck");
+        h.assertTrue(a.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && b.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "and staggered");
+        h.assertTrue(Beyonders.get(barbarian).digestion() > before, "smashing a crowd is a Barbarian's act");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aBeastTamerWinsOverAWolf(GameTestHelper h) {
+        ServerPlayer tamer = beyonder(h, Pathway.APOTHECARY, 8);
+        tamer.setPos(h.absoluteVec(new Vec3(0.5, 1.0, 1.5)));
+        tamer.setYRot(-90.0F);
+        tamer.setYHeadRot(-90.0F);
+        tamer.setXRot(31.0F);
+        Wolf wolf = h.spawnWithNoFreeWill(EntityType.WOLF, new Vec3(2.5, 1.0, 1.5));
+        h.assertTrue(ApothecaryPathway.TAME_BEAST.perform(tamer, Beyonders.get(tamer)), "the taming goes off");
+        h.assertTrue(wolf.isTame() && wolf.isOwnedBy(tamer), "the wolf is the Beast Tamer's");
+        h.assertFalse(ApothecaryPathway.TAME_BEAST.perform(tamer, Beyonders.get(tamer)), "and can't be tamed twice");
+        h.succeed();
+    }
+
     // ------------------------------------------------------------------ where formulas are found
 
     private static List<ItemStack> roll(GameTestHelper h, ResourceKey<LootTable> key, int times) {
@@ -226,6 +308,9 @@ public final class PathwayGameTests {
         List<ItemStack> home = roll(h, ResourceKey.create(Registries.LOOT_TABLE, Beyonder.id("chests/tingen_home")), 200);
         h.assertTrue(home.stream().anyMatch(s -> s.is(BeyonderItems.COPPER_PENNY.get())), "Tingen homes hold pence");
         h.assertTrue(home.stream().anyMatch(s -> s.getItem() instanceof FormulaItem), "and now and then a formula");
+        List<ItemStack> fortress = roll(h, BuiltInLootTables.NETHER_BRIDGE, 60);
+        h.assertTrue(fortress.stream().anyMatch(s -> s.getItem() instanceof FormulaItem f && f.formula().sequence() == 8),
+                "a Nether fortress holds Sequence 8 formulas");
         h.succeed();
     }
 }

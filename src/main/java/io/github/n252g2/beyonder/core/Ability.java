@@ -117,6 +117,17 @@ public abstract class Ability {
         return player.getEyePosition().add(look.scale(0.5)).add(right.scale(0.3)).add(0.0, -0.25, 0.0);
     }
 
+    /** Hostile creatures within a radius of the player (what most area powers act on). */
+    public static java.util.List<net.minecraft.world.entity.Mob> hostilesAround(ServerPlayer player, double radius) {
+        return player.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player.getBoundingBox().inflate(radius),
+                m -> m.isAlive() && m instanceof net.minecraft.world.entity.monster.Enemy && m.distanceToSqr(player) <= radius * radius);
+    }
+
+    /** Whether the player's main hand is empty (the bare-handed powers). */
+    public static boolean barehanded(ServerPlayer player) {
+        return player.getMainHandItem().isEmpty();
+    }
+
     /** A short grey line over the hotbar: why a power did nothing, or what it found. */
     public static void notice(ServerPlayer player, String key, Object... args) {
         Beyonders.tell(player, Component.translatable(key, args).withStyle(ChatFormatting.GRAY), true);

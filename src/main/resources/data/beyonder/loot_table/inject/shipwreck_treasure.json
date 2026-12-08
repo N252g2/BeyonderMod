@@ -35,6 +35,41 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:folk_of_rage_formula",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:robot_formula",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 27
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.1
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:rage_spine",
+          "weight": 1
+        }
+      ]
     }
   ],
   "random_sequence": "beyonder:inject/shipwreck_treasure"

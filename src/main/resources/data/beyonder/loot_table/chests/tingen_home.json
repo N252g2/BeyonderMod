@@ -200,8 +200,28 @@
           "weight": 2
         },
         {
+          "type": "minecraft:item",
+          "name": "beyonder:student_of_ratiocination_formula",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:swindler_formula",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:midnight_poet_formula",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:telepathist_formula",
+          "weight": 1
+        },
+        {
           "type": "minecraft:empty",
-          "weight": 279
+          "weight": 315
         }
       ]
     }

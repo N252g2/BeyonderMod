@@ -178,6 +178,8 @@ public final class VfxClient {
             case TRACER -> tracer(at, dir, c);
             case BULLET_HIT -> bulletHit(at, dir, c);
             case ARRIVAL -> arrival(at, c, p);
+            case RAGE -> rage(at, c, p);
+            case SMASH -> smash(at, dir, c, p);
         }
     }
 
@@ -603,6 +605,45 @@ public final class VfxClient {
         Fx.of(Fx.RING).at(ground).plane(UP).color(c).alpha(0.4F).size(0.5F, radius * 0.85F).easeOut().life(12).delay(3).spawn();
         Fx.of(Fx.SHOCK).at(ground).plane(UP).color(c).alpha(0.35F).size(0.2F, radius * 0.6F).easeOut().life(8).spawn();
         Fx.of(Fx.STAR).at(at.add(0.0, 1.2, 0.0)).color(0xFFFFFF).size(0.35F, 0.0F).life(5).key().spawn();
+    }
+
+    /** Fury flares off a body: a red burst at the chest, streaks rising, a hot ring at the feet. */
+    static void rage(Vec3 at, int c, float p) {
+        int hot = mix(c, 0xFF3A20, 0.55F);
+        Vec3 chest = at.add(0.0, 1.0, 0.0);
+        Fx.of(Fx.IMPACT).at(chest).roll(R.nextFloat() * TAU).color(light(hot, 0.3F)).alpha(0.85F).size(0.3F, 0.7F + 0.2F * p)
+                .easeOut().life(6).key().spawn();
+        Fx.of(Fx.GLOW).at(chest).color(hot).alpha(0.45F).size(0.9F).life(10).spawn();
+        for (int i = 0; i < count(6, 6, p); i++) {
+            double a = R.nextDouble() * Math.PI * 2;
+            Fx.of(Fx.SPARK).at(at.add(Math.cos(a) * 0.45, R.nextDouble() * 1.4, Math.sin(a) * 0.45))
+                    .vel(Math.cos(a) * 0.03, f(0.2F, 0.38F), Math.sin(a) * 0.03).streak(1.5F).thin(0.2F)
+                    .color(light(hot, 0.4F)).fadeTo(hot).size(0.045F).life(8 + R.nextInt(5)).drag(0.9F).delay(R.nextInt(4))
+                    .key().spawn();
+        }
+        Fx.of(Fx.SHOCK).at(at.add(0.0, 0.05, 0.0)).plane(UP).color(hot).alpha(0.5F).size(0.2F, 0.9F + 0.3F * p)
+                .easeOut().life(9).key().spawn();
+    }
+
+    /** A blow into the ground: shockwave rings across it, dust rolling out, stones thrown up. */
+    static void smash(Vec3 at, Vec3 dir, int c, float p) {
+        float radius = (float) Math.max(1.5, dir.x);
+        Vec3 ground = at.add(0.0, 0.06, 0.0);
+        Fx.of(Fx.SHOCK).at(ground).plane(UP).color(light(c, 0.3F)).alpha(0.8F).size(0.3F, radius).easeOut().life(8).key().spawn();
+        Fx.of(Fx.RING).at(ground).plane(UP).color(c).alpha(0.6F).size(0.3F, radius * 0.8F).easeOut().life(10).delay(2).spawn();
+        Fx.of(Fx.STAR).at(at.add(0.0, 0.3, 0.0)).color(0xFFFFFF).size(0.45F, 0.0F).life(4).key().spawn();
+        for (int i = 0; i < count(8, 6, p); i++) {
+            double a = R.nextDouble() * Math.PI * 2;
+            double r = R.nextDouble() * radius * 0.7;
+            Fx.of(Fx.SMOKE).solid().at(at.add(Math.cos(a) * r, 0.1, Math.sin(a) * r))
+                    .vel(Math.cos(a) * 0.08, f(0.02F, 0.06F), Math.sin(a) * 0.08).color(0x9C8E7A).alpha(0.65F)
+                    .size(0.25F, 0.6F).life(14 + R.nextInt(8)).drag(0.88F).spin(f(-0.1F, 0.1F)).key().spawn();
+        }
+        for (int i = 0; i < count(5, 5, p); i++) {
+            double a = R.nextDouble() * Math.PI * 2;
+            Fx.of(Fx.SHARD).solid().at(at.add(0.0, 0.2, 0.0)).vel(Math.cos(a) * f(0.1F, 0.2F), f(0.25F, 0.45F), Math.sin(a) * f(0.1F, 0.2F))
+                    .color(0x6E6658).size(0.08F).life(16).gravity(1.0F).physics().spin(f(-0.4F, 0.4F)).spawn();
+        }
     }
 
     /** A shaft of light rising from the feet. */

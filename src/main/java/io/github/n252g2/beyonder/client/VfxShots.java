@@ -92,6 +92,8 @@ final class VfxShots {
             VfxClient.play(Vfx.Kind.BULLET_HIT, feet().add(2, 0.02, 0), down, 0xFFD080, 0.6F);
         }));
         shot("arrival", Vfx.Kind.ARRIVAL, feet(), Vec3.ZERO, Pathway.BARD, 9);
+        shot("rage", Vfx.Kind.RAGE, feet(), Vec3.ZERO, Pathway.SAILOR, 8);
+        shot("smash", Vfx.Kind.SMASH, feet(), new Vec3(4, 0, 0), Pathway.LAWYER, 8);
         // a few by day, for contrast
         SHOTS.add(new Shot("day", () -> {}));
         shot("day_cast", Vfx.Kind.CAST, feet(), Vec3.ZERO, Pathway.SEER, 9);

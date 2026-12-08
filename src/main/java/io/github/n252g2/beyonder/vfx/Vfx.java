@@ -92,7 +92,11 @@ public final class Vfx {
         /** Sparks off a surface. Direction: the way the bullet came. */
         BULLET_HIT,
         /** Motes rising round someone who has just arrived. */
-        ARRIVAL
+        ARRIVAL,
+        /** Fury flares off a body: a burst of red light, streaks rising, a hot ring at the feet. */
+        RAGE,
+        /** A blow into the ground: a shockwave across it, dust and stones thrown up. Direction x: its radius. */
+        SMASH
     }
 
     private Vfx() {}

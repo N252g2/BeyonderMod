@@ -23,19 +23,30 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * The Bard pathway (Sun), Sequence 9 so far. A Bard's song gives courage: Song of Courage
+ * The Bard pathway (Sun), Sequences 9 and 8 so far. A Bard's song gives courage: Song of Courage
  * strengthens the Bard and every ally in earshot and weakens the undead. Slightly hardier than
  * mortals. Singing for others is their act; a song with no one to hear it counts for nothing.
+ *
+ * <p>Light Suppliant (8): Holy Light calls a pillar of sunlight down where they point, searing the undead and burning them, and stinging any other hostile caught in it. Purging the undead is the act; singing still counts.
  */
 public final class BardPathway implements PathwayPowers {
     /** Bard: singing for at least one ally. */
     public static final Act SING = Act.of("song", Pathway.BARD, 9, 5.0F);
+    /** Light Suppliant: searing the undead with Holy Light. */
+    public static final Act HOLY_LIGHT = Act.of("holy_light", Pathway.BARD, 8, 2.0F);
+    /** Light Suppliant: an undead creature destroyed by Holy Light. */
+    public static final Act PURGE = Act.of("purge", Pathway.BARD, 8, 4.0F);
+    /** Light Suppliant: singing, still. */
+    public static final Act HYMN = Act.of("hymn", Pathway.BARD, 8, 2.0F);
 
     public static final SongOfCourage SONG_OF_COURAGE = Abilities.register(new SongOfCourage());
+    public static final HolyLight HOLY_LIGHT_ABILITY = Abilities.register(new HolyLight());
 
     private BardPathway() {}
 
@@ -45,7 +56,7 @@ public final class BardPathway implements PathwayPowers {
 
     @Override
     public List<Traits.Trait> traits(ServerPlayer player, BeyonderData data) {
-        return List.of(Traits.add(Attributes.MAX_HEALTH, 2.0));
+        return List.of(Traits.add(Attributes.MAX_HEALTH, data.sequence() <= 8 ? 4.0 : 2.0));
     }
 
     /** Whether a Bard's song is for this one: other people, tame animals, villagers and golems. */
@@ -90,8 +101,58 @@ public final class BardPathway implements PathwayPowers {
             }
             if (listeners > 0) {
                 Acting.perform(player, SING);
+                Acting.perform(player, HYMN);
             } else {
                 notice(player, "message.beyonder.song.alone");
+            }
+            return true;
+        }
+    }
+
+    /** Light Suppliant, Sequence 8: a pillar of sunlight where you point; it sears the undead and stings other hostiles. */
+    public static final class HolyLight extends Ability {
+        static final double RANGE = 24.0;
+        static final double RADIUS = 2.5;
+        static final float UNDEAD_DAMAGE = 9.0F;
+        static final float OTHER_DAMAGE = 3.0F;
+
+        HolyLight() {
+            super("holy_light", Pathway.BARD, 8, 10.0F, 160, PlayerAnim.CAST_OTHER);
+        }
+
+        @Override
+        public boolean perform(ServerPlayer player, BeyonderData data) {
+            if (!spend(player)) {
+                return false;
+            }
+            ServerLevel level = player.serverLevel();
+            Vec3 at = reach(player, RANGE);
+            List<LivingEntity> caught = level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(RADIUS, 3.0, RADIUS),
+                    e -> e != player && e.isAlive() && (e.getType().is(EntityTypeTags.UNDEAD) || e instanceof Enemy));
+            int undead = 0;
+            int purged = 0;
+            for (LivingEntity e : caught) {
+                boolean dead = e.getType().is(EntityTypeTags.UNDEAD);
+                e.hurt(player.damageSources().indirectMagic(player, player), dead ? UNDEAD_DAMAGE : OTHER_DAMAGE);
+                if (dead) {
+                    e.igniteForSeconds(4.0F);
+                    undead++;
+                    if (!e.isAlive()) {
+                        purged++;
+                    }
+                }
+                Vfx.of(player, Vfx.Kind.HIT, e.position().add(0.0, e.getBbHeight() * 0.6, 0.0), new Vec3(0.0, -1.0, 0.0));
+            }
+            for (int i = 0; i < 3; i++) {
+                Vfx.of(player, Vfx.Kind.PILLAR, at.add((i - 1) * 0.6, 0.0, ((i * 7) % 3 - 1) * 0.6));
+            }
+            Vfx.of(player, Vfx.Kind.HALT, at, new Vec3(RADIUS, 0.0, 0.0));
+            level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0F, 1.4F);
+            if (undead > 0) {
+                Acting.perform(player, HOLY_LIGHT);
+            }
+            for (int i = 0; i < purged; i++) {
+                Acting.perform(player, PURGE);
             }
             return true;
         }

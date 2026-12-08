@@ -9,6 +9,7 @@ import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.PathwayPowers;
 import io.github.n252g2.beyonder.core.PlayerAnim;
+import io.github.n252g2.beyonder.core.Timed;
 import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.Map;
 import java.util.UUID;
@@ -35,10 +36,12 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 
 /**
- * The Reader pathway (White Tower), Sequence 9 so far. A Reader learns quickly: they gain a quarter
+ * The Reader pathway (White Tower), Sequences 9 and 8 so far. A Reader learns quickly: they gain a quarter
  * more experience, and Analyse lays bare a creature's strength and weakness, making their own blows
  * against it land harder for a while. Reading books (written books and lecterns) and defeating what
  * they have analysed are their acts.
+ *
+ * <p>Student of Ratiocination (8): Deduce works out how the creature you analysed will fight, and for ten seconds its blows land on you only half as hard. Study is the act: reading, and defeating what you analysed.
  */
 public final class ReaderPathway implements PathwayPowers {
     /** Reader: reading a written book or a book on a lectern. */
@@ -47,6 +50,17 @@ public final class ReaderPathway implements PathwayPowers {
     public static final Act ANALYSE = Act.of("analyse", Pathway.READER, 9, 1.5F);
     /** Reader: defeating a creature you analysed. */
     public static final Act DEFEAT_ANALYSED = Act.of("analysed_defeat", Pathway.READER, 9, 3.0F);
+    /** Student of Ratiocination: reading, studied more deeply. */
+    public static final Act STUDY = Act.of("study", Pathway.READER, 8, 4.0F);
+    /** Student of Ratiocination: defeating a creature you analysed. */
+    public static final Act DEDUCED_DEFEAT = Act.of("deduced_defeat", Pathway.READER, 8, 3.0F);
+    /** Student of Ratiocination: working out how an analysed creature fights. */
+    public static final Act DEDUCE = Act.of("deduce", Pathway.READER, 8, 1.5F);
+
+    /** Readers who have deduced how their analysed creature fights, and until when. */
+    static final Timed.Flag DEDUCING = new Timed.Flag();
+    /** How hard a deduced creature's blows still land. */
+    static final float DEDUCED_DAMAGE = 0.5F;
 
     /** Experience gained, as a factor. */
     static final float QUICK_STUDY = 1.25F;
@@ -60,11 +74,13 @@ public final class ReaderPathway implements PathwayPowers {
     record Mark(UUID target, long until) {}
 
     public static final Analyse ANALYSE_ABILITY = Abilities.register(new Analyse());
+    public static final Deduce DEDUCE_ABILITY = Abilities.register(new Deduce());
 
     private ReaderPathway() {}
 
     public static void init() {
         Beyonders.registerPowers(Pathway.READER, new ReaderPathway());
+        NeoForge.EVENT_BUS.addListener(ReaderPathway::onDeducedHurt);
         NeoForge.EVENT_BUS.addListener(ReaderPathway::onXp);
         NeoForge.EVENT_BUS.addListener(ReaderPathway::onUseItem);
         NeoForge.EVENT_BUS.addListener(ReaderPathway::onUseBlock);
@@ -90,6 +106,7 @@ public final class ReaderPathway implements PathwayPowers {
         if (event.getEntity() instanceof ServerPlayer player && event.getItemStack().is(Items.WRITTEN_BOOK)
                 && Beyonders.has(player, Pathway.READER, 9)) {
             Acting.perform(player, READ);
+            Acting.perform(player, STUDY);
         }
     }
 
@@ -99,6 +116,7 @@ public final class ReaderPathway implements PathwayPowers {
             BlockState state = event.getLevel().getBlockState(event.getPos());
             if (state.is(Blocks.LECTERN) && state.getValue(LecternBlock.HAS_BOOK)) {
                 Acting.perform(player, READ);
+                Acting.perform(player, STUDY);
             }
         }
     }
@@ -118,6 +136,7 @@ public final class ReaderPathway implements PathwayPowers {
         if (event.getSource().getEntity() instanceof ServerPlayer player && marked(player, event.getEntity())) {
             MARKS.remove(player.getUUID());
             Acting.perform(player, DEFEAT_ANALYSED);
+            Acting.perform(player, DEDUCED_DEFEAT);
         }
     }
 
@@ -172,6 +191,41 @@ public final class ReaderPathway implements PathwayPowers {
             if (seen instanceof Mob) {
                 Acting.perform(player, ANALYSE);
             }
+            return true;
+        }
+    }
+
+    private static void onDeducedHurt(LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getSource().getEntity() instanceof LivingEntity attacker
+                && DEDUCING.on(player) && marked(player, attacker)) {
+            event.setAmount(event.getAmount() * DEDUCED_DAMAGE);
+        }
+    }
+
+    /** Student of Ratiocination, Sequence 8: works out how your analysed creature fights; its blows land half as hard for a while. */
+    public static final class Deduce extends Ability {
+        static final int TICKS = 200;
+
+        Deduce() {
+            super("deduce", Pathway.READER, 8, 6.0F, 300, PlayerAnim.CAST_DIVINE);
+        }
+
+        @Override
+        public boolean perform(ServerPlayer player, BeyonderData data) {
+            Mark m = MARKS.get(player.getUUID());
+            net.minecraft.world.entity.Entity seen = m == null ? null : player.serverLevel().getEntity(m.target());
+            if (!(seen instanceof LivingEntity target) || !marked(player, target) || !target.isAlive()) {
+                notice(player, "message.beyonder.deduce.none");
+                return false;
+            }
+            if (!spend(player)) {
+                return false;
+            }
+            DEDUCING.set(player, TICKS);
+            Vfx.of(player, Vfx.Kind.DIVINE, player.getEyePosition(), target.position().subtract(player.getEyePosition()));
+            Vfx.of(player, Vfx.Kind.MIND, target.position().add(0.0, target.getBbHeight() + 0.6, 0.0));
+            notice(player, "message.beyonder.deduce", target.getDisplayName());
+            Acting.perform(player, DEDUCE);
             return true;
         }
     }

@@ -35,6 +35,36 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:folk_of_rage_formula",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 332
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.02
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "beyonder:rage_spine",
+          "weight": 1
+        }
+      ]
     }
   ],
   "random_sequence": "beyonder:inject/gameplay_fishing"

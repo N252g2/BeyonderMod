@@ -24,6 +24,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.neoforged.neoforge.common.NeoForge;
@@ -31,16 +32,22 @@ import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
- * The Secrets Suppliant pathway (Hanged Man), Sequence 9 so far. A Secrets Suppliant prays to what
+ * The Secrets Suppliant pathway (Hanged Man), Sequences 9 and 8 so far. A Secrets Suppliant prays to what
  * is hidden and is answered in whispers: they hear when something starts to hunt them and from which
  * way, and a Secret Prayer reveals the hostile creatures around them, at the price of a little of
  * their own composure. Praying is their act; prayers made in darkness count most.
+ *
+ * <p>Listener (8): Eavesdrop hears every living thing within thirty blocks, through stone, and outlines each in light. Listening is the act: hearing a crowd of hidden things, and praying in secret still counts.
  */
 public final class SecretsSuppliantPathway implements PathwayPowers {
     /** Secrets Suppliant: praying somewhere dark. */
     public static final Act PRAY_DARK = Act.of("pray_dark", Pathway.SECRETS_SUPPLIANT, 9, 5.0F);
     /** Secrets Suppliant: praying anywhere else. */
     public static final Act PRAY = Act.of("pray", Pathway.SECRETS_SUPPLIANT, 9, 2.0F);
+    /** Listener: hearing many hidden creatures at once. */
+    public static final Act EAVESDROP = Act.of("eavesdrop", Pathway.SECRETS_SUPPLIANT, 8, 2.0F);
+    /** Listener: a secret prayer, listened to. */
+    public static final Act PRAY_LISTEN = Act.of("pray_listen", Pathway.SECRETS_SUPPLIANT, 8, 3.0F);
 
     /** Loss of control each prayer costs. */
     static final float PRAYER_UNREST = 3.0F;
@@ -50,6 +57,7 @@ public final class SecretsSuppliantPathway implements PathwayPowers {
     private static final Map<UUID, Long> NEXT_WHISPER = new ConcurrentHashMap<>();
 
     public static final SecretPrayer SECRET_PRAYER = Abilities.register(new SecretPrayer());
+    public static final Eavesdrop EAVESDROP_ABILITY = Abilities.register(new Eavesdrop());
 
     private SecretsSuppliantPathway() {}
 
@@ -114,6 +122,39 @@ public final class SecretsSuppliantPathway implements PathwayPowers {
             Beyonders.addLossOfControl(player, PRAYER_UNREST);
             boolean dark = level.getMaxLocalRawBrightness(player.blockPosition()) <= 7;
             Acting.perform(player, dark ? PRAY_DARK : PRAY);
+            Acting.perform(player, PRAY_LISTEN);
+            return true;
+        }
+    }
+
+    /** Listener, Sequence 8: hears every living thing within thirty blocks, through stone, and outlines each in light. */
+    public static final class Eavesdrop extends Ability {
+        static final double RADIUS = 32.0;
+        static final int GLOW_TICKS = 160;
+        static final int CROWD = 3;
+
+        Eavesdrop() {
+            super("eavesdrop", Pathway.SECRETS_SUPPLIANT, 8, 6.0F, 300, PlayerAnim.CAST_DIVINE);
+        }
+
+        @Override
+        public boolean perform(ServerPlayer player, BeyonderData data) {
+            if (!spend(player)) {
+                return false;
+            }
+            ServerLevel level = player.serverLevel();
+            List<LivingEntity> heard = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RADIUS),
+                    e -> e != player && e.isAlive() && !e.isSpectator() && e.distanceToSqr(player) <= RADIUS * RADIUS);
+            for (LivingEntity e : heard) {
+                e.addEffect(new MobEffectInstance(MobEffects.GLOWING, GLOW_TICKS, 0));
+            }
+            Vfx.of(player, Vfx.Kind.PRAYER, player.position());
+            Vfx.of(player, Vfx.Kind.MIND, player.position().add(0.0, player.getBbHeight() + 0.5, 0.0));
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SCULK_CLICKING, SoundSource.PLAYERS, 1.0F, 0.8F);
+            notice(player, "message.beyonder.eavesdrop", heard.size());
+            if (heard.size() >= CROWD) {
+                Acting.perform(player, EAVESDROP);
+            }
             return true;
         }
     }

@@ -30,6 +30,18 @@
     "beyonder:inject_trial_chambers_reward",
     "beyonder:inject_trial_chambers_supply",
     "beyonder:inject_trial_chambers_corridor",
-    "beyonder:inject_gameplay_fishing"
+    "beyonder:inject_gameplay_fishing",
+    "beyonder:inject_nether_bridge",
+    "beyonder:inject_bastion_treasure",
+    "beyonder:inject_bastion_other",
+    "beyonder:inject_bastion_bridge",
+    "beyonder:inject_bastion_hoglin_stable",
+    "beyonder:inject_trial_chambers_reward_ominous",
+    "beyonder:relic_desert_pyramid",
+    "beyonder:relic_desert_well",
+    "beyonder:relic_ocean_ruin_cold",
+    "beyonder:relic_ocean_ruin_warm",
+    "beyonder:relic_trail_ruins_common",
+    "beyonder:relic_trail_ruins_rare"
   ]
 }

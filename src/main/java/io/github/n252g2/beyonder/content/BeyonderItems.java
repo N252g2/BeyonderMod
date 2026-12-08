@@ -59,6 +59,29 @@ public final class BeyonderItems {
     public static final DeferredItem<BeyonderPotionItem> PRISONER_POTION = potion("prisoner_potion", Pathway.PRISONER, 9, Rarity.UNCOMMON);
     public static final DeferredItem<BeyonderPotionItem> LAWYER_POTION = potion("lawyer_potion", Pathway.LAWYER, 9, Rarity.UNCOMMON);
     public static final DeferredItem<BeyonderPotionItem> ARBITER_POTION = potion("arbiter_potion", Pathway.ARBITER, 9, Rarity.UNCOMMON);
+
+    // Sequence 8 of every other pathway
+    public static final DeferredItem<BeyonderPotionItem> TRICKMASTER_POTION = potion("trickmaster_potion", Pathway.APPRENTICE, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> SWINDLER_POTION = potion("swindler_potion", Pathway.MARAUDER, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> TELEPATHIST_POTION = potion("telepathist_potion", Pathway.SPECTATOR, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> LIGHT_SUPPLIANT_POTION = potion("light_suppliant_potion", Pathway.BARD, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> FOLK_OF_RAGE_POTION = potion("folk_of_rage_potion", Pathway.SAILOR, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> STUDENT_OF_RATIOCINATION_POTION = potion("student_of_ratiocination_potion", Pathway.READER, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> LISTENER_POTION = potion("listener_potion", Pathway.SECRETS_SUPPLIANT, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> MIDNIGHT_POET_POTION = potion("midnight_poet_potion", Pathway.SLEEPLESS, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> GRAVEDIGGER_POTION = potion("gravedigger_potion", Pathway.CORPSE_COLLECTOR, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> PUGILIST_POTION = potion("pugilist_potion", Pathway.WARRIOR, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> INSTIGATOR_POTION = potion("instigator_potion", Pathway.ASSASSIN, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> PROVOKER_POTION = potion("provoker_potion", Pathway.HUNTER, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> MELEE_SCHOLAR_POTION = potion("melee_scholar_potion", Pathway.MYSTERY_PRYER, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> ARCHAEOLOGIST_POTION = potion("archaeologist_potion", Pathway.SAVANT, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> ROBOT_POTION = potion("robot_potion", Pathway.MONSTER, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> DOCTOR_POTION = potion("doctor_potion", Pathway.PLANTER, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> BEAST_TAMER_POTION = potion("beast_tamer_potion", Pathway.APOTHECARY, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> UNWINGED_ANGEL_POTION = potion("unwinged_angel_potion", Pathway.CRIMINAL, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> LUNATIC_POTION = potion("lunatic_potion", Pathway.PRISONER, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> BARBARIAN_POTION = potion("barbarian_potion", Pathway.LAWYER, 8, Rarity.UNCOMMON);
+    public static final DeferredItem<BeyonderPotionItem> SHERIFF_POTION = potion("sheriff_potion", Pathway.ARBITER, 8, Rarity.UNCOMMON);
     public static final DeferredItem<PendulumItem> PENDULUM = Beyonder.ITEMS.registerItem("spirit_pendulum",
             PendulumItem::new, new Item.Properties().stacksTo(1));
 
@@ -95,6 +118,29 @@ public final class BeyonderItems {
     public static final DeferredItem<LoreItem> OATHBOUND_WAX = ingredient("oathbound_wax", Rarity.UNCOMMON);
     public static final DeferredItem<LoreItem> TRIAL_WIND = ingredient("trial_wind", Rarity.UNCOMMON);
 
+    // Sequence 8 main ingredients
+    public static final DeferredItem<LoreItem> TRICKSTER_EMBER = ingredient("trickster_ember", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> GILDED_TONGUE = ingredient("gilded_tongue", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> ECHOING_TEAR = ingredient("echoing_tear", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> DAWN_BLOOM = ingredient("dawn_bloom", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> RAGE_SPINE = ingredient("rage_spine", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> REASONING_LENS = ingredient("reasoning_lens", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> LISTENING_SHELL = ingredient("listening_shell", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> NOCTURNE_QUILL = ingredient("nocturne_quill", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> RESTLESS_EARTH = ingredient("restless_earth", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> BRAWLERS_KNUCKLE = ingredient("brawlers_knuckle", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> RANCOR_GLAND = ingredient("rancor_gland", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> GOADING_HORN = ingredient("goading_horn", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> TEMPERED_BONE = ingredient("tempered_bone", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> RELIC_SHARD = ingredient("relic_shard", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> RECKONING_CRYSTAL = ingredient("reckoning_crystal", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> HEALING_BLOSSOM = ingredient("healing_blossom", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> BOND_HAIR = ingredient("bond_hair", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> SHORN_FEATHER = ingredient("shorn_feather", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> MAD_FUSE = ingredient("mad_fuse", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> RAVAGER_HORN = ingredient("ravager_horn", Rarity.UNCOMMON);
+    public static final DeferredItem<LoreItem> MARSHAL_STAR = ingredient("marshal_star", Rarity.UNCOMMON);
+
     // ------------------------------------------------------------------ formulas
 
     public static final DeferredItem<FormulaItem> SEER_FORMULA = formula("seer_formula", Formula.SEER);
@@ -122,6 +168,28 @@ public final class BeyonderItems {
     public static final DeferredItem<FormulaItem> PRISONER_FORMULA = formula("prisoner_formula", Formula.PRISONER);
     public static final DeferredItem<FormulaItem> LAWYER_FORMULA = formula("lawyer_formula", Formula.LAWYER);
     public static final DeferredItem<FormulaItem> ARBITER_FORMULA = formula("arbiter_formula", Formula.ARBITER);
+
+    public static final DeferredItem<FormulaItem> TRICKMASTER_FORMULA = formula("trickmaster_formula", Formula.TRICKMASTER);
+    public static final DeferredItem<FormulaItem> SWINDLER_FORMULA = formula("swindler_formula", Formula.SWINDLER);
+    public static final DeferredItem<FormulaItem> TELEPATHIST_FORMULA = formula("telepathist_formula", Formula.TELEPATHIST);
+    public static final DeferredItem<FormulaItem> LIGHT_SUPPLIANT_FORMULA = formula("light_suppliant_formula", Formula.LIGHT_SUPPLIANT);
+    public static final DeferredItem<FormulaItem> FOLK_OF_RAGE_FORMULA = formula("folk_of_rage_formula", Formula.FOLK_OF_RAGE);
+    public static final DeferredItem<FormulaItem> STUDENT_OF_RATIOCINATION_FORMULA = formula("student_of_ratiocination_formula", Formula.STUDENT_OF_RATIOCINATION);
+    public static final DeferredItem<FormulaItem> LISTENER_FORMULA = formula("listener_formula", Formula.LISTENER);
+    public static final DeferredItem<FormulaItem> MIDNIGHT_POET_FORMULA = formula("midnight_poet_formula", Formula.MIDNIGHT_POET);
+    public static final DeferredItem<FormulaItem> GRAVEDIGGER_FORMULA = formula("gravedigger_formula", Formula.GRAVEDIGGER);
+    public static final DeferredItem<FormulaItem> PUGILIST_FORMULA = formula("pugilist_formula", Formula.PUGILIST);
+    public static final DeferredItem<FormulaItem> INSTIGATOR_FORMULA = formula("instigator_formula", Formula.INSTIGATOR);
+    public static final DeferredItem<FormulaItem> PROVOKER_FORMULA = formula("provoker_formula", Formula.PROVOKER);
+    public static final DeferredItem<FormulaItem> MELEE_SCHOLAR_FORMULA = formula("melee_scholar_formula", Formula.MELEE_SCHOLAR);
+    public static final DeferredItem<FormulaItem> ARCHAEOLOGIST_FORMULA = formula("archaeologist_formula", Formula.ARCHAEOLOGIST);
+    public static final DeferredItem<FormulaItem> ROBOT_FORMULA = formula("robot_formula", Formula.ROBOT);
+    public static final DeferredItem<FormulaItem> DOCTOR_FORMULA = formula("doctor_formula", Formula.DOCTOR);
+    public static final DeferredItem<FormulaItem> BEAST_TAMER_FORMULA = formula("beast_tamer_formula", Formula.BEAST_TAMER);
+    public static final DeferredItem<FormulaItem> UNWINGED_ANGEL_FORMULA = formula("unwinged_angel_formula", Formula.UNWINGED_ANGEL);
+    public static final DeferredItem<FormulaItem> LUNATIC_FORMULA = formula("lunatic_formula", Formula.LUNATIC);
+    public static final DeferredItem<FormulaItem> BARBARIAN_FORMULA = formula("barbarian_formula", Formula.BARBARIAN);
+    public static final DeferredItem<FormulaItem> SHERIFF_FORMULA = formula("sheriff_formula", Formula.SHERIFF);
 
     // ------------------------------------------------------------------ coins
 
@@ -202,6 +270,23 @@ public final class BeyonderItems {
                 QUARRY_HEART, STARGLASS_SPLINTER, THINKING_COPPER, FORTUNE_CLOVER, LIVING_SEED,
                 MOONPETAL, FELONS_BLOOD, RUSTED_SHACKLE, OATHBOUND_WAX, TRIAL_WIND));
         all.addAll(List.of(
+                TRICKMASTER_POTION, SWINDLER_POTION, TELEPATHIST_POTION, LIGHT_SUPPLIANT_POTION, FOLK_OF_RAGE_POTION,
+                STUDENT_OF_RATIOCINATION_POTION, LISTENER_POTION, MIDNIGHT_POET_POTION, GRAVEDIGGER_POTION,
+                PUGILIST_POTION, INSTIGATOR_POTION, PROVOKER_POTION, MELEE_SCHOLAR_POTION, ARCHAEOLOGIST_POTION,
+                ROBOT_POTION, DOCTOR_POTION, BEAST_TAMER_POTION, UNWINGED_ANGEL_POTION, LUNATIC_POTION,
+                BARBARIAN_POTION, SHERIFF_POTION));
+        all.addAll(List.of(
+                TRICKMASTER_FORMULA, SWINDLER_FORMULA, TELEPATHIST_FORMULA, LIGHT_SUPPLIANT_FORMULA,
+                FOLK_OF_RAGE_FORMULA, STUDENT_OF_RATIOCINATION_FORMULA, LISTENER_FORMULA, MIDNIGHT_POET_FORMULA,
+                GRAVEDIGGER_FORMULA, PUGILIST_FORMULA, INSTIGATOR_FORMULA, PROVOKER_FORMULA, MELEE_SCHOLAR_FORMULA,
+                ARCHAEOLOGIST_FORMULA, ROBOT_FORMULA, DOCTOR_FORMULA, BEAST_TAMER_FORMULA, UNWINGED_ANGEL_FORMULA,
+                LUNATIC_FORMULA, BARBARIAN_FORMULA, SHERIFF_FORMULA));
+        all.addAll(List.of(
+                TRICKSTER_EMBER, GILDED_TONGUE, ECHOING_TEAR, DAWN_BLOOM, RAGE_SPINE, REASONING_LENS,
+                LISTENING_SHELL, NOCTURNE_QUILL, RESTLESS_EARTH, BRAWLERS_KNUCKLE, RANCOR_GLAND, GOADING_HORN,
+                TEMPERED_BONE, RELIC_SHARD, RECKONING_CRYSTAL, HEALING_BLOSSOM, BOND_HAIR, SHORN_FEATHER, MAD_FUSE,
+                RAVAGER_HORN, MARSHAL_STAR));
+        all.addAll(List.of(
                 COPPER_PENNY, SILVER_SOLI, GOLD_POUND,
                 REVOLVER, DEATH_KNELL, REVOLVER_ROUND, SILVER_ROUND,
                 LONGSWORD, SWORD_CANE, CRIMSON_GREATSWORD, CRESCENT_STAFF,
@@ -217,7 +302,12 @@ public final class BeyonderItems {
                 READER_POTION, SECRETS_SUPPLIANT_POTION, SLEEPLESS_POTION, CORPSE_COLLECTOR_POTION,
                 WARRIOR_POTION, ASSASSIN_POTION, HUNTER_POTION, MYSTERY_PRYER_POTION, SAVANT_POTION,
                 MONSTER_POTION, PLANTER_POTION, APOTHECARY_POTION, CRIMINAL_POTION, PRISONER_POTION,
-                LAWYER_POTION, ARBITER_POTION);
+                LAWYER_POTION, ARBITER_POTION,
+                TRICKMASTER_POTION, SWINDLER_POTION, TELEPATHIST_POTION, LIGHT_SUPPLIANT_POTION, FOLK_OF_RAGE_POTION,
+                STUDENT_OF_RATIOCINATION_POTION, LISTENER_POTION, MIDNIGHT_POET_POTION, GRAVEDIGGER_POTION,
+                PUGILIST_POTION, INSTIGATOR_POTION, PROVOKER_POTION, MELEE_SCHOLAR_POTION, ARCHAEOLOGIST_POTION,
+                ROBOT_POTION, DOCTOR_POTION, BEAST_TAMER_POTION, UNWINGED_ANGEL_POTION, LUNATIC_POTION,
+                BARBARIAN_POTION, SHERIFF_POTION);
     }
 
     /** Loads this class so its entries join the registers before they fire. */
