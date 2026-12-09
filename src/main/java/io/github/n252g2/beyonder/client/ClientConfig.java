@@ -54,6 +54,10 @@ public final class ClientConfig {
             .comment("Beyonder's own title screen (a night over Tingen under the red moon) in place of Minecraft's.")
             .define("beyonderTitleScreen", true);
 
+    public static final ModConfigSpec.BooleanValue LOADING_SCREEN = BUILDER
+            .comment("Beyonder's own loading screens (the night train to Tingen, with tips from the evening paper) while connecting and loading worlds.")
+            .define("beyonderLoadingScreen", true);
+
     public static final ModConfigSpec.BooleanValue MADNESS_DISTORTION = BUILDER
             .comment("As you lose control the world swims and its colours split. Turn off if that makes you queasy (the red vignette and heartbeat stay).")
             .define("lossOfControlDistortion", true);

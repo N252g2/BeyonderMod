@@ -44,6 +44,8 @@ public class BeyonderClient {
         NeoForge.EVENT_BUS.addListener(Madness::onClientTick);
         NeoForge.EVENT_BUS.addListener(BeyonderTitleScreen::onOpening);
         NeoForge.EVENT_BUS.addListener(BeyonderTitleScreen::onLoggingIn);
+        NeoForge.EVENT_BUS.addListener(LoadingScene::onRender);
+        NeoForge.EVENT_BUS.addListener(LoadingScene::onInit);
         NeoForge.EVENT_BUS.addListener(SpiritVision::onComputeFov);
         NeoForge.EVENT_BUS.addListener(SpiritVision::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(SpiritRenderer::onRenderStage);

@@ -168,6 +168,7 @@ final class VfxShots {
     private static int titleT = -1;
     // the intro (fade, moon rising, the first lightning near 2.4 s), then the screen settled and moving
     private static final int[] TITLE_FRAMES = {16, 34, 49, 52, 58, 90, 130, 180, 240, 300};
+    private static final int[] LOADING_FRAMES = {346, 362, 380, 400, 425, 450};
 
     /** After the tour: the title screen, photographed as it fades in and settles; then quit. */
     static boolean titleTick(Minecraft mc) {
@@ -180,8 +181,17 @@ final class VfxShots {
                 Screenshot.grab(mc.gameDirectory, String.format("vfx_99_title_%d.png", f), mc.getMainRenderTarget(), msg -> {});
             }
         }
-        if (titleT == 320) {
-            LOG.info("title screen photographed");
+        // then a loading screen: the night train
+        if (titleT == 330) {
+            mc.setScreen(new GenericMessageScreen(Component.translatable("multiplayer.downloadingTerrain")));
+        }
+        for (int f = 0; f < LOADING_FRAMES.length; f++) {
+            if (titleT == LOADING_FRAMES[f]) {
+                Screenshot.grab(mc.gameDirectory, String.format("vfx_98_loading_%d.png", f), mc.getMainRenderTarget(), msg -> {});
+            }
+        }
+        if (titleT == 480) {
+            LOG.info("title and loading screens photographed");
             mc.stop();
         }
         return true;

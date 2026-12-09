@@ -2,7 +2,7 @@
 
 Usage: python3 tools/ci/vfx_sheets.py <screenshots dir> <out dir> <label>
 Frames are named vfx_<NN>_<effect>_<frame>.png; the effect plays in the middle of the picture, so
-each frame is cropped round the centre and scaled down. Title screen frames are kept whole, and also
+each frame is cropped round the centre and scaled down. Title and loading screen frames are kept whole, and also
 saved full size, since the whole screen is the picture.
 """
 import glob
@@ -24,7 +24,7 @@ def main():
     tiles = []
     for (index, name), frames in sorted(effects.items()):
         imgs = []
-        whole = name.startswith("title")
+        whole = name.startswith(("title", "loading"))
         for f in sorted(frames):
             im = Image.open(f).convert("RGB")
             w, h = im.size
