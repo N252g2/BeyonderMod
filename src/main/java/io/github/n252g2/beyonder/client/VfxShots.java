@@ -14,7 +14,10 @@ import java.util.List;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.GenericMessageScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -162,6 +165,27 @@ final class VfxShots {
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), cmd);
     }
 
+    private static int titleT = -1;
+    private static final int[] TITLE_FRAMES = {30, 60, 100, 160};
+
+    /** After the tour: the title screen, photographed as it fades in and settles; then quit. */
+    static boolean titleTick(Minecraft mc) {
+        if (titleT < 0) {
+            return false;
+        }
+        titleT++;
+        for (int f = 0; f < TITLE_FRAMES.length; f++) {
+            if (titleT == TITLE_FRAMES[f]) {
+                Screenshot.grab(mc.gameDirectory, String.format("vfx_99_title_%d.png", f), mc.getMainRenderTarget(), msg -> {});
+            }
+        }
+        if (titleT == 200) {
+            LOG.info("title screen photographed");
+            mc.stop();
+        }
+        return true;
+    }
+
     static void tick(Minecraft mc, IntegratedServer server, int t) {
         if (t == 40) {
             server.execute(() -> {
@@ -207,8 +231,12 @@ final class VfxShots {
         int k = (t - start) % GAP;
         if (i >= SHOTS.size()) {
             if (k == 10) {
-                LOG.info("vfx tour done");
-                mc.stop();
+                LOG.info("vfx tour done; now the title screen");
+                mc.options.hideGui = false;
+                mc.level.disconnect();
+                mc.disconnect(new GenericMessageScreen(Component.literal("Leaving the stage")));
+                mc.setScreen(new TitleScreen());
+                titleT = 0;
             }
             return;
         }

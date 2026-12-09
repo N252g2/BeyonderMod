@@ -35,6 +35,9 @@ public final class SelfTest {
 
     static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
+        if (VfxShots.titleTick(mc)) {
+            return;
+        }
         IntegratedServer server = mc.getSingleplayerServer();
         if (mc.player == null || mc.level == null || server == null) {
             if (++idle % 200 == 0) {

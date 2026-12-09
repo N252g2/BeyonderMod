@@ -1045,5 +1045,18 @@
   "hud.beyonder.corrupted_name": "Corrupted %s",
   "beyonder.configuration.corruption": "Death and corruption",
   "beyonder.configuration.perMinute": "Corruption per minute",
-  "beyonder.configuration.freedFallBack": "Sequences lost when freed"
+  "beyonder.configuration.freedFallBack": "Sequences lost when freed",
+  "title.beyonder.splash.0": "The moon is red tonight.",
+  "title.beyonder.splash.1": "Mind your Spirituality.",
+  "title.beyonder.splash.2": "Act the part, or it will act you.",
+  "title.beyonder.splash.3": "Every potion asks a price.",
+  "title.beyonder.splash.4": "Somewhere a clock is striking thirteen.",
+  "title.beyonder.splash.5": "Do not answer the voice in the fog.",
+  "title.beyonder.splash.6": "The Nighthawks are watching.",
+  "title.beyonder.splash.7": "Digest slowly.",
+  "title.beyonder.splash.8": "Some doors should stay shut.",
+  "title.beyonder.splash.9": "Even the fog keeps secrets.",
+  "title.beyonder.return": "Return to %s",
+  "title.beyonder.version": "Beyonder %s · Minecraft %s",
+  "beyonder.configuration.beyonderTitleScreen": "Beyonder title screen"
 }
