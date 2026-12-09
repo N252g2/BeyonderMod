@@ -60,3 +60,42 @@ jobs:
           echo "--- LOD and adapter mods ---"
           grep -niE "voxy|roxy|seedgen|lod.server|lodserver|forgified" client.log | head -60 || true
           test $ok = 1 && ! grep -qE "Crash Report|Mixin apply failed|ModLoadingException" client.log
+
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          java-version: "21"
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Fetch the Standard pack's server mods (what the server kit installs)
+        run: |
+          mkdir -p run/mods
+          curl -sSL https://n252g2.github.io/BeyonderLauncher/pack/manifest.json -o manifest.json
+          URL=$(python3 -c "import json;m=json.load(open('manifest.json'));print([e for e in m['editions'] if e['id']=='standard'][0]['mrpackUrl'])")
+          curl -sSL "$URL" -o pack.mrpack && unzip -oq pack.mrpack -d pack
+          python3 - <<'PY'
+          import json, urllib.request, os
+          idx = json.load(open("pack/modrinth.index.json"))
+          for f in idx["files"]:
+              p = f["path"]
+              if p.startswith("mods/") and "beyonder" not in p.lower() and f["env"]["server"] == "required":
+                  urllib.request.urlretrieve(f["downloads"][0], os.path.join("run", p))
+                  print("got", p)
+          PY
+      - name: Start a dedicated server with them and stop it once it's up
+        run: |
+          echo "eula=true" > run/eula.txt
+          printf 'online-mode=false\nspawn-protection=0\n' > run/server.properties
+          ( ./gradlew runServer --console=plain > server.log 2>&1 & )
+          for i in $(seq 1 120); do
+            if grep -q "Done (" server.log; then echo "server up after ${i}x5s"; sleep 30; break; fi
+            if grep -qE "Mixin apply failed|InvalidInjectionException|Exception in server tick loop|Failed to start the minecraft server|ModLoadingException" server.log; then break; fi
+            sleep 5
+          done
+          pkill -f "net.neoforged" || true
+          sleep 5
+          grep -nE "Done \(|Mixin apply|ERROR|Exception|Caused by|LSS|lss|LodServer|Lod Server" server.log | head -60
+          grep -q "Done (" server.log && ! grep -qE "Exception in server tick loop|ModLoadingException" server.log
