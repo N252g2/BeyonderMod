@@ -78,7 +78,7 @@ public final class ClientConfig {
 
     private ClientConfig() {}
 
-    static boolean bool(ModConfigSpec.BooleanValue value, boolean fallback) {
+    public static boolean bool(ModConfigSpec.BooleanValue value, boolean fallback) {
         try {
             return value.get();
         } catch (IllegalStateException notLoadedYet) {
