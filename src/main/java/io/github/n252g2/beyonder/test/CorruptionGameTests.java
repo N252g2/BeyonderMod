@@ -77,11 +77,27 @@ public final class CorruptionGameTests {
         Zombie zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new Vec3(1.5, 1.0, 1.5));
         zombie.setTarget(p);
         h.assertTrue(zombie.getTarget() == null, "hostile creatures take the monster for kin");
-        Corruption.free(p, false);
+        Corruption.free(p, 2);
         Beyonders.secondTick(p);
-        h.assertTrue(!d.corrupted() && !d.isBeyonder(), "human again, and a mortal");
-        h.assertTrue(p.getMaxHealth() == 22.0F, "the Tainted gift stays, got " + p.getMaxHealth());
+        h.assertTrue(!d.corrupted() && d.pathway() == Pathway.WARRIOR && d.sequence() == 9,
+                "human again, still a Warrior (Sequence 9 is as far as anyone falls)");
+        h.assertTrue(p.getMaxHealth() == human, "the Tainted gift stays, got " + p.getMaxHealth());
         h.assertTrue(Corruption.rank(d.corruption()) == 1, "and so does the corruption");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theFreedFallBackTwoSequences(GameTestHelper h) {
+        h.assertTrue(Corruption.fallBackTo(7, 2) == 9 && Corruption.fallBackTo(5, 2) == 7, "two Sequences back");
+        h.assertTrue(Corruption.fallBackTo(8, 2) == 9 && Corruption.fallBackTo(9, 2) == 9, "never past Sequence 9");
+        ServerPlayer p = TestPlayers.quiet(h);
+        BeyonderData d = Beyonders.get(p);
+        d.become(Pathway.SEER, 7);
+        d.setDigestion(60.0F);
+        Corruption.corruptNow(p);
+        Corruption.free(p, 2);
+        h.assertTrue(!d.corrupted() && d.pathway() == Pathway.SEER && d.sequence() == 9, "a Magician brought down is a Seer again");
+        h.assertTrue(d.digestion() == 0.0F, "and starts digesting over");
         h.succeed();
     }
 }

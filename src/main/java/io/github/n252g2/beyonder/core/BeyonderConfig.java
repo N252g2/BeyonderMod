@@ -11,7 +11,7 @@ public final class BeyonderConfig {
     public static final ModConfigSpec SPEC;
 
     // Spirituality
-    static final ModConfigSpec.BooleanValue FREED_KEEP_PATHWAY;
+    static final ModConfigSpec.IntValue FREED_FALL_BACK;
     static final ModConfigSpec.DoubleValue CORRUPTION_PER_MINUTE;
     static final ModConfigSpec.DoubleValue SPIRITUALITY_BASE;
     static final ModConfigSpec.DoubleValue SPIRITUALITY_PER_SEQUENCE;
@@ -68,9 +68,9 @@ public final class BeyonderConfig {
         b.pop();
 
         b.comment("Death and corruption: one trial life, then a monster (see Corruption).").push("corruption");
-        FREED_KEEP_PATHWAY = b.comment("When a monster player is brought down by another player and turns human again, do they keep their pathway?"
-                        + " false = they come back as a mortal (their corruption gifts always stay).")
-                .define("freedKeepPathway", false);
+        FREED_FALL_BACK = b.comment("How many Sequences a monster player falls back when another player brings them down and they turn human"
+                        + " again (never past Sequence 9: they stay on their pathway). Their corruption gifts always stay.")
+                .defineInRange("freedFallBack", 2, 0, 9);
         CORRUPTION_PER_MINUTE = b.comment("Corruption a monster player earns for every minute it survives (twice under the crimson moon).")
                 .defineInRange("perMinute", 1.0, 0.0, 1000.0);
         b.pop();

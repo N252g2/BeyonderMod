@@ -38,8 +38,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * Death and corruption. Every Beyonder has one trial life: the first death is survived (with a warning).
  * Dying again, or losing control at any time, corrupts them: they rise where they fell as a monster and
  * play as it, bigger and stronger, kin to every hostile creature, unable to drink potions, brew or trade,
- * until another player brings them down; then they are human again (a mortal, unless the server keeps
- * pathways, see {@link Balance#freedKeepPathway}). Trial lives come back only when an admin sends a life
+ * until another player brings them down; then they are human again, two Sequences lower on their
+ * pathway (never past Sequence 9; see {@link Balance#freedFallBack}). Trial lives come back only when an admin sends a life
  * wave ({@code /beyonder lifewave}), which reaches players who are offline when they next log in.
  *
  * <p>Corruption has its own path. A monster earns corruption by surviving (more under the crimson moon)
@@ -187,7 +187,7 @@ public final class Corruption {
         if (pending == BeyonderData.PENDING_RISE) {
             rise(player);
         } else if (pending == BeyonderData.PENDING_FREED) {
-            free(player, Balance.freedKeepPathway());
+            free(player, Balance.freedFallBack());
         }
         Beyonders.secondTick(player);
         if (d.corrupted()) {
@@ -222,18 +222,28 @@ public final class Corruption {
                 && level.getFluidState(pos).isEmpty() && level.getFluidState(pos.above()).isEmpty();
     }
 
-    /** Human again: the monster is gone; the pathway goes too unless kept; the corruption gifts stay. */
-    public static void free(ServerPlayer player, boolean keepPathway) {
+    /** The Sequence a Beyonder falls back to: {@code fallBack} Sequences lower, never past Sequence 9. */
+    public static int fallBackTo(int sequence, int fallBack) {
+        return Math.min(9, sequence + Math.max(0, fallBack));
+    }
+
+    /**
+     * Human again: the monster is gone and they fall back {@code fallBack} Sequences on their pathway
+     * (never past 9; digestion starts over); the corruption and its gifts stay.
+     */
+    public static void free(ServerPlayer player, int fallBack) {
         BeyonderData d = Beyonders.get(player);
         d.setCorrupted(false);
         d.setLossOfControl(0.0F);
-        if (!keepPathway) {
-            d.become(Pathway.NONE, Pathway.MORTAL);
-            d.setSpirituality(0.0F);
+        int from = d.sequence();
+        if (d.isBeyonder() && fallBack > 0) {
+            d.become(d.pathway(), fallBackTo(from, fallBack));
             Beyonders.setSpiritVision(player, false);
         }
-        player.sendSystemMessage(Component.translatable(keepPathway ? "message.beyonder.freed.self_kept" : "message.beyonder.freed.self",
-                rankName(rank(d.corruption()))).withStyle(ChatFormatting.GOLD));
+        Component rank = rankName(rank(d.corruption()));
+        player.sendSystemMessage((d.isBeyonder() && d.sequence() != from
+                ? Component.translatable("message.beyonder.freed.self", d.sequence(), d.pathway().sequenceName(d.sequence()), rank)
+                : Component.translatable("message.beyonder.freed.self_kept", rank)).withStyle(ChatFormatting.GOLD));
     }
 
     /** Turns a player into a monster on the spot (admins; tests). */

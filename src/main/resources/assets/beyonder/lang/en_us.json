@@ -1027,7 +1027,7 @@
   "message.beyonder.corrupted.broadcast": "%s has been corrupted. A monster walks in Tingen.",
   "message.beyonder.corrupted.self": "You rise again, but not as yourself. You are a monster now: hunt, survive and deepen your corruption until another player brings you down.",
   "message.beyonder.freed.broadcast": "%s was brought down by %s and is human again.",
-  "message.beyonder.freed.self": "You are human again, a mortal once more. Your corruption stays with you: %s.",
+  "message.beyonder.freed.self": "You are human again, but the corruption cost you: you fall back to Sequence %s, %s. Your corruption stays with you: %s.",
   "message.beyonder.freed.self_kept": "You are human again. Your corruption stays with you: %s.",
   "message.beyonder.corrupted.no_potion": "A monster can't drink a potion.",
   "message.beyonder.corrupted.no_brew": "A monster can't brew.",
@@ -1044,6 +1044,6 @@
   "hud.beyonder.trial_spent": "Spent",
   "hud.beyonder.corrupted_name": "Corrupted %s",
   "beyonder.configuration.corruption": "Death and corruption",
-  "beyonder.configuration.freedKeepPathway": "Freed monsters keep their pathway",
-  "beyonder.configuration.perMinute": "Corruption per minute"
+  "beyonder.configuration.perMinute": "Corruption per minute",
+  "beyonder.configuration.freedFallBack": "Sequences lost when freed"
 }

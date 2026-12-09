@@ -23,9 +23,9 @@ public final class Balance {
 
     // ------------------------------------------------------------------ corruption
 
-    /** Whether a monster player keeps their pathway when brought down and turned human again. */
-    public static boolean freedKeepPathway() {
-        return get(BeyonderConfig.FREED_KEEP_PATHWAY);
+    /** How many Sequences a monster player falls back when brought down and turned human again. */
+    public static int freedFallBack() {
+        return BeyonderConfig.SPEC.isLoaded() ? BeyonderConfig.FREED_FALL_BACK.get() : BeyonderConfig.FREED_FALL_BACK.getDefault();
     }
 
     /** Corruption a monster earns per minute survived. */

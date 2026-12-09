@@ -78,7 +78,7 @@ public final class BeyonderCommands {
                         .then(Commands.argument("players", EntityArgument.players())
                                 .executes(ctx -> each(ctx, p -> {
                                     if (Beyonders.get(p).corrupted()) {
-                                        Corruption.free(p, true);
+                                        Corruption.free(p, 0);
                                         Beyonders.secondTick(p);
                                     }
                                 }))))
