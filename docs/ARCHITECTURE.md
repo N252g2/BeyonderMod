@@ -46,6 +46,10 @@ src/main/java/io/github/n252g2/beyonder/
                            draws the night train over the connecting, terrain, world and saving screens
                            (tools/gen_loading.py), with tips from the evening paper
     vfx/                   VfxClient builds each effect from Beyonder's particle sprites; Fx and VfxParticle draw them
+    menu/                  the Tab menu (BeyonderMenuScreen and its pages: character, map, friends, party,
+                           company, players, guide); map/ has the explored-land map and the city plan loader
+  social/                friends and companies (SocialData, saved with the world), parties (in memory), their
+                           rules, commands and the menu's snapshot (Social)
   mixin/                 the few vanilla changes that need mixins
   test/                  game tests (run in CI, never in normal play)
 tools/                   Python generators for art, models, lang lines and the city
