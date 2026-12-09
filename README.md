@@ -51,7 +51,9 @@ a sword cane, a crimson greatsword, a crescent staff, and the Death Knell.
 too), smog days, a watercolour Spirit Vision with halos that grow with a Beyonder's strength, losing
 control you can see and hear (a heartbeat, red edges, a world that swims), a brass-and-glass HUD, and
 Beyonder Shaders (our own Iris pack, Standard edition). A title screen of its own: a painted night over
-Tingen under the red moon, in parallax layers (`tools/gen_title.py`). Visual settings: *Mods > Beyonder > Config* or `config/beyonder-client.toml`.
+Tingen under the red moon, in parallax layers (`tools/gen_title.py`) and always moving: rain showers,
+lightning and thunder, rolling fog, crows, a watcher on the ridge with his coat in the wind, and a
+cathedral clock that keeps real time. Visual settings: *Mods > Beyonder > Config* or `config/beyonder-client.toml`.
 
 **Coins.** Copper pence, silver soli and gold pounds (12 pence = 1 soli, 20 soli = 1 pound).
 
