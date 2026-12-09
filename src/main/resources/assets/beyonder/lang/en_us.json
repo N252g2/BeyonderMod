@@ -1095,5 +1095,6 @@
   "screen.beyonder.loading.tip.14.body": "Seers open Spirit Vision with V. A Beyonder's halo grows with their strength.",
   "screen.beyonder.loading.tip.15.head": "CORRUPTION HAS ITS REWARDS",
   "screen.beyonder.loading.tip.15.body": "Monsters earn corruption by surviving and hunting. Each rank leaves a gift that stays even when you are human again.",
-  "beyonder.configuration.beyonderLoadingScreen": "Beyonder loading screens"
+  "beyonder.configuration.beyonderLoadingScreen": "Beyonder loading screens",
+  "beyonder.configuration.beyonderMenus": "Beyonder menu style"
 }

@@ -9,11 +9,14 @@
     "PlayerMixin"
   ],
   "client": [
+    "AbstractButtonMixin",
     "AbstractClientPlayerMixin",
+    "AbstractWidgetMixin",
     "CreativeModeInventoryScreenMixin",
     "HumanoidArmorLayerMixin",
     "HumanoidModelMixin",
-    "ItemInHandLayerMixin"
+    "ItemInHandLayerMixin",
+    "ScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

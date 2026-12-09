@@ -15,7 +15,13 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
+import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
+import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
+import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -190,8 +196,21 @@ final class VfxShots {
                 Screenshot.grab(mc.gameDirectory, String.format("vfx_98_loading_%d.png", f), mc.getMainRenderTarget(), msg -> {});
             }
         }
-        if (titleT == 480) {
-            LOG.info("title and loading screens photographed");
+        // then Minecraft's own menus in Beyonder's style
+        Screen parent = new TitleScreen();
+        switch (titleT) {
+            case 480 -> mc.setScreen(new OptionsScreen(parent, mc.options));
+            case 510 -> mc.setScreen(new VideoSettingsScreen(parent, mc, mc.options));
+            case 540 -> mc.setScreen(new JoinMultiplayerScreen(parent));
+            case 570 -> mc.setScreen(new SelectWorldScreen(parent));
+            case 600 -> mc.setScreen(new KeyBindsScreen(parent, mc.options));
+            default -> { }
+        }
+        if (titleT >= 500 && titleT <= 620 && (titleT - 500) % 30 == 0) {
+            Screenshot.grab(mc.gameDirectory, String.format("vfx_97_menus_%d.png", (titleT - 500) / 30), mc.getMainRenderTarget(), msg -> {});
+        }
+        if (titleT == 640) {
+            LOG.info("title, loading and menu screens photographed");
             mc.stop();
         }
         return true;
