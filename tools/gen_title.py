@@ -8,7 +8,7 @@ Decorative, OFL; the text image is ours to ship) and a preview to /tmp/title_pre
 Layers, back to front: sky (stars, red horizon), moon + moon_glow, clouds (tiles across), far (the
 city's skyline), windows_far_a/_b (its lit windows, in two sets flickered in code), mid (the cathedral's
 clock tower and the terraces), windows_mid_a/_b, clock (the lit clock face), fog (tiles across), near (the
-rooftop and the lamp), lamp_glow, watcher (six frames of his coat in the wind), vignette. Plus crow (two frames), sigil and logo.
+rooftop and the lamp), lamp_glow, watcher (six frames of his coat in the wind), puff (smoke), vignette. Plus crow (two frames), sigil and logo.
 """
 import math
 import os
@@ -135,7 +135,7 @@ def sky():
             px[x, y] = c
     for _ in range(260):
         x, y = r.randrange(LW), int(r.random() ** 1.6 * LH * 0.7)
-        if math.hypot(x - mx, y - my) < MOON_R + 30:
+        if math.hypot(x - mx, (y - my) * 1.1) < 230:
             continue
         b = r.random()
         fade = 1.0 - y / (LH * 0.7)
@@ -190,7 +190,6 @@ def moon_glow():
             if d < MOON_R - 2:
                 continue
             a = max(0.0, 1.0 - (d - MOON_R) / (c - MOON_R)) ** 2.2
-            a = dither_band(a, x, y, 12)
             px[x, y] = (255, 70, 60, int(150 * a))
     return img
 
@@ -248,7 +247,7 @@ def far_city():
                 d.rectangle([cx, top - ch, cx + 2, top], fill=FAR)
         elif kind < 0.7:  # a dome
             d.pieslice([x, top - w // 2, x + w, top + w // 2], 180, 360, fill=FAR)
-        for (wx, wy) in windows_into(None, x + 2, top + 3, x + w - 2, base, r, 0.07):
+        for (wx, wy) in windows_into(None, x + 2, top + 3, x + w - 2, base - 14, r, 0.07):
             lit.append((wx, wy))
         x += w + r.randint(-3, 2)
     # factory stacks and a dockside crane to the right
@@ -266,7 +265,7 @@ def far_city():
         t = min(1.0, (y - (base - 30)) / 60.0)
         for xx in range(LW):
             if px[xx, y][3]:
-                px[xx, y] = mix(px[xx, y], hexc("3a1a2c"), dither_band(t * 0.7, xx, y, 6))
+                px[xx, y] = mix(px[xx, y], hexc("3a1a2c"), t * 0.7)
     return img, lit
 
 
@@ -295,7 +294,7 @@ def mid_city():
             dx = x + r.randint(6, w - 12)
             d.polygon([(dx, top - roof + 6), (dx + 4, top - roof), (dx + 8, top - roof + 6)], fill=MID)
             lit.append((dx + 3, top - roof + 4))
-        for fy in range(top + 6, base + 20, 9):
+        for fy in range(top + 6, base - 16, 9):
             for fx in range(x + 4, x + w - 4, 7):
                 if r.random() < 0.18:
                     lit.append((fx, fy))
@@ -347,7 +346,9 @@ def clock(at):
     return img
 
 
-def windows(lit, seed):
+def windows(lit, seed, haze_y):
+    """Splits the lit windows into two flicker sets. Windows below haze_y sit in the fog, so they are
+    drawn half-lit, the fog swallowing them, rather than as bright spots."""
     r = random.Random(seed)
     a = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
     b = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
@@ -355,8 +356,11 @@ def windows(lit, seed):
         target = a if r.random() < 0.5 else b
         p = target.load()
         col = WARM if r.random() < 0.6 else WARM_DIM
+        if y > haze_y:
+            col = col[:3] + (int(255 * max(0.35, 1.0 - (y - haze_y) / 16.0)),)
+        tall = 3 if r.random() < 0.4 else 2
         for dx in range(2):
-            for dy in range(2 + (r.random() < 0.4)):
+            for dy in range(tall):
                 if 0 <= x + dx < LW and 0 <= y + dy < LH:
                     p[x + dx, y + dy] = col
     return a, b
@@ -372,7 +376,7 @@ def fog(seed, y_center, thickness, alpha, colour):
         for x in range(LW):
             v = tile_noise(n, x, y * 2.5, LW, 90.0)
             a = max(band, below * min(1.0, (y - y_center) / thickness)) * (0.55 + 0.9 * (v - 0.5))
-            a = dither_band(max(0.0, min(1.0, a)), x, y, 8)
+            a = max(0.0, min(1.0, a))
             if a > 0:
                 px[x, y] = colour[:3] + (int(alpha * a),)
     return img
@@ -408,8 +412,8 @@ def near():
             stagger = ((y - PAD) // 5) % 2 * 4
             if row == 0 or (x + stagger) % 8 == 0:
                 fade = max(0.0, 1.0 - (y - (PAD + 252)) / 110.0)
-                if fade > 0 and BAYER[y % 4][x % 4] < fade * 12:
-                    px[x, y] = SLATE
+                if fade > 0:
+                    px[x, y] = mix(NEAR, SLATE, fade * (1.0 if row == 0 else 0.6))
     # rim light: the moon is up and to the left of the watcher, so the tops and his left side catch it
     for y in range(1, LH):
         for x in range(1, LW):
@@ -424,42 +428,57 @@ WATCHER_FEET = (PAD + 492, PAD + 256)  # where his feet stand in layer coordinat
 
 
 def watcher():
-    """The watcher on the ridge, six frames of his coat tails and scarf blowing in the wind (to the left)."""
+    """The watcher on the ridge, six frames of his coat tails and scarf blowing in the wind (to the left).
+    A plain silhouette: against the moonlit sky any rim reads as a dark outline."""
     sheet = Image.new("RGBA", (WATCHER_W * WATCHER_FRAMES, WATCHER_H), (0, 0, 0, 0))
     for f in range(WATCHER_FRAMES):
         img = Image.new("RGBA", (WATCHER_W, WATCHER_H), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
         fx, fy = 22, 76
-        gust = math.sin(f / WATCHER_FRAMES * math.tau)
-        gust2 = math.sin(f / WATCHER_FRAMES * math.tau * 2 + 0.7)
-        coat = [(fx - 7, fy - 2), (fx - 9 - gust, fy - 20), (fx - 7, fy - 36), (fx - 6, fy - 44), (fx + 6, fy - 44),
-                (fx + 8, fy - 34), (fx + 9, fy - 18), (fx + 8, fy - 2)]
+        phase = f / WATCHER_FRAMES * math.tau
+        gust = math.sin(phase)
+        gust2 = math.sin(phase * 2 + 0.7)
+        # top hat: a crown a touch narrower at the top, the band, and the brim resting on his head
+        d.polygon([(fx - 4, fy - 70), (fx + 3, fy - 70), (fx + 4, fy - 58), (fx - 5, fy - 58)], fill=INK)
+        d.rectangle([fx - 7, fy - 58, fx + 6, fy - 57], fill=INK)
+        # head, right under the brim: no gap between them
+        d.rectangle([fx - 3, fy - 57, fx + 2, fy - 51], fill=INK)
+        d.rectangle([fx - 2, fy - 50, fx + 1, fy - 50], fill=INK)  # the jaw
+        # a high collar and sloping shoulders
+        d.polygon([(fx - 3, fy - 50), (fx + 3, fy - 50), (fx + 7, fy - 45), (fx + 7, fy - 43), (fx - 7, fy - 43),
+                   (fx - 7, fy - 45)], fill=INK)
+        # the greatcoat, flaring to the hem
+        coat = [(fx - 7, fy - 44), (fx + 7, fy - 44), (fx + 8, fy - 34), (fx + 9, fy - 18), (fx + 8, fy - 2),
+                (fx - 7, fy - 2), (fx - 9 - gust, fy - 20), (fx - 7, fy - 36)]
         d.polygon(coat, fill=INK)
         # coat tails streaming left in the wind
-        tail = [(fx - 7, fy - 3), (fx - 13 - 3 * gust, fy - 6 - 2 * gust2), (fx - 16 - 4 * gust, fy - 9 - gust2),
-                (fx - 9, fy - 17)]
-        d.polygon(tail, fill=INK)
+        d.polygon([(fx - 7, fy - 3), (fx - 13 - 3 * gust, fy - 6 - 2 * gust2), (fx - 16 - 4 * gust, fy - 9 - gust2),
+                   (fx - 9, fy - 17)], fill=INK)
         d.rectangle([fx - 5, fy - 2, fx - 2, fy + 1], fill=INK)  # legs
         d.rectangle([fx + 2, fy - 2, fx + 5, fy + 1], fill=INK)
-        d.rectangle([fx - 7, fy - 47, fx + 7, fy - 43], fill=INK)  # shoulders
-        d.ellipse([fx - 4, fy - 55, fx + 4, fy - 46], fill=INK)  # head
-        d.rectangle([fx - 7, fy - 57, fx + 7, fy - 55], fill=INK)  # brim
-        d.rectangle([fx - 4, fy - 70, fx + 4, fy - 56], fill=INK)  # crown of the hat
         # a long scarf from the collar, flapping
-        pts = [(fx - 4, fy - 45)]
+        pts = [(fx - 3, fy - 47)]
         for i in range(1, 6):
-            pts.append((fx - 4 - i * 3, fy - 45 + i * 0.8 + math.sin(f / WATCHER_FRAMES * math.tau + i * 0.9) * (0.6 + i * 0.5)))
+            pts.append((fx - 3 - i * 3, fy - 47 + i * 0.8 + math.sin(phase + i * 0.9) * (0.6 + i * 0.5)))
         d.line(pts, fill=INK, width=2)
         d.line([(fx + 11, fy - 26), (fx + 15, fy + 1)], fill=INK, width=1)  # the cane
         d.line([(fx + 8, fy - 30), (fx + 11, fy - 26)], fill=INK, width=2)  # arm to the cane
-        px = img.load()
-        for y in range(1, WATCHER_H):  # moonlight catches his left side and the tops
-            for x in range(1, WATCHER_W):
-                if px[x, y][3] and (not px[x, y - 1][3] or not px[x - 1, y][3]):
-                    px[x, y] = NEAR_RIM
         sheet.paste(img, (f * WATCHER_W, 0))
     return sheet
 
+
+def puff():
+    """A soft round puff of smoke (white, tinted in code)."""
+    size = 16
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    px = img.load()
+    c = size / 2
+    for y in range(size):
+        for x in range(size):
+            dd = math.hypot(x + 0.5 - c, y + 0.5 - c) / c
+            if dd < 1.0:
+                px[x, y] = (255, 255, 255, int(255 * (1.0 - dd) ** 1.6))
+    return img
 
 def lamp_glow(at):
     img = Image.new("RGBA", (LW, LH), (0, 0, 0, 0))
@@ -470,7 +489,6 @@ def lamp_glow(at):
             if 0 <= x < LW and 0 <= y < LH:
                 d = math.hypot((x - cx) * 0.8, y - cy)
                 a = max(0.0, 1.0 - d / 70.0) ** 2.4
-                a = dither_band(a, x, y, 10)
                 if a > 0:
                     px[x, y] = (255, 178, 90, int(170 * a))
     return img
@@ -592,14 +610,15 @@ def main():
     mid, mid_lit, clock_at = mid_city()
     layers["far"] = far
     layers["mid"] = mid
-    layers["windows_far_a"], layers["windows_far_b"] = windows(far_lit, 5)
-    layers["windows_mid_a"], layers["windows_mid_b"] = windows(mid_lit, 6)
+    layers["windows_far_a"], layers["windows_far_b"] = windows(far_lit, 5, PAD + 236)
+    layers["windows_mid_a"], layers["windows_mid_b"] = windows(mid_lit, 6, PAD + 270)
     layers["clock"] = clock(clock_at)
     layers["fog_far"] = fog(41, PAD + 258, 16, 170, hexc("6a3446"))
     layers["fog_near"] = fog(43, PAD + 300, 20, 175, hexc("54303e"))
     layers["near"], lamp_at = near()
     layers["lamp_glow"] = lamp_glow(lamp_at)
     layers["watcher"] = watcher()
+    layers["puff"] = puff()
     layers["vignette"] = vignette()
     layers["crow"] = crow()
     layers["sigil"] = sigil()

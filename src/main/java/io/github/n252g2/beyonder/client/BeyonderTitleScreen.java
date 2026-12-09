@@ -44,8 +44,7 @@ import net.neoforged.neoforge.client.gui.ModListScreen;
  * moon (tools/gen_title.py paints the layers), always moving. The camera drifts and breathes on its
  * own and the layers part as the mouse moves; the moon's glow breathes and clouds cross it; two banks
  * of fog roll past; rain slants down in passing showers; now and then lightning forks behind the city
- * and thunder follows; windows and the gas lamp flicker, moths circle the lamp, smoke rises from the
- * chimney pots, embers drift, the cathedral clock keeps real time, flocks of crows cross the sky, and
+ * and thunder follows; windows and the gas lamp flicker, smoke rises from the chimney pots, embers drift, the cathedral clock keeps real time, flocks of crows cross the sky, and
  * the watcher on the ridge stands with his coat and scarf blowing in the wind. On the left, the brass
  * logo (a glint runs across it) over two clock-sigils turning against each other, a whispered line
  * that writes itself out, and the menu sliding in. On first open the camera pushes in from black as
@@ -64,9 +63,9 @@ public final class BeyonderTitleScreen extends Screen {
     // where things stand, in layer coordinates (which include the padding); tools/gen_title.py paints them there
     private static final float MOON_X = PAD + 476, MOON_Y = PAD + 122;
     private static final float CLOCK_X = PAD + 229.5F, CLOCK_Y = PAD + 156.5F;
-    private static final float LAMP_X = PAD + 318, LAMP_Y = PAD + 262;
     private static final float WATCHER_X = PAD + 470, WATCHER_Y = PAD + 180;
     private static final int WATCHER_W = 40, WATCHER_H = 80, WATCHER_FRAMES = 6;
+    private static final float RAIN_SLANT = 0.27F, RAIN_ANGLE = (float) Math.atan(RAIN_SLANT);
 
     private final Random random = new Random();
     private final long opened = Util.getMillis();
@@ -274,7 +273,6 @@ public final class BeyonderTitleScreen extends Screen {
         additive(true);
         layer(g, "lamp_glow", LW, LH, 1.0F, 0.0F, 0.0F, lamp);
         additive(false);
-        moths(g, t, lamp);
         smoke(g, dt);
         g.pose().popPose();
 
@@ -365,7 +363,7 @@ public final class BeyonderTitleScreen extends Screen {
         layer(g, name, LW, LH, depth, 0.0F, 0.0F, a);
     }
 
-    /** Smoke from the chimney pots on the near roof. */
+    /** Smoke from the chimney pots on the near roof, in soft round puffs. */
     private void smoke(GuiGraphics g, float dt) {
         smokeTimer -= dt;
         if (smokeTimer <= 0.0F) {
@@ -385,11 +383,17 @@ public final class BeyonderTitleScreen extends Screen {
             float life = p[2] / p[3];
             p[0] -= dt * (3.0F + 7.0F * life);
             p[1] -= dt * (7.0F - 3.0F * life);
-            float size = 2.0F + life * 7.0F;
-            int alpha = Math.round(110 * (1.0F - life) * Math.min(1.0F, p[2] * 3.0F));
-            int x = Math.round(ox + p[0] - size / 2.0F), y = Math.round(oy + p[1] - size / 2.0F);
-            g.fill(x, y, x + Math.round(size), y + Math.round(size), (alpha << 24) | 0x2A2232);
+            float size = 4.0F + life * 12.0F;
+            float alpha = 0.5F * (1.0F - life) * Math.min(1.0F, p[2] * 3.0F);
+            g.pose().pushPose();
+            g.pose().translate(ox + p[0] - size / 2.0F, oy + p[1] - size / 2.0F, 0.0F);
+            g.pose().scale(size / 16.0F, size / 16.0F, 1.0F);
+            g.setColor(0.17F, 0.14F, 0.2F, alpha);
+            blend();
+            g.blit(tex("puff"), 0, 0, 0, 0, 16, 16, 16, 16);
+            g.pose().popPose();
         }
+        g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     /** Embers and ash drifting up through the whole view. */
@@ -399,6 +403,8 @@ public final class BeyonderTitleScreen extends Screen {
                     random.nextFloat() * 6.28F});
         }
         float t = time();
+        g.pose().pushPose();
+        g.pose().scale(0.5F, 0.5F, 1.0F); // half units: small sparks
         for (float[] e : embers) { // x, y, depth (speed and brightness), phase
             e[1] -= dt * 6.0F * e[2];
             e[0] += dt * (2.0F + Mth.sin(t * 0.8F + e[3]) * 3.0F) * e[2];
@@ -408,9 +414,10 @@ public final class BeyonderTitleScreen extends Screen {
             }
             float glow = 0.5F + 0.5F * Mth.sin(t * 2.3F + e[3] * 5.0F);
             int alpha = Math.round((60 + 120 * glow) * e[2]);
-            int x = Math.round(e[0] - parallaxX * 10.0F * e[2]), y = Math.round(e[1] - parallaxY * 5.0F * e[2]);
+            int x = Math.round((e[0] - camX * 10.0F * e[2]) * 2.0F), y = Math.round((e[1] - camY * 5.0F * e[2]) * 2.0F);
             g.fill(x, y, x + 1, y + 1, (alpha << 24) | (e[2] > 0.7F ? 0xFF8A4A : 0xB0384A));
         }
+        g.pose().popPose();
     }
 
     /** Now and then a flock of crows (one to six) flaps across the sky, behind the city. */
@@ -483,23 +490,6 @@ public final class BeyonderTitleScreen extends Screen {
         g.pose().pushPose();
         g.pose().mulPose(Axis.ZP.rotation(turn * Mth.TWO_PI));
         g.fill(-halfWidth / 2 - halfWidth % 2, -length, halfWidth / 2 + 1, 3, color);
-        g.pose().popPose();
-    }
-
-    /** Three moths circling the gas lamp. */
-    private void moths(GuiGraphics g, float t, float lamp) {
-        float cx = offX(1.0F) + LAMP_X, cy = offY(1.0F) + LAMP_Y - 1.0F;
-        g.pose().pushPose();
-        g.pose().translate(cx, cy, 0.0F);
-        g.pose().scale(0.5F, 0.5F, 1.0F);
-        for (int i = 0; i < 3; i++) {
-            float a = t * (2.3F + i * 0.8F) + i * 2.1F;
-            float r = 10.0F + 4.0F * Mth.sin(t * 1.3F + i);
-            int x = Math.round(Mth.cos(a) * r + Mth.sin(t * 4.1F + i * 3.0F) * 3.0F);
-            int y = Math.round(Mth.sin(a * 1.3F) * 8.0F + Mth.cos(t * 3.3F + i) * 2.5F);
-            int alpha = Math.round(Mth.clamp(lamp, 0.2F, 1.0F) * 220);
-            g.fill(x, y, x + 2, y + 1, (alpha << 24) | 0xE6D6AE);
-        }
         g.pose().popPose();
     }
 
@@ -590,32 +580,31 @@ public final class BeyonderTitleScreen extends Screen {
             rain.add(new float[] {random.nextFloat() * (VIEW_W + 120.0F), random.nextFloat() * VIEW_H, 0.35F + random.nextFloat() * 0.65F});
         }
         int count = Math.round(rain.size() * shower);
+        float cos = Mth.cos(RAIN_ANGLE), sin = Mth.sin(RAIN_ANGLE);
         g.pose().pushPose();
-        g.pose().scale(0.5F, 0.5F, 1.0F);
+        g.pose().scale(0.25F, 0.25F, 1.0F); // quarter units
+        g.pose().mulPose(Axis.ZP.rotation(RAIN_ANGLE)); // turned to the wind, so a streak is one straight fill
         for (int i = 0; i < rain.size(); i++) {
             float[] d = rain.get(i);
             float speed = 170.0F + 260.0F * d[2];
             d[1] += dt * speed;
-            d[0] -= dt * speed * 0.27F;
-            if (d[1] > VIEW_H + 12.0F || d[0] < -12.0F) {
+            d[0] -= dt * speed * RAIN_SLANT;
+            if (d[1] > VIEW_H + 16.0F || d[0] < -16.0F) {
                 d[0] = random.nextFloat() * (VIEW_W + 120.0F);
-                d[1] = -14.0F - random.nextFloat() * 30.0F;
+                d[1] = -16.0F - random.nextFloat() * 30.0F;
             }
             if (i >= count) {
                 continue;
             }
-            float len = 5.0F + 9.0F * d[2];
-            int alpha = Math.min(255, Math.round((26 + 54 * d[2]) * (1.0F + 2.2F * flash)));
-            int color = (alpha << 24) | 0xA9B5D2;
-            int x = Math.round((d[0] - camX * 10.0F * d[2]) * 2.0F), y = Math.round(d[1] * 2.0F);
-            int seg = Math.round(len * 2.0F / 3.0F);
-            for (int j = 0; j < 3; j++) { // three short steps make the slant
-                int sx = x + Math.round(j * seg * 0.27F);
-                g.fill(sx, y - (j + 1) * seg, sx + 1, y - j * seg, color);
-            }
+            int alpha = Math.min(255, Math.round((24 + 50 * d[2]) * (1.0F + 2.2F * flash)));
+            float vx = (d[0] - camX * 10.0F * d[2]) * 4.0F, vy = d[1] * 4.0F;
+            int x = Math.round(vx * cos + vy * sin), y = Math.round(-vx * sin + vy * cos);
+            int len = Math.round((5.0F + 9.0F * d[2]) * 4.0F);
+            g.fill(x, y - len, x + (d[2] > 0.7F ? 3 : 2), y, (alpha << 24) | 0xA9B5D2);
         }
         g.pose().popPose();
     }
+
 
     private void logo(GuiGraphics g, float t) {
         float appear = ease((t - (firstTime ? 0.6F : 0.0F)) / 1.4F);
