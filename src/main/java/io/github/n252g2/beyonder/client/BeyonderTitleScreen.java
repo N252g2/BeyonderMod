@@ -178,7 +178,7 @@ public final class BeyonderTitleScreen extends Screen {
         addRenderableWidget(new TitleButton(x, y, w, styled("menu.quit", FONT), start + 90L * step,
                 minecraft::stop));
 
-        Component credits = Component.translatable("title.credits");
+        Component credits = Component.translatable("title.credits").withStyle(Style.EMPTY.withColor(0x8C8070));
         int cw = font.width(credits);
         addRenderableWidget(new PlainTextButton(width - cw - 4, height - 12, cw, 10, credits,
                 b -> minecraft.setScreen(new CreditsAndAttributionScreen(this)), font));
@@ -543,7 +543,7 @@ public final class BeyonderTitleScreen extends Screen {
         x = Mth.clamp(x, 40.0F, VIEW_W - 40.0F) + PAD;
         float y = PAD + 34.0F + random.nextFloat() * 20.0F;
         int forks = 0;
-        while (y < PAD + 205.0F) {
+        while (y < PAD + 240.0F) { // it ends behind the far roofs
             float nx = x + (random.nextFloat() - 0.5F) * 13.0F;
             float ny = y + 6.0F + random.nextFloat() * 8.0F;
             bolt.add(new float[] {x, y, nx, ny, 1.0F});
@@ -570,7 +570,7 @@ public final class BeyonderTitleScreen extends Screen {
         for (float[] seg : bolt) {
             float len = Mth.sqrt((seg[2] - seg[0]) * (seg[2] - seg[0]) + (seg[3] - seg[1]) * (seg[3] - seg[1]));
             int steps = Math.max(1, Math.round(len * 2.0F));
-            int glow = (Math.round(flash * seg[4] * 70) << 24) | 0xA898FF;
+            int glow = (Math.round(flash * seg[4] * 95) << 24) | 0xA898FF;
             int core = (Math.round(flash * seg[4] * 255) << 24) | 0xF4F0FF;
             for (int i = 0; i <= steps; i++) {
                 int x = Math.round((seg[0] + (seg[2] - seg[0]) * i / steps) * 2.0F);
