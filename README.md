@@ -50,7 +50,8 @@ a sword cane, a crimson greatsword, a crescent staff, and the Death Knell.
 **The look.** A muted colour grade, fog, a red moon and crimson nights (when the monsters are stronger
 too), smog days, a watercolour Spirit Vision with halos that grow with a Beyonder's strength, losing
 control you can see and hear (a heartbeat, red edges, a world that swims), a brass-and-glass HUD, and
-Beyonder Shaders (our own Iris pack, Standard edition). Visual settings: *Mods > Beyonder > Config* or `config/beyonder-client.toml`.
+Beyonder Shaders (our own Iris pack, Standard edition). A title screen of its own: a painted night over
+Tingen under the red moon, in parallax layers (`tools/gen_title.py`). Visual settings: *Mods > Beyonder > Config* or `config/beyonder-client.toml`.
 
 **Coins.** Copper pence, silver soli and gold pounds (12 pence = 1 soli, 20 soli = 1 pound).
 
@@ -91,3 +92,9 @@ Before pushing: `python3 tools/check_lang.py` (every text key has an English lin
 `python3 tools/tidy_imports.py`. The smoke workflow runs the game tests on every push to `main`;
 started by hand it also plays a scripted self-test and publishes screenshots to the `screens` branch.
 The city workflow builds and tours Tingen and publishes to `city-screens`.
+
+## Credits
+
+The title screen's menu is set in IM FELL English by Igino Marini, under the SIL Open Font License 1.1
+(`assets/beyonder/font/OFL-IM-Fell-English.txt`). The logo is lettered in Cinzel Decorative by Natanael
+Gama (OFL); only the rendered image ships. All other art is original, drawn by the generators in `tools/`.

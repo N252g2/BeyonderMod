@@ -166,7 +166,8 @@ final class VfxShots {
     }
 
     private static int titleT = -1;
-    private static final int[] TITLE_FRAMES = {30, 60, 100, 160};
+    // the intro (fade, moon rising, the first lightning near 2.4 s), then the screen settled and moving
+    private static final int[] TITLE_FRAMES = {16, 34, 49, 52, 58, 90, 130, 180, 240, 300};
 
     /** After the tour: the title screen, photographed as it fades in and settles; then quit. */
     static boolean titleTick(Minecraft mc) {
@@ -179,7 +180,7 @@ final class VfxShots {
                 Screenshot.grab(mc.gameDirectory, String.format("vfx_99_title_%d.png", f), mc.getMainRenderTarget(), msg -> {});
             }
         }
-        if (titleT == 200) {
+        if (titleT == 320) {
             LOG.info("title screen photographed");
             mc.stop();
         }
@@ -235,6 +236,7 @@ final class VfxShots {
                 mc.options.hideGui = false;
                 mc.level.disconnect();
                 mc.disconnect(new GenericMessageScreen(Component.literal("Leaving the stage")));
+                BeyonderTitleScreen.replayIntro();
                 mc.setScreen(new TitleScreen());
                 titleT = 0;
             }

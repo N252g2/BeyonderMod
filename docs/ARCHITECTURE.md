@@ -41,7 +41,8 @@ src/main/java/io/github/n252g2/beyonder/
   server/                commands, server events, loot, crimson nights (CrimsonNights); city/ builds Tingen in a world
   client/                everything only the game client does: HUD, screens, rendering, keys, sky and grading
                            (GradingRenderer runs the post shader: grade, smog, Spirit Vision, potion visions and
-                           Madness, what losing control does to your sight)
+                           Madness, what losing control does to your sight); BeyonderTitleScreen replaces the
+                           title screen with the painted night over Tingen (tools/gen_title.py)
     vfx/                   VfxClient builds each effect from Beyonder's particle sprites; Fx and VfxParticle draw them
   mixin/                 the few vanilla changes that need mixins
   test/                  game tests (run in CI, never in normal play)

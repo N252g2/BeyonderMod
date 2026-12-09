@@ -8,7 +8,7 @@ Decorative, OFL; the text image is ours to ship) and a preview to /tmp/title_pre
 Layers, back to front: sky (stars, red horizon), moon + moon_glow, clouds (tiles across), far (the
 city's skyline), windows_far_a/_b (its lit windows, in two sets flickered in code), mid (the cathedral's
 clock tower and the terraces), windows_mid_a/_b, clock (the lit clock face), fog (tiles across), near (the
-rooftop, the lamp and the watcher), lamp_glow, vignette. Plus crow (two frames), sigil and logo.
+rooftop and the lamp), lamp_glow, watcher (six frames of his coat in the wind), vignette. Plus crow (two frames), sigil and logo.
 """
 import math
 import os
@@ -341,9 +341,6 @@ def clock(at):
             elif d <= 9.5:
                 a = 1 - (d - 7.5) / 2
                 px[x, y] = (232, 200, 140, int(120 * a))
-    d = ImageDraw.Draw(img)
-    d.line([(cx, cy), (cx, cy - 5)], fill=hexc("2a2018"))
-    d.line([(cx, cy), (cx + 4, cy + 2)], fill=hexc("2a2018"))
     for k in range(12):
         a = k / 12 * math.tau
         px[int(round(cx + math.cos(a) * 6)), int(round(cy + math.sin(a) * 6))] = hexc("6a5434")
@@ -401,20 +398,6 @@ def near():
     d.rectangle([lx + 7, ly - 8, lx + 13, ly + 1], fill=hexc("ffd27a"))  # lit glass
     d.rectangle([lx + 9, ly - 8, lx + 11, ly + 1], fill=hexc("fff0c0"))
     d.rectangle([lx + 8, ly + 1, lx + 12, ly + 3], fill=NEAR)
-    # the watcher: a tall figure in a long coat and top hat, back to us, looking at the moon
-    fx, fy = PAD + 492, PAD + 256  # feet
-    coat = [(fx - 7, fy - 2), (fx - 9, fy - 20), (fx - 7, fy - 36), (fx - 6, fy - 44), (fx + 6, fy - 44),
-            (fx + 8, fy - 34), (fx + 10, fy - 18), (fx + 9, fy - 2)]
-    d.polygon(coat, fill=INK)
-    d.polygon([(fx + 9, fy - 2), (fx + 14, fy - 6), (fx + 10, fy - 16)], fill=INK)  # coat tail in the wind
-    d.rectangle([fx - 5, fy - 2, fx - 2, fy + 1], fill=INK)  # legs
-    d.rectangle([fx + 2, fy - 2, fx + 5, fy + 1], fill=INK)
-    d.rectangle([fx - 7, fy - 47, fx + 7, fy - 43], fill=INK)  # shoulders
-    d.ellipse([fx - 4, fy - 55, fx + 4, fy - 46], fill=INK)  # head
-    d.rectangle([fx - 7, fy - 57, fx + 7, fy - 55], fill=INK)  # brim
-    d.rectangle([fx - 4, fy - 70, fx + 4, fy - 56], fill=INK)  # crown of the hat
-    d.line([(fx + 11, fy - 26), (fx + 15, fy + 1)], fill=INK, width=1)  # the cane
-    d.line([(fx + 8, fy - 30), (fx + 11, fy - 26)], fill=INK, width=2)  # arm to the cane
     px = img.load()
     # slate courses: faint lighter rows on the roof, catching moonlight near the ridge
     for y in range(PAD + 250, LH):
@@ -431,11 +414,51 @@ def near():
     for y in range(1, LH):
         for x in range(1, LW):
             if px[x, y][3] and px[x, y][:3] in (NEAR[:3], INK[:3]):
-                top = not px[x, y - 1][3]
-                left = not px[x - 1, y][3] and PAD + 470 < x < PAD + 520
-                if top or left:
+                if not px[x, y - 1][3]:
                     px[x, y] = NEAR_RIM
     return img, (lx + 10, ly - 4)
+
+
+WATCHER_W, WATCHER_H, WATCHER_FRAMES = 40, 80, 6
+WATCHER_FEET = (PAD + 492, PAD + 256)  # where his feet stand in layer coordinates
+
+
+def watcher():
+    """The watcher on the ridge, six frames of his coat tails and scarf blowing in the wind (to the left)."""
+    sheet = Image.new("RGBA", (WATCHER_W * WATCHER_FRAMES, WATCHER_H), (0, 0, 0, 0))
+    for f in range(WATCHER_FRAMES):
+        img = Image.new("RGBA", (WATCHER_W, WATCHER_H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        fx, fy = 22, 76
+        gust = math.sin(f / WATCHER_FRAMES * math.tau)
+        gust2 = math.sin(f / WATCHER_FRAMES * math.tau * 2 + 0.7)
+        coat = [(fx - 7, fy - 2), (fx - 9 - gust, fy - 20), (fx - 7, fy - 36), (fx - 6, fy - 44), (fx + 6, fy - 44),
+                (fx + 8, fy - 34), (fx + 9, fy - 18), (fx + 8, fy - 2)]
+        d.polygon(coat, fill=INK)
+        # coat tails streaming left in the wind
+        tail = [(fx - 7, fy - 3), (fx - 13 - 3 * gust, fy - 6 - 2 * gust2), (fx - 16 - 4 * gust, fy - 9 - gust2),
+                (fx - 9, fy - 17)]
+        d.polygon(tail, fill=INK)
+        d.rectangle([fx - 5, fy - 2, fx - 2, fy + 1], fill=INK)  # legs
+        d.rectangle([fx + 2, fy - 2, fx + 5, fy + 1], fill=INK)
+        d.rectangle([fx - 7, fy - 47, fx + 7, fy - 43], fill=INK)  # shoulders
+        d.ellipse([fx - 4, fy - 55, fx + 4, fy - 46], fill=INK)  # head
+        d.rectangle([fx - 7, fy - 57, fx + 7, fy - 55], fill=INK)  # brim
+        d.rectangle([fx - 4, fy - 70, fx + 4, fy - 56], fill=INK)  # crown of the hat
+        # a long scarf from the collar, flapping
+        pts = [(fx - 4, fy - 45)]
+        for i in range(1, 6):
+            pts.append((fx - 4 - i * 3, fy - 45 + i * 0.8 + math.sin(f / WATCHER_FRAMES * math.tau + i * 0.9) * (0.6 + i * 0.5)))
+        d.line(pts, fill=INK, width=2)
+        d.line([(fx + 11, fy - 26), (fx + 15, fy + 1)], fill=INK, width=1)  # the cane
+        d.line([(fx + 8, fy - 30), (fx + 11, fy - 26)], fill=INK, width=2)  # arm to the cane
+        px = img.load()
+        for y in range(1, WATCHER_H):  # moonlight catches his left side and the tops
+            for x in range(1, WATCHER_W):
+                if px[x, y][3] and (not px[x, y - 1][3] or not px[x - 1, y][3]):
+                    px[x, y] = NEAR_RIM
+        sheet.paste(img, (f * WATCHER_W, 0))
+    return sheet
 
 
 def lamp_glow(at):
@@ -576,6 +599,7 @@ def main():
     layers["fog_near"] = fog(43, PAD + 300, 20, 175, hexc("54303e"))
     layers["near"], lamp_at = near()
     layers["lamp_glow"] = lamp_glow(lamp_at)
+    layers["watcher"] = watcher()
     layers["vignette"] = vignette()
     layers["crow"] = crow()
     layers["sigil"] = sigil()
@@ -594,6 +618,7 @@ def main():
     for k in ("far", "windows_far_a", "windows_far_b", "fog_far", "mid", "windows_mid_a", "windows_mid_b", "clock",
               "fog_near", "near", "lamp_glow"):
         view = Image.alpha_composite(view, layers[k])
+    view.alpha_composite(layers["watcher"].crop((0, 0, WATCHER_W, WATCHER_H)), (WATCHER_FEET[0] - 22, WATCHER_FEET[1] - 76))
     view = view.crop((PAD, PAD, PAD + W, PAD + H))
     view = Image.alpha_composite(view, layers["vignette"])
     lg = layers["logo"]
