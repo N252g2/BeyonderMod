@@ -85,6 +85,7 @@ public final class BeyonderTitleScreen extends Screen {
     private float flashAt, flashStart = -1.0F, thunderAt = -1.0F;
     private final List<float[]> bolt = new ArrayList<>();
     private String splashText;
+    private boolean additive;
 
     public BeyonderTitleScreen() {
         super(Component.translatable("narrator.screen.title"));
@@ -237,8 +238,7 @@ public final class BeyonderTitleScreen extends Screen {
         g.pose().translate(width / 2.0F, height / 2.0F, 0.0F);
         g.pose().scale(scale * zoom, scale * zoom, 1.0F);
         g.pose().translate(-VIEW_W / 2.0F, -VIEW_H / 2.0F, 0.0F);
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
+        additive(false);
 
         layer(g, "sky", LW, LH, 0.12F, 0.0F, 0.0F, 1.0F);
         // the moon: it rises as the screen first opens, and its glow breathes
@@ -286,6 +286,7 @@ public final class BeyonderTitleScreen extends Screen {
         if (flash > 0.0F) {
             g.fill(0, 0, VIEW_W, VIEW_H, (Math.round(flash * 34) << 24) | 0x9C90D0);
         }
+        blend();
         g.blit(tex("vignette"), 0, 0, 0, 0, VIEW_W, VIEW_H, VIEW_W, VIEW_H);
         embers(g, dt);
         g.pose().popPose();
@@ -301,7 +302,18 @@ public final class BeyonderTitleScreen extends Screen {
     }
 
     private void additive(boolean on) {
-        if (on) {
+        additive = on;
+        blend();
+    }
+
+    /**
+     * Sets blending up for the next blit. Needed before every one: g.fill goes through a render type
+     * that turns blending off again when it's done, and a blit without blending draws every pixel that
+     * isn't fully clear as solid (the vignette as a black mask, the lamp's glow as a flat disc).
+     */
+    private void blend() {
+        RenderSystem.enableBlend();
+        if (additive) {
             RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
         } else {
             RenderSystem.defaultBlendFunc();
@@ -330,6 +342,7 @@ public final class BeyonderTitleScreen extends Screen {
         g.pose().pushPose();
         g.pose().translate(x, y, 0.0F);
         g.setColor(1.0F, 1.0F, 1.0F, Mth.clamp(alpha, 0.0F, 1.0F));
+        blend();
         g.blit(tex, 0, 0, 0, 0, w, h, w, h);
         g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         g.pose().popPose();
@@ -429,6 +442,7 @@ public final class BeyonderTitleScreen extends Screen {
             g.pose().pushPose();
             g.pose().translate(ox + c[0], oy + c[1] + Mth.sin(t * 1.7F + c[2]) * 4.0F, 0.0F);
             g.pose().scale(c[4], c[4], 1.0F);
+            blend();
             g.blit(tex("crow"), 0, 0, frame * 12, 0, 12, 8, 24, 8);
             g.pose().popPose();
         }
@@ -443,6 +457,7 @@ public final class BeyonderTitleScreen extends Screen {
         int frame = Mth.positiveModulo((int) watcherFrame, WATCHER_FRAMES);
         g.pose().pushPose();
         g.pose().translate(offX(1.0F) + WATCHER_X, offY(1.0F) + WATCHER_Y, 0.0F);
+        blend();
         g.blit(tex("watcher"), 0, 0, frame * WATCHER_W, 0, WATCHER_W, WATCHER_H, WATCHER_W * WATCHER_FRAMES, WATCHER_H);
         g.pose().popPose();
     }
@@ -610,8 +625,7 @@ public final class BeyonderTitleScreen extends Screen {
         int lw = logoWidth();
         int lh = Math.round(lw * 210.0F / 901.0F);
         int lx = 26, ly = 26 + Math.round((1.0F - appear) * 8.0F);
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
+        additive(false);
         // the turning clock-sigil behind the name
         Minecraft.getInstance().getTextureManager().getTexture(tex("sigil")).setFilter(true, false);
         float sigil = lw * 0.9F;
@@ -675,6 +689,7 @@ public final class BeyonderTitleScreen extends Screen {
             g.pose().translate(lx, ly, 0.0F);
             g.pose().scale(lw / 901.0F, lh / 210.0F, 1.0F);
             g.setColor(1.0F, 0.92F, 0.75F, a);
+            blend();
             g.blit(tex("logo"), 0, 0, 0, 0, 901, 210, 901, 210);
             g.pose().popPose();
             g.disableScissor();

@@ -98,5 +98,5 @@ The city workflow builds and tours Tingen and publishes to `city-screens`.
 ## Credits
 
 The title screen's menu is set in IM FELL English by Igino Marini, under the SIL Open Font License 1.1
-(`assets/beyonder/font/OFL-IM-Fell-English.txt`). The logo is lettered in Cinzel Decorative by Natanael
+(`assets/beyonder/font/ofl_im_fell_english.txt`). The logo is lettered in Cinzel Decorative by Natanael
 Gama (OFL); only the rendered image ships. All other art is original, drawn by the generators in `tools/`.
