@@ -53,7 +53,9 @@ control you can see and hear (a heartbeat, red edges, a world that swims), a bra
 Beyonder Shaders (our own Iris pack, Standard edition). A title screen of its own: a painted night over
 Tingen under the red moon, in parallax layers (`tools/gen_title.py`) and always moving: rain showers,
 lightning and thunder, rolling fog, crows, a watcher on the ridge with his coat in the wind, and a
-cathedral clock that keeps real time. Visual settings: *Mods > Beyonder > Config* or `config/beyonder-client.toml`.
+cathedral clock that keeps real time. Loading screens of its own too: the night train to Tingen crossing a
+viaduct over the river as the world rushes past (`tools/gen_loading.py`), with tips printed as cuttings
+from the evening paper. Visual settings: *Mods > Beyonder > Config* or `config/beyonder-client.toml`.
 
 **Coins.** Copper pence, silver soli and gold pounds (12 pence = 1 soli, 20 soli = 1 pound).
 

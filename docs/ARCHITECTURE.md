@@ -42,7 +42,9 @@ src/main/java/io/github/n252g2/beyonder/
   client/                everything only the game client does: HUD, screens, rendering, keys, sky and grading
                            (GradingRenderer runs the post shader: grade, smog, Spirit Vision, potion visions and
                            Madness, what losing control does to your sight); BeyonderTitleScreen replaces the
-                           title screen with the painted night over Tingen (tools/gen_title.py)
+                           title screen with the painted night over Tingen (tools/gen_title.py); LoadingScene
+                           draws the night train over the connecting, terrain, world and saving screens
+                           (tools/gen_loading.py), with tips from the evening paper
     vfx/                   VfxClient builds each effect from Beyonder's particle sprites; Fx and VfxParticle draw them
   mixin/                 the few vanilla changes that need mixins
   test/                  game tests (run in CI, never in normal play)
