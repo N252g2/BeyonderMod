@@ -398,7 +398,7 @@ public final class BeyonderTitleScreen extends Screen {
 
     /** Embers and ash drifting up through the whole view. */
     private void embers(GuiGraphics g, float dt) {
-        while (embers.size() < 46) {
+        while (embers.size() < 32) {
             embers.add(new float[] {random.nextFloat() * VIEW_W, random.nextFloat() * VIEW_H, 0.3F + random.nextFloat() * 0.7F,
                     random.nextFloat() * 6.28F});
         }

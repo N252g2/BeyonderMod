@@ -356,8 +356,10 @@ def windows(lit, seed, haze_y):
         target = a if r.random() < 0.5 else b
         p = target.load()
         col = WARM if r.random() < 0.6 else WARM_DIM
+        if y > haze_y + 10:
+            continue  # deep in the fog: no light shows
         if y > haze_y:
-            col = col[:3] + (int(255 * max(0.35, 1.0 - (y - haze_y) / 16.0)),)
+            col = col[:3] + (int(255 * (1.0 - (y - haze_y) / 14.0)),)
         tall = 3 if r.random() < 0.4 else 2
         for dx in range(2):
             for dy in range(tall):
@@ -408,6 +410,8 @@ def near():
         for x in range(LW):
             if px[x, y][:3] != NEAR[:3]:
                 continue
+            if PAD + 576 <= x <= PAD + 608 and y < PAD + 268:
+                continue  # the chimney stack is brick, not roof slate
             row = (y - PAD) % 5
             stagger = ((y - PAD) // 5) % 2 * 4
             if row == 0 or (x + stagger) % 8 == 0:
@@ -611,7 +615,7 @@ def main():
     layers["far"] = far
     layers["mid"] = mid
     layers["windows_far_a"], layers["windows_far_b"] = windows(far_lit, 5, PAD + 236)
-    layers["windows_mid_a"], layers["windows_mid_b"] = windows(mid_lit, 6, PAD + 270)
+    layers["windows_mid_a"], layers["windows_mid_b"] = windows(mid_lit, 6, PAD + 254)
     layers["clock"] = clock(clock_at)
     layers["fog_far"] = fog(41, PAD + 258, 16, 170, hexc("6a3446"))
     layers["fog_near"] = fog(43, PAD + 300, 20, 175, hexc("54303e"))
