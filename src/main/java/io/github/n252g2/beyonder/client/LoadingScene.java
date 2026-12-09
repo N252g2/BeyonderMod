@@ -406,7 +406,7 @@ public final class LoadingScene {
         int ink = (Math.max(5, Math.round(235 * shown)) << 24) | 0x2A2018;
         int faded = (Math.max(5, Math.round(200 * shown)) << 24) | 0x4A3A2A;
         Component masthead = Component.translatable("screen.beyonder.loading.masthead").withStyle(Style.EMPTY.withFont(FONT));
-        text(g, masthead, 128.0F - font.width(masthead) * 0.85F / 2.0F, 7.0F, 0.85F, ink);
+        text(g, masthead, 128.0F - font.width(masthead) * 0.82F / 2.0F, 9.0F, 0.82F, ink);
         Component edition = Component.translatable("screen.beyonder.loading.edition").withStyle(Style.EMPTY.withFont(FONT_ITALIC));
         text(g, edition, 128.0F - font.width(edition) * 0.7F / 2.0F, 26.0F, 0.7F, faded);
         Component head = Component.translatable(TIPS[tip][0]).withStyle(Style.EMPTY.withFont(FONT));
