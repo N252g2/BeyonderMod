@@ -1,5 +1,6 @@
 package io.github.n252g2.beyonder.client;
 
+import io.github.n252g2.beyonder.client.menu.BeyonderMenuScreen;
 import io.github.n252g2.beyonder.client.vfx.VfxClient;
 import io.github.n252g2.beyonder.core.Appearance;
 import io.github.n252g2.beyonder.core.Background;
@@ -8,6 +9,7 @@ import io.github.n252g2.beyonder.core.Characters;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.TingenWeather;
 import io.github.n252g2.beyonder.net.CreateCharacterPayload;
+import io.github.n252g2.beyonder.social.Social;
 import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.ArrayList;
 import java.util.List;
@@ -260,7 +262,28 @@ final class VfxShots {
         int i = (t - start) / GAP;
         int k = (t - start) % GAP;
         if (i >= SHOTS.size()) {
-            if (k == 10) {
+            // the Tab menu's pages, with a Seer of Sequence 7 who founded a company
+            int after = t - start - SHOTS.size() * GAP;
+            int pages = 7;
+            if (after == 2) {
+                mc.options.hideGui = false;
+                server.execute(() -> {
+                    ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+                    command(server, "beyonder set @a seer 7");
+                    if (sp != null) {
+                        Social.companyCreate(sp, "NW", "The Night Watch");
+                    }
+                });
+            }
+            for (int p = 0; p < pages; p++) {
+                if (after == 6 + p * 20) {
+                    mc.setScreen(BeyonderMenuScreen.at(p));
+                }
+                if (after == 6 + p * 20 + 14) {
+                    Screenshot.grab(mc.gameDirectory, String.format("vfx_96_menu_%d.png", p), mc.getMainRenderTarget(), msg -> {});
+                }
+            }
+            if (after == 10 + pages * 20) {
                 LOG.info("vfx tour done; now the title screen");
                 mc.options.hideGui = false;
                 mc.level.disconnect();

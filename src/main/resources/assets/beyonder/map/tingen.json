@@ -1,0 +1,755 @@
+{
+ "width": 896,
+ "depth": 896,
+ "labels": [
+  {
+   "t": "Kingsway",
+   "x": 288,
+   "z": 303,
+   "a": 0,
+   "k": "avenue"
+  },
+  {
+   "t": "Kingsway",
+   "x": 607,
+   "z": 303,
+   "a": 0,
+   "k": "avenue"
+  },
+  {
+   "t": "Harvest Avenue",
+   "x": 288,
+   "z": 473,
+   "a": 0,
+   "k": "avenue"
+  },
+  {
+   "t": "Harvest Avenue",
+   "x": 607,
+   "z": 473,
+   "a": 0,
+   "k": "avenue"
+  },
+  {
+   "t": "Lindon Road",
+   "x": 238,
+   "z": 288,
+   "a": 90,
+   "k": "avenue"
+  },
+  {
+   "t": "Lindon Road",
+   "x": 238,
+   "z": 607,
+   "a": 90,
+   "k": "avenue"
+  },
+  {
+   "t": "Grand Avenue",
+   "x": 598,
+   "z": 351,
+   "a": 90,
+   "k": "avenue"
+  },
+  {
+   "t": "Grand Avenue",
+   "x": 598,
+   "z": 628,
+   "a": 90,
+   "k": "avenue"
+  },
+  {
+   "t": "Iron Cross Street",
+   "x": 718,
+   "z": 351,
+   "a": 90,
+   "k": "avenue"
+  },
+  {
+   "t": "Iron Cross Street",
+   "x": 718,
+   "z": 628,
+   "a": 90,
+   "k": "avenue"
+  },
+  {
+   "t": "Station Road",
+   "x": 548,
+   "z": 264,
+   "a": 90,
+   "k": "avenue"
+  },
+  {
+   "t": "Canal Street",
+   "x": 484,
+   "z": 250,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Canal Street",
+   "x": 673,
+   "z": 250,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Foundry Street",
+   "x": 663,
+   "z": 186,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Mill Street",
+   "x": 428,
+   "z": 186,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Kiln Street",
+   "x": 423,
+   "z": 173,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Thornhill Street",
+   "x": 180,
+   "z": 183,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Cutler Street",
+   "x": 180,
+   "z": 243,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Old Weir Road",
+   "x": 178,
+   "z": 212,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Daffodil Street",
+   "x": 259,
+   "z": 368,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Willow Street",
+   "x": 266,
+   "z": 423,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Weir Street",
+   "x": 270,
+   "z": 526,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Rose Street",
+   "x": 168,
+   "z": 438,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Hollow Street",
+   "x": 303,
+   "z": 443,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Khoy Bank Street",
+   "x": 358,
+   "z": 440,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Zouteland Street",
+   "x": 502,
+   "z": 343,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Red Moonlight Street",
+   "x": 504,
+   "z": 440,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Regent Street",
+   "x": 488,
+   "z": 532,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Bank Street",
+   "x": 543,
+   "z": 532,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Golden Street",
+   "x": 510,
+   "z": 530,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Coalyard Lane",
+   "x": 686,
+   "z": 360,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Tanner Street",
+   "x": 686,
+   "z": 413,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Lower Ward Street",
+   "x": 686,
+   "z": 523,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Mire Street",
+   "x": 663,
+   "z": 440,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Tussock Embankment",
+   "x": 288,
+   "z": 630,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Tussock Embankment",
+   "x": 607,
+   "z": 630,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Elm Street",
+   "x": 246,
+   "z": 718,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Elm Street",
+   "x": 480,
+   "z": 718,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Garden Row",
+   "x": 498,
+   "z": 702,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Chapel Street",
+   "x": 303,
+   "z": 702,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Kingsway",
+   "x": 224,
+   "z": 303,
+   "a": 0,
+   "k": "avenue"
+  },
+  {
+   "t": "Kingsway",
+   "x": 671,
+   "z": 303,
+   "a": 0,
+   "k": "avenue"
+  },
+  {
+   "t": "Harvest Avenue",
+   "x": 224,
+   "z": 473,
+   "a": 0,
+   "k": "avenue"
+  },
+  {
+   "t": "Harvest Avenue",
+   "x": 671,
+   "z": 473,
+   "a": 0,
+   "k": "avenue"
+  },
+  {
+   "t": "Lindon Road",
+   "x": 238,
+   "z": 224,
+   "a": 90,
+   "k": "avenue"
+  },
+  {
+   "t": "Lindon Road",
+   "x": 238,
+   "z": 671,
+   "a": 90,
+   "k": "avenue"
+  },
+  {
+   "t": "Grand Avenue",
+   "x": 598,
+   "z": 798,
+   "a": 90,
+   "k": "avenue"
+  },
+  {
+   "t": "Iron Cross Street",
+   "x": 718,
+   "z": 798,
+   "a": 90,
+   "k": "avenue"
+  },
+  {
+   "t": "Boundary Road",
+   "x": 224,
+   "z": 122,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Boundary Road",
+   "x": 671,
+   "z": 122,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Boundary Road",
+   "x": 224,
+   "z": 773,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Boundary Road",
+   "x": 671,
+   "z": 773,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Boundary Road",
+   "x": 122,
+   "z": 224,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Boundary Road",
+   "x": 122,
+   "z": 671,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Boundary Road",
+   "x": 773,
+   "z": 224,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Boundary Road",
+   "x": 773,
+   "z": 671,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Thornhill Street",
+   "x": 65,
+   "z": 183,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Cutler Street",
+   "x": 65,
+   "z": 243,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Daffodil Street",
+   "x": 65,
+   "z": 368,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Willow Street",
+   "x": 65,
+   "z": 423,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Weir Street",
+   "x": 65,
+   "z": 526,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Tussock Embankment",
+   "x": 224,
+   "z": 630,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Tussock Embankment",
+   "x": 671,
+   "z": 630,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Elm Street",
+   "x": 65,
+   "z": 718,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Canal Street",
+   "x": 830,
+   "z": 250,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Coalyard Lane",
+   "x": 830,
+   "z": 360,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Tanner Street",
+   "x": 830,
+   "z": 413,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Lower Ward Street",
+   "x": 830,
+   "z": 523,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Chapel Street",
+   "x": 303,
+   "z": 830,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Garden Row",
+   "x": 498,
+   "z": 830,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Brickfield Lane",
+   "x": 224,
+   "z": 58,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Brickfield Lane",
+   "x": 671,
+   "z": 58,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Westbrook Road",
+   "x": 58,
+   "z": 194,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Westbrook Road",
+   "x": 58,
+   "z": 584,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Wharf Road",
+   "x": 835,
+   "z": 194,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Wharf Road",
+   "x": 835,
+   "z": 584,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Southwick Road",
+   "x": 282,
+   "z": 835,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Southwick Road",
+   "x": 613,
+   "z": 835,
+   "a": 0,
+   "k": "street"
+  },
+  {
+   "t": "Kiln Street",
+   "x": 470,
+   "z": 60,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Clay Street",
+   "x": 640,
+   "z": 60,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Northgate Street",
+   "x": 170,
+   "z": 60,
+   "a": 90,
+   "k": "street"
+  },
+  {
+   "t": "Khoy",
+   "x": 397,
+   "z": 353,
+   "a": 77,
+   "k": "river"
+  },
+  {
+   "t": "Tussock",
+   "x": 447,
+   "z": 593,
+   "a": 12,
+   "k": "river"
+  },
+  {
+   "t": "Tingen Canal",
+   "x": 573,
+   "z": 274,
+   "a": 0,
+   "k": "river"
+  },
+  {
+   "t": "West Borough",
+   "x": 278,
+   "z": 458,
+   "a": 0,
+   "k": "district"
+  },
+  {
+   "t": "Golden Indus",
+   "x": 508,
+   "z": 548,
+   "a": 0,
+   "k": "district"
+  },
+  {
+   "t": "East Borough",
+   "x": 688,
+   "z": 428,
+   "a": 0,
+   "k": "district"
+  },
+  {
+   "t": "Northside",
+   "x": 558,
+   "z": 188,
+   "a": 0,
+   "k": "district"
+  },
+  {
+   "t": "South Bank",
+   "x": 458,
+   "z": 668,
+   "a": 0,
+   "k": "district"
+  },
+  {
+   "t": "The Villas",
+   "x": 278,
+   "z": 728,
+   "a": 0,
+   "k": "district"
+  },
+  {
+   "t": "Saint Selena's Cathedral",
+   "x": 509,
+   "z": 398,
+   "a": 0,
+   "k": "place"
+  },
+  {
+   "t": "City Hall",
+   "x": 569,
+   "z": 398,
+   "a": 0,
+   "k": "place"
+  },
+  {
+   "t": "Tingen Station",
+   "x": 548,
+   "z": 228,
+   "a": 0,
+   "k": "place"
+  },
+  {
+   "t": "Khoy University",
+   "x": 347,
+   "z": 172,
+   "a": 0,
+   "k": "place"
+  },
+  {
+   "t": "Market",
+   "x": 632,
+   "z": 359,
+   "a": 0,
+   "k": "place"
+  },
+  {
+   "t": "Raphael Cemetery",
+   "x": 658,
+   "z": 634,
+   "a": 0,
+   "k": "place"
+  },
+  {
+   "t": "The Gardens",
+   "x": 400,
+   "z": 634,
+   "a": 0,
+   "k": "place"
+  },
+  {
+   "t": "Opera House",
+   "x": 455,
+   "z": 480,
+   "a": 0,
+   "k": "place"
+  },
+  {
+   "t": "Tingen University",
+   "x": 181,
+   "z": 634,
+   "a": 0,
+   "k": "place"
+  },
+  {
+   "t": "The Docks",
+   "x": 688,
+   "z": 558,
+   "a": 0,
+   "k": "place"
+  },
+  {
+   "t": "Ironworks",
+   "x": 698,
+   "z": 253,
+   "a": 0,
+   "k": "place"
+  },
+  {
+   "t": "Brickfields",
+   "x": 555,
+   "z": 122,
+   "a": 0,
+   "k": "place"
+  },
+  {
+   "t": "Westbrook",
+   "x": 90,
+   "z": 422,
+   "a": 0,
+   "k": "place"
+  },
+  {
+   "t": "East Wharf",
+   "x": 808,
+   "z": 301,
+   "a": 0,
+   "k": "place"
+  },
+  {
+   "t": "Asylum",
+   "x": 60,
+   "z": 778,
+   "a": 0,
+   "k": "place"
+  },
+  {
+   "t": "Gaol",
+   "x": 835,
+   "z": 772,
+   "a": 0,
+   "k": "place"
+  },
+  {
+   "t": "Blackthorn Security",
+   "x": 536,
+   "z": 340,
+   "a": 0,
+   "k": "place"
+  }
+ ]
+}

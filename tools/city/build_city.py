@@ -278,6 +278,7 @@ def main():
     g.weirs = "--small" in sys.argv          # the outer ring carries the rivers on, so no weirs here
     g.base()
     plan(g)
+    inner_rivers = [(r.name, r.line) for r in g.rivers]
     g.paint_streets()
     marks = {}
     SP.place_all(g, cv, rng, marks)          # landmarks reserve and build their own ground first
@@ -294,9 +295,11 @@ def main():
                    "shed": (500, s + 1, 34, 90), "market_view": (504, s + 26, 262, 180),
                    "docks_view": (568, s + 12, 505, 180)}.items():
         marks.setdefault(k, val)
+    off = 0
     if "--small" not in sys.argv:
         import ring
         cv, g, marks = ring.wrap(cv, g, marks, rng, PROFILES)
+        off = ring.OFF
     import fixups
     removed, steps = fixups.doors(cv)
     print(f"doors: {removed} bricked up, {steps} given a step")
@@ -316,6 +319,8 @@ def main():
         print("UNKNOWN BLOCKS:", bad)
     os.makedirs(OUT, exist_ok=True)
     preview.topdown(cv, os.path.join(OUT, "map.png"), 2)
+    import map_plan
+    map_plan.render(cv, g, marks, inner_rivers, off)
     if "--preview-only" not in sys.argv:
         n = export.write(cv, BIN, marks)
         print(f"wrote {BIN} ({n / 1e6:.1f} MB), {len(cv.signs)} signs, marks {list(marks)}")

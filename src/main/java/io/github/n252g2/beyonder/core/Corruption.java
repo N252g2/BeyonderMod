@@ -109,6 +109,11 @@ public final class Corruption {
         return rank >= TOP_RANK ? -1.0F : RANKS[rank];
     }
 
+    /** The gift a rank leaves (rank 0: none yet). */
+    public static Component gift(int rank) {
+        return Component.translatable(GIFT_KEYS.get(Math.max(0, Math.min(rank, GIFT_KEYS.size() - 1))));
+    }
+
     public static Component rankName(int rank) {
         return Component.translatable(RANK_KEYS.get(Math.max(0, Math.min(TOP_RANK, rank))));
     }

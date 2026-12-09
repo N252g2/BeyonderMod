@@ -2,6 +2,7 @@ package io.github.n252g2.beyonder.server.city;
 
 import com.mojang.logging.LogUtils;
 import io.github.n252g2.beyonder.Beyonder;
+import io.github.n252g2.beyonder.net.CityInfoPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -106,6 +107,30 @@ public final class CityBuilder extends SavedData {
         return tag;
     }
 
+    /** The city's place for the map, or null when none has been started in this world. */
+    public CityInfoPayload info() {
+        return phase == 0 && !built ? null : new CityInfoPayload(city, ox, oz, oy);
+    }
+
+    /** Tells a player (or everyone, if null) where the city is, for the Tab menu's map. */
+    public static void sendInfo(MinecraftServer server, net.minecraft.server.level.ServerPlayer to) {
+        var info = get(server).info();
+        if (info == null) {
+            return;
+        }
+        if (to != null) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(to, info);
+        } else {
+            net.neoforged.neoforge.network.PacketDistributor.sendToAllPlayers(info);
+        }
+    }
+
+    public static void onLogin(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) {
+            sendInfo(p.server, p);
+        }
+    }
+
     /** Start (or restart) building with the city's centre at (cx, cz) and its streets at y = streetY. */
     public void start(MinecraftServer server, String name, int cx, int streetY, int cz) throws java.io.IOException {
         CityData c = CityData.load(server, name);
@@ -121,6 +146,7 @@ public final class CityBuilder extends SavedData {
         placed = 0;
         dataChunk = -1;
         setDirty();
+        sendInfo(server, null);
     }
 
     public Component status(MinecraftServer server) {

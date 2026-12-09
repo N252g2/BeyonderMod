@@ -33,6 +33,7 @@ public final class BeyonderServerEvents {
         NeoForge.EVENT_BUS.addListener(CityBuilder::onSpawnCheck);
         NeoForge.EVENT_BUS.addListener(CityBuilder::onServerStarted);
         NeoForge.EVENT_BUS.addListener(CityBuilder::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(CityBuilder::onLogin);
         NeoForge.EVENT_BUS.addListener(BeyonderServerEvents::onNameFormat);
         NeoForge.EVENT_BUS.addListener(BeyonderServerEvents::onTabListName);
         NeoForge.EVENT_BUS.addListener(BeyonderServerEvents::onIncomingDamage);

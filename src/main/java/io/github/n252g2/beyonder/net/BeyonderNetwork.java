@@ -8,6 +8,7 @@ import io.github.n252g2.beyonder.core.Characters;
 import io.github.n252g2.beyonder.core.Equipment;
 import io.github.n252g2.beyonder.core.EquipmentRules;
 import io.github.n252g2.beyonder.item.RevolverItem;
+import io.github.n252g2.beyonder.social.Social;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -20,6 +21,16 @@ public final class BeyonderNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToClient(BeyonderSyncPayload.TYPE, BeyonderSyncPayload.STREAM_CODEC,
+                (payload, context) -> ClientInbox.accept(payload));
+        registrar.playToClient(SocialSnapshotPayload.TYPE, SocialSnapshotPayload.STREAM_CODEC,
+                (payload, context) -> ClientInbox.accept(payload));
+        registrar.playToServer(SocialActionPayload.TYPE, SocialActionPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        Social.act(player, payload);
+                    }
+                }));
+        registrar.playToClient(CityInfoPayload.TYPE, CityInfoPayload.STREAM_CODEC,
                 (payload, context) -> ClientInbox.accept(payload));
         registrar.playToClient(SpiritMarkerPayload.TYPE, SpiritMarkerPayload.STREAM_CODEC,
                 (payload, context) -> ClientInbox.accept(payload));

@@ -24,7 +24,7 @@ def main():
     tiles = []
     for (index, name), frames in sorted(effects.items()):
         imgs = []
-        whole = name.startswith(("title", "loading", "menus"))
+        whole = name.startswith(("title", "loading", "menu"))
         for f in sorted(frames):
             im = Image.open(f).convert("RGB")
             w, h = im.size

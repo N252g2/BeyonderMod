@@ -4,7 +4,10 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.n252g2.beyonder.Beyonder;
 import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -12,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 
 /**
  * Beyonder's look for Minecraft's own menus and settings screens (and other mods' screens made of the
@@ -69,6 +73,30 @@ public final class MenuTheme {
             return title;
         }
         return title.copy().withStyle(Style.EMPTY.withFont(TITLE_FONT).withColor(BRASS_TITLE));
+    }
+
+    /**
+     * Some screens letter their title from a constant rather than their own (Options does), so after a
+     * screen is laid out its title line is found among its widgets and given the brass lettering too,
+     * widened and kept centred.
+     */
+    public static void onScreenInit(ScreenEvent.Init.Post event) {
+        Screen screen = event.getScreen();
+        Component title = screen.getTitle();
+        if (!enabled() || title == null || !TITLE_FONT.equals(title.getStyle().getFont())) {
+            return;
+        }
+        String text = title.getString();
+        for (GuiEventListener child : screen.children()) {
+            if (child instanceof StringWidget w && w.getMessage().getString().equals(text)
+                    && w.getMessage().getStyle().getFont().equals(Style.DEFAULT_FONT)) {
+                int centre = w.getX() + w.getWidth() / 2;
+                int width = Minecraft.getInstance().font.width(title);
+                w.setMessage(title);
+                w.setWidth(width);
+                w.setX(centre - width / 2);
+            }
+        }
     }
 
     /**

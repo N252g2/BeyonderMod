@@ -54,6 +54,10 @@ public final class ClientConfig {
             .comment("Beyonder's own title screen (a night over Tingen under the red moon) in place of Minecraft's.")
             .define("beyonderTitleScreen", true);
 
+    public static final ModConfigSpec.BooleanValue TAB_MENU = BUILDER
+            .comment("Tab opens Beyonder's menu (skill tree, map, friends, party, company, players, guide) instead of showing the player list.")
+            .define("beyonderTabMenu", true);
+
     public static final ModConfigSpec.BooleanValue MENU_THEME = BUILDER
             .comment("Beyonder's ink-and-brass lettering and the painted Tingen night behind Minecraft's own menus and settings screens. (The buttons' frames come with the mod's resources.)")
             .define("beyonderMenus", true);

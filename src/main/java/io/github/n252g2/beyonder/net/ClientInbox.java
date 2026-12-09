@@ -20,7 +20,41 @@ public final class ClientInbox {
     private static final Queue<PlayerAnimPayload> ANIMS = new ConcurrentLinkedQueue<>();
     private static final Queue<VfxPayload> EFFECTS = new ConcurrentLinkedQueue<>();
 
+    private static volatile SocialSnapshotPayload social = SocialSnapshotPayload.empty();
+    private static volatile int socialVersion;
+    private static volatile CityInfoPayload city;
+
     private ClientInbox() {}
+
+    public static void accept(SocialSnapshotPayload payload) {
+        social = payload;
+        socialVersion++;
+    }
+
+    /** What the server last said about this player's friends, party, company and who is online. */
+    public static SocialSnapshotPayload social() {
+        return social;
+    }
+
+    /** Goes up with every new social snapshot (pages rebuild their buttons when it changes). */
+    public static int socialVersion() {
+        return socialVersion;
+    }
+
+    public static void accept(CityInfoPayload payload) {
+        city = payload;
+    }
+
+    /** Where this server's city stands, or null if it has none (or hasn't said). */
+    public static CityInfoPayload city() {
+        return city;
+    }
+
+    /** Forgets what one server said before joining another. */
+    public static void resetWorld() {
+        social = SocialSnapshotPayload.empty();
+        city = null;
+    }
 
     public static void accept(BeyonderSyncPayload payload) {
         BEYONDERS.put(payload.entityId(), payload);
@@ -107,5 +141,6 @@ public final class ClientInbox {
         EQUIP.clear();
         ANIMS.clear();
         characterVersion++;
+        resetWorld();
     }
 }

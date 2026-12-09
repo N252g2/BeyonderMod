@@ -1,0 +1,222 @@
+package io.github.n252g2.beyonder.client.menu;
+
+import io.github.n252g2.beyonder.core.Abilities;
+import io.github.n252g2.beyonder.core.Ability;
+import io.github.n252g2.beyonder.core.Corruption;
+import io.github.n252g2.beyonder.core.Pathway;
+import io.github.n252g2.beyonder.net.BeyonderSyncPayload;
+import io.github.n252g2.beyonder.net.CharacterSyncPayload;
+import io.github.n252g2.beyonder.net.ClientInbox;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+
+/**
+ * The skill tree: your pathway as a ladder of its ten Sequences, from 9 at the foot to 0 at the top.
+ * Those behind you are filled in brass, your own glows in the pathway's colour with how far its potion
+ * is digested, the ones ahead are outlined (or dim where the game doesn't reach yet). Pick one to see its
+ * powers (with their Spirituality cost and cooldown) and, for your own, how to act it out. Above: your
+ * Spirituality, loss of control and trial life; below: the corruption track and its gifts, once you
+ * have any. Mortals see the 22 pathways and how to begin.
+ */
+public final class CharacterPage extends MenuPage {
+    private static int selected = -1;
+    private final List<int[]> nodes = new ArrayList<>(); // sequence, y
+
+    @Override
+    public Component title() {
+        return Component.translatable("screen.beyonder.menu.character");
+    }
+
+    private BeyonderSyncPayload me() {
+        return mc.player == null ? null : ClientInbox.get(mc.player.getId());
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        BeyonderSyncPayload me = me();
+        Pathway pathway = me == null ? Pathway.NONE : Pathway.byId(me.pathway());
+        int top = y + 2;
+        CharacterSyncPayload character = mc.player == null ? null : ClientInbox.character(mc.player.getId());
+        if (character != null && character.created()) {
+            MenuStyle.heading(g, Component.literal(character.name()), x, top);
+            MenuStyle.text(g, Component.translatable("background.beyonder." + character.background()), x + 4
+                    + font().width(MenuStyle.title(Component.literal(character.name()))) + 6, top + 2, MenuStyle.FADED);
+        }
+        if (me == null || pathway == Pathway.NONE || me.sequence() >= Pathway.MORTAL) {
+            mortal(g, top + 18);
+            return;
+        }
+        int cur = me.sequence();
+        if (selected < 0 || selected > 9) {
+            selected = cur;
+        }
+        // the readouts along the top
+        int ry = top + 16;
+        MenuStyle.text(g, Component.translatable("screen.beyonder.menu.spirituality"), x, ry, MenuStyle.FADED);
+        MenuStyle.bar(g, x + 70, ry + 1, 80, 5, me.maxSpirituality() <= 0 ? 0 : me.spirituality() / me.maxSpirituality(), 0xFF6A8CD8);
+        MenuStyle.text(g, Math.round(me.spirituality()) + " / " + Math.round(me.maxSpirituality()), x + 156, ry, MenuStyle.PARCHMENT);
+        MenuStyle.text(g, Component.translatable("screen.beyonder.menu.control"), x + 220, ry, MenuStyle.FADED);
+        MenuStyle.bar(g, x + 300, ry + 1, 60, 5, me.lossOfControl() / 100.0F, 0xFFB03838);
+        Component lives = Component.translatable(me.corrupted() ? "screen.beyonder.menu.monster" : "screen.beyonder.menu.trial_lives", me.trialLives());
+        MenuStyle.text(g, lives, x + w - font().width(lives), ry, me.corrupted() ? MenuStyle.RED : MenuStyle.PARCHMENT);
+
+        ladder(g, pathway, cur, me.digestion(), top + 32, mouseX, mouseY);
+        details(g, pathway, cur, me, x + 170, top + 32, w - 170);
+    }
+
+    static net.minecraft.client.gui.Font font() {
+        return MenuStyle.font();
+    }
+
+    private void ladder(GuiGraphics g, Pathway p, int cur, float digestion, int top, int mouseX, int mouseY) {
+        nodes.clear();
+        int bottom = y + h - 10;
+        float step = Math.max(14.0F, (bottom - top - 8) / 9.0F);
+        int nx = x + 10;
+        int colour = 0xFF000000 | p.color();
+        long t = net.minecraft.Util.getMillis();
+        for (int s = 9; s >= 0; s--) {
+            int ny = Math.round(bottom - (9 - s) * step);
+            nodes.add(new int[] {s, ny});
+            if (s > 0) { // the line up to the next Sequence
+                int upper = Math.round(bottom - (9 - s + 1) * step);
+                g.fill(nx, upper + 4, nx + 1, ny - 4, s > cur ? MenuStyle.BRASS : 0x503A2C1C);
+            }
+            boolean reached = s >= cur, mine = s == cur, inGame = s >= p.lowestImplemented();
+            boolean hover = mouseX >= x && mouseX < x + 160 && Math.abs(mouseY - ny) <= step / 2;
+            if (s == selected || hover) {
+                g.fill(x, ny - 6, x + 160, ny + 7, s == selected ? 0x50402A1C : 0x28402A1C);
+            }
+            if (mine) {
+                float pulse = 0.5F + 0.5F * Mth.sin(t / 300.0F);
+                MenuStyle.diamond(g, nx, ny, 6, (Math.round(60 + 80 * pulse) << 24) | (p.color() & 0xFFFFFF));
+                MenuStyle.diamond(g, nx, ny, 4, colour);
+            } else if (reached) {
+                MenuStyle.diamond(g, nx, ny, 4, MenuStyle.BRASS_HI);
+            } else {
+                MenuStyle.diamond(g, nx, ny, 4, inGame ? MenuStyle.BRASS : 0xFF3A2C1C);
+                MenuStyle.diamond(g, nx, ny, 2, 0xFF120D16);
+            }
+            Component name = p.sequenceName(s);
+            int textColour = mine ? (0xFF000000 | p.color()) : reached ? MenuStyle.PARCHMENT : inGame ? 0xFFB8A888 : 0xFF5A5048;
+            g.drawString(font(), MenuStyle.menu(Component.literal(s + "  ").append(name)), nx + 12, ny - 4, textColour, false);
+            if (mine) {
+                MenuStyle.bar(g, nx + 12, ny + 6, 120, 2, digestion / 100.0F, colour);
+            }
+        }
+    }
+
+    private void details(GuiGraphics g, Pathway p, int cur, BeyonderSyncPayload me, int dx, int dy, int dw) {
+        MenuStyle.inset(g, dx - 6, dy - 4, dw + 6, y + h - dy + 2);
+        int s = selected;
+        MenuStyle.heading(g, p.sequenceName(s), dx, dy);
+        Component status;
+        int statusColour = MenuStyle.FADED;
+        if (s == cur) {
+            status = Component.translatable("screen.beyonder.menu.seq.current", s, Math.round(me.digestion()));
+            statusColour = 0xFF000000 | p.color();
+        } else if (s > cur) {
+            status = Component.translatable("screen.beyonder.menu.seq.reached", s);
+        } else if (s < p.lowestImplemented()) {
+            status = Component.translatable("screen.beyonder.menu.seq.unwritten", s);
+        } else {
+            status = Component.translatable(s == cur - 1 ? "screen.beyonder.menu.seq.next" : "screen.beyonder.menu.seq.ahead", s);
+        }
+        MenuStyle.text(g, status, dx, dy + 14, statusColour);
+        int ly = dy + 30;
+        MenuStyle.text(g, Component.translatable("screen.beyonder.menu.powers"), dx, ly, MenuStyle.BRASS_HI);
+        ly += 12;
+        boolean any = false;
+        for (Ability a : Abilities.all()) {
+            if (a.pathway() != p || a.sequence() != s) {
+                continue;
+            }
+            any = true;
+            MenuStyle.diamond(g, dx + 3, ly + 3, 2, s >= cur ? MenuStyle.BRASS_HI : MenuStyle.BRASS);
+            MenuStyle.text(g, a.displayName(), dx + 10, ly, s >= cur ? MenuStyle.PARCHMENT : 0xFFB8A888);
+            Component cost = Component.translatable("screen.beyonder.menu.cost", Math.round(a.cost()), Math.round(a.cooldownTicks() / 20.0F));
+            MenuStyle.text(g, cost, dx + dw - 6 - font().width(cost), ly, MenuStyle.FADED);
+            ly += 11;
+        }
+        if (!any) {
+            MenuStyle.text(g, Component.translatable(s < p.lowestImplemented() ? "screen.beyonder.menu.powers.unwritten"
+                    : "screen.beyonder.menu.powers.none"), dx + 10, ly, MenuStyle.FADED);
+            ly += 11;
+        }
+        if (s == cur) {
+            Component hint = p.actingHint(s);
+            if (!hint.getString().isEmpty()) {
+                ly += 6;
+                MenuStyle.text(g, Component.translatable("screen.beyonder.menu.acting"), dx, ly, MenuStyle.BRASS_HI);
+                ly = MenuStyle.paragraph(g, hint, dx, ly + 12, dw - 12, MenuStyle.PARCHMENT);
+            }
+        }
+        if (me.corruption() > 0.0F || me.corrupted()) {
+            corruption(g, me, dx, Math.max(ly + 10, y + h - 64), dw);
+        }
+    }
+
+    private void corruption(GuiGraphics g, BeyonderSyncPayload me, int dx, int cy, int dw) {
+        int rank = Corruption.rank(me.corruption());
+        MenuStyle.text(g, Component.translatable("screen.beyonder.menu.corruption", Corruption.rankName(rank), Math.round(me.corruption())),
+                dx, cy, 0xFFC05050);
+        int next = Math.round(Corruption.nextRankAt(rank));
+        int px = dx;
+        for (int r = 1; r <= Corruption.TOP_RANK; r++) {
+            MenuStyle.diamond(g, px + 4, cy + 17, 4, r <= rank ? 0xFFB03030 : 0xFF3A1C1C);
+            px += 14;
+        }
+        if (next > 0) {
+            MenuStyle.text(g, Component.translatable("screen.beyonder.menu.corruption.next", next), px + 4, cy + 13, MenuStyle.FADED);
+        }
+        int gy = cy + 28;
+        for (int r = 1; r <= rank && gy < y + h - 8; r++) {
+            MenuStyle.text(g, Component.literal("• ").append(Corruption.gift(r)), dx, gy, 0xFFD8A0A0);
+            gy += 10;
+        }
+    }
+
+    private void mortal(GuiGraphics g, int top) {
+        int ly = MenuStyle.paragraph(g, Component.translatable("screen.beyonder.menu.mortal"), x, top, w, MenuStyle.PARCHMENT) + 8;
+        MenuStyle.text(g, Component.translatable("screen.beyonder.menu.pathways"), x, ly, MenuStyle.BRASS_HI);
+        ly += 14;
+        int col = 0, colW = w / 3;
+        for (Pathway p : Pathway.values()) {
+            if (p == Pathway.NONE) {
+                continue;
+            }
+            int cx = x + col * colW;
+            MenuStyle.diamond(g, cx + 3, ly + 3, 2, 0xFF000000 | p.color());
+            MenuStyle.text(g, p.displayName(), cx + 10, ly, p.playable() ? MenuStyle.PARCHMENT : MenuStyle.FADED);
+            col++;
+            if (col == 3) {
+                col = 0;
+                ly += 11;
+            }
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        if (mx < x || mx > x + 160) {
+            return false;
+        }
+        int best = -1;
+        double bestD = 9;
+        for (int[] n : nodes) {
+            double d = Math.abs(my - n[1]);
+            if (d < bestD) {
+                bestD = d;
+                best = n[0];
+            }
+        }
+        if (best >= 0) {
+            selected = best;
+            return true;
+        }
+        return false;
+    }
+}
