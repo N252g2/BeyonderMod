@@ -11,8 +11,8 @@ import java.util.Random;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
@@ -96,7 +96,7 @@ public final class LoadingScene {
                 || screen instanceof GenericMessageScreen) && ClientConfig.bool(ClientConfig.LOADING_SCREEN, true);
     }
 
-    /** Draws the scene in place of the loading screen (its own buttons are drawn on top). */
+    /** Draws the scene in place of the loading screen (its buttons are drawn on top). */
     static void onRender(ScreenEvent.Render.Pre event) {
         Screen screen = event.getScreen();
         if (!handles(screen)) {
@@ -106,8 +106,9 @@ public final class LoadingScene {
         GuiGraphics g = event.getGuiGraphics();
         render(g, screen);
         for (GuiEventListener child : screen.children()) {
-            if (child instanceof Renderable r) {
-                r.render(g, event.getMouseX(), event.getMouseY(), event.getPartialTick());
+            // only buttons: the screen's own text (a boxed message on some screens) is what the status shows
+            if (child instanceof AbstractButton b) {
+                b.render(g, event.getMouseX(), event.getMouseY(), event.getPartialTick());
             }
         }
     }
@@ -333,8 +334,8 @@ public final class LoadingScene {
             s[1] += dt * Mth.sin(t * 1.4F + s[4]) * 3.0F;
             float size = 6.0F + life * 30.0F;
             // dark coal smoke, lit red by the moon as it thins
-            float r = Mth.lerp(life, 0.16F, 0.34F), gr = Mth.lerp(life, 0.13F, 0.17F), b = Mth.lerp(life, 0.17F, 0.24F);
-            puff(g, s[0], s[1], size, r, gr, b, 0.62F * (1.0F - life) * Math.min(1.0F, s[2] * 6.0F));
+            float r = Mth.lerp(life, 0.34F, 0.56F), gr = Mth.lerp(life, 0.29F, 0.34F), b = Mth.lerp(life, 0.36F, 0.43F);
+            puff(g, s[0], s[1], size, r, gr, b, 0.7F * (1.0F - life) * Math.min(1.0F, s[2] * 6.0F));
         }
         g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         g.pose().pushPose();
@@ -388,7 +389,7 @@ public final class LoadingScene {
             return;
         }
         var font = Minecraft.getInstance().font;
-        float cw = Math.min(236.0F, width * 0.42F), k = cw / 256.0F;
+        float cw = Math.min(196.0F, width * 0.33F), k = cw / 256.0F;
         float ch = 120.0F * k;
         float x = 14.0F - (1.0F - in) * 30.0F, y = height - ch - 12.0F + out * 20.0F;
         g.pose().pushPose();
@@ -413,15 +414,15 @@ public final class LoadingScene {
         text(g, head, 128.0F - font.width(head) * hs / 2.0F, 38.0F, hs, ink);
         g.fill(100, 52, 156, 53, ink);
         Component body = Component.translatable(TIPS[tip][1]).withStyle(Style.EMPTY.withFont(FONT_ITALIC));
-        float bs = 0.92F;
-        float line = 59.0F;
+        float bs = 1.06F;
+        float line = 60.0F;
         for (FormattedCharSequence l : font.split(body, Math.round(228.0F / bs))) {
             g.pose().pushPose();
             g.pose().translate(14.0F, line, 0.0F);
             g.pose().scale(bs, bs, 1.0F);
             g.drawString(font, l, 0, 0, ink, false);
             g.pose().popPose();
-            line += 11.5F;
+            line += 12.5F;
         }
         g.pose().popPose();
     }
