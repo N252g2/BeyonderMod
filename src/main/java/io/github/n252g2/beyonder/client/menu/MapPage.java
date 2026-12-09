@@ -38,15 +38,24 @@ public final class MapPage extends MenuPage {
 
     @Override
     public void init() {
-        int bx = x + w - 196;
-        screen.button(Component.translatable("screen.beyonder.menu.map.centre"), bx, y + h - 18, 60, () -> follow = true);
-        screen.button(Component.literal("−"), bx + 64, y + h - 18, 20, () -> zoomBy(1 / 1.5F, x + w / 2.0, y + h / 2.0));
-        screen.button(Component.literal("+"), bx + 88, y + h - 18, 20, () -> zoomBy(1.5F, x + w / 2.0, y + h / 2.0));
-        screen.button(Component.translatable(labels ? "screen.beyonder.menu.map.names_on" : "screen.beyonder.menu.map.names_off"),
-                bx + 112, y + h - 18, 84, () -> {
-                    labels = !labels;
-                    screen.rebuild();
-                });
+        Font font = MenuStyle.font();
+        Component centre = Component.translatable("screen.beyonder.menu.map.centre");
+        Component names = Component.translatable(labels ? "screen.beyonder.menu.map.names_on" : "screen.beyonder.menu.map.names_off");
+        int namesW = Math.max(font.width(MenuStyle.menu(Component.translatable("screen.beyonder.menu.map.names_on"))),
+                font.width(MenuStyle.menu(Component.translatable("screen.beyonder.menu.map.names_off")))) + 16;
+        int centreW = font.width(MenuStyle.menu(centre)) + 16;
+        int by = y + h - 18;
+        int bx = x + w - namesW;
+        screen.button(names, bx, by, namesW, () -> {
+            labels = !labels;
+            screen.rebuild();
+        });
+        bx -= 4 + 18;
+        screen.button(Component.literal("+"), bx, by, 18, () -> zoomBy(1.5F, x + w / 2.0, y + (h - 22) / 2.0));
+        bx -= 2 + 18;
+        screen.button(Component.literal("−"), bx, by, 18, () -> zoomBy(1 / 1.5F, x + w / 2.0, y + (h - 22) / 2.0));
+        bx -= 4 + centreW;
+        screen.button(centre, bx, by, centreW, () -> follow = true);
     }
 
     private void zoomBy(float f, double mx, double my) {
@@ -56,7 +65,7 @@ public final class MapPage extends MenuPage {
         double wx = cx + (mx - (x + w / 2.0)) / before, wz = cz + (my - (y + (h - 22) / 2.0)) / before;
         cx = wx - (mx - (x + w / 2.0)) / zoom;
         cz = wz - (my - (y + (h - 22) / 2.0)) / zoom;
-        if (f != 1.0F && (mx != x + w / 2.0 || my != y + h / 2.0)) {
+        if (f != 1.0F && (mx != x + w / 2.0 || my != y + (h - 22) / 2.0)) {
             follow = false;
         }
     }
@@ -117,8 +126,14 @@ public final class MapPage extends MenuPage {
             String at = wx + ", " + wz;
             g.drawString(font, at, x + w - 6 - font.width(at), y + mh - 12, MenuStyle.PARCHMENT, true);
         }
-        if (plan == null && city == null) {
-            MenuStyle.text(g, Component.translatable("screen.beyonder.menu.map.no_city"), x + 4, y + h - 14, MenuStyle.FADED);
+        if (plan == null && city == null) { // a note in the top corner of the map
+            var lines = font.split(Component.translatable("screen.beyonder.menu.map.no_city"), Math.min(220, w - 40));
+            g.fill(x + 4, y + 4, x + 12 + lines.stream().mapToInt(font::width).max().orElse(0), y + 8 + lines.size() * 10, 0xB0120D16);
+            int ny = y + 7;
+            for (var line : lines) {
+                g.drawString(font, line, x + 8, ny, MenuStyle.PARCHMENT, false);
+                ny += 10;
+            }
         }
     }
 

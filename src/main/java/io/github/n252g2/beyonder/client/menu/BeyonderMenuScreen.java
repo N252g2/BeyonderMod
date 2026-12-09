@@ -31,7 +31,7 @@ public final class BeyonderMenuScreen extends Screen {
     private static int current;
     private final List<MenuPage> pages = List.of(new CharacterPage(), new MapPage(), new FriendsPage(), new PartyPage(),
             new CompanyPage(), new PlayersPage(), new GuidePage());
-    private int px, py, pw, ph;
+    private int px, py, pw, ph, rail = 100;
     private int ticks, seenSocial = -1;
 
     public BeyonderMenuScreen() {
@@ -113,7 +113,13 @@ public final class BeyonderMenuScreen extends Screen {
         ph = Math.min(height - 16, 350);
         px = (width - pw) / 2;
         py = (height - ph) / 2;
-        int rail = 100;
+        // the rail is as wide as its longest name needs (narrower on small screens, so the page gets the room)
+        int widest = font.width(MenuStyle.title(Component.translatable("screen.beyonder.menu.title"))) + 16;
+        for (MenuPage p : pages) {
+            widest = Math.max(widest, font.width(MenuStyle.menu(p.title())) + 26);
+        }
+        widest = Math.max(widest, font.width(MenuStyle.menu(Component.translatable("menu.options"))) + 26);
+        rail = Math.max(72, Math.min(100, widest));
         for (int i = 0; i < pages.size(); i++) {
             int index = i;
             add(new RailButton(px + 8, py + 34 + i * 19, rail - 10, pages.get(i).title(), i == current, () -> select(index)));
@@ -146,10 +152,10 @@ public final class BeyonderMenuScreen extends Screen {
         MenuStyle.panel(g, px, py, pw, ph);
         // the title over the rail, and the page's over the page
         g.drawString(font, MenuStyle.title(Component.translatable("screen.beyonder.menu.title")), px + 12, py + 11, MenuStyle.BRASS_HI, true);
-        g.fill(px + 100, py + 8, px + 101, py + ph - 8, 0x805A4428);
+        g.fill(px + rail, py + 8, px + rail + 1, py + ph - 8, 0x805A4428);
         MenuPage page = page();
-        g.drawString(font, MenuStyle.title(page.title()), px + 108, py + 11, MenuStyle.PARCHMENT, true);
-        MenuStyle.rule(g, px + 108, py + 24, pw - 116);
+        g.drawString(font, MenuStyle.title(page.title()), px + rail + 8, py + 11, MenuStyle.PARCHMENT, true);
+        MenuStyle.rule(g, px + rail + 8, py + 24, pw - rail - 16);
         Component hint = Component.translatable("screen.beyonder.menu.close_hint", minecraft.options.keyPlayerList.getTranslatedKeyMessage());
         g.drawString(font, hint, px + pw - 8 - font.width(hint), py + 11, MenuStyle.FADED, false);
         page.render(g, mouseX, mouseY, partialTick);

@@ -44,7 +44,7 @@ public final class FriendsPage extends ListPage {
         }
         heading(Component.translatable("screen.beyonder.menu.friends.list", s.friends().size()));
         if (s.friends().isEmpty()) {
-            note(Component.translatable("screen.beyonder.menu.friends.none"));
+            paragraph(Component.translatable("screen.beyonder.menu.friends.none"), MenuStyle.FADED);
         }
         boolean leader = s.party().isEmpty() || (mc.player != null && mc.player.getUUID().equals(s.partyLeader()));
         for (Person p : s.friends()) {

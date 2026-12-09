@@ -60,6 +60,14 @@ public abstract class ListPage extends MenuPage {
         return r;
     }
 
+    /** A longer note, wrapped over as many rows as it needs. */
+    protected void paragraph(Component text, int colour) {
+        for (var line : MenuStyle.font().getSplitter().splitLines(text, Math.max(60, w - 16), net.minecraft.network.chat.Style.EMPTY)) {
+            Row r = note(Component.literal(line.getString()));
+            r.colour = colour;
+        }
+    }
+
     protected Row person(SocialSnapshotPayload.Person p, Component detail) {
         Row r = new Row();
         Component name = Component.literal(p.shownName());
@@ -136,13 +144,26 @@ public abstract class ListPage extends MenuPage {
                 MenuStyle.diamond(g, tx + 2, ry + 9, 2, r.dot == 1 ? MenuStyle.GREEN : 0xFF5A5048);
                 tx += 10;
             }
+            // the text stops short of the row's buttons (trimmed with an ellipsis when it must be)
+            int limit = x + w - 8;
+            for (Action a : r.actions) {
+                limit -= a.width() + 3;
+            }
+            var font = MenuStyle.font();
+            if (tx + font.width(r.text) > limit) {
+                MenuStyle.text(g, trim(r.text.getString(), limit - tx), tx, ry + 5, r.colour);
+                continue;
+            }
             MenuStyle.text(g, r.text, tx, ry + 5, r.colour);
-            int after = tx + MenuStyle.font().width(r.text) + 8;
-            if (r.bar >= 0) {
+            int after = tx + font.width(r.text) + 8;
+            if (r.bar >= 0 && after + 50 <= limit) {
                 MenuStyle.bar(g, after, ry + 7, 50, 3, r.bar, 0xFFC04040);
                 after += 58;
             }
-            MenuStyle.text(g, r.detail, after, ry + 5, MenuStyle.FADED);
+            if (after < limit - 12) {
+                String detail = r.detail.getString();
+                MenuStyle.text(g, font.width(detail) > limit - after ? trim(detail, limit - after) : detail, after, ry + 5, MenuStyle.FADED);
+            }
         }
         if (rows.size() > visible) {
             int track = y + h - listTop - 4;
@@ -150,6 +171,15 @@ public abstract class ListPage extends MenuPage {
             int ty = listTop + 2 + (track - thumb) * scroll / Math.max(1, rows.size() - visible);
             g.fill(x + w - 3, ty, x + w - 1, ty + thumb, MenuStyle.BRASS);
         }
+    }
+
+    /** Text cut to a width, ending in an ellipsis. */
+    protected static String trim(String text, int width) {
+        var font = MenuStyle.font();
+        if (font.width(text) <= width) {
+            return text;
+        }
+        return font.plainSubstrByWidth(text, Math.max(0, width - font.width("…"))).stripTrailing() + "…";
     }
 
     @Override

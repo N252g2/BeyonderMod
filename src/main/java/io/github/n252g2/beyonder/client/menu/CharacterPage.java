@@ -24,6 +24,8 @@ import net.minecraft.util.Mth;
 public final class CharacterPage extends MenuPage {
     private static int selected = -1;
     private final List<int[]> nodes = new ArrayList<>(); // sequence, y
+    private int ladderWidth = 160, detailScroll, detailHeight;
+    private final int[] detailsBox = new int[4];
 
     @Override
     public Component title() {
@@ -40,10 +42,13 @@ public final class CharacterPage extends MenuPage {
         Pathway pathway = me == null ? Pathway.NONE : Pathway.byId(me.pathway());
         int top = y + 2;
         CharacterSyncPayload character = mc.player == null ? null : ClientInbox.character(mc.player.getId());
+        int nameEnd = x;
         if (character != null && character.created()) {
             MenuStyle.heading(g, Component.literal(character.name()), x, top);
-            MenuStyle.text(g, Component.translatable("background.beyonder." + character.background()), x + 4
-                    + font().width(MenuStyle.title(Component.literal(character.name()))) + 6, top + 2, MenuStyle.FADED);
+            nameEnd = x + font().width(MenuStyle.title(Component.literal(character.name()))) + 6;
+            Component background = Component.translatable("background.beyonder." + character.background());
+            MenuStyle.text(g, background, nameEnd, top + 2, MenuStyle.FADED);
+            nameEnd += font().width(background) + 8;
         }
         if (me == null || pathway == Pathway.NONE || me.sequence() >= Pathway.MORTAL) {
             mortal(g, top + 18);
@@ -53,29 +58,60 @@ public final class CharacterPage extends MenuPage {
         if (selected < 0 || selected > 9) {
             selected = cur;
         }
-        // the readouts along the top
+        // the trial life (or the monster) at the end of the name line, or under it when the line is full
         int ry = top + 16;
-        MenuStyle.text(g, Component.translatable("screen.beyonder.menu.spirituality"), x, ry, MenuStyle.FADED);
-        MenuStyle.bar(g, x + 70, ry + 1, 80, 5, me.maxSpirituality() <= 0 ? 0 : me.spirituality() / me.maxSpirituality(), 0xFF6A8CD8);
-        MenuStyle.text(g, Math.round(me.spirituality()) + " / " + Math.round(me.maxSpirituality()), x + 156, ry, MenuStyle.PARCHMENT);
-        MenuStyle.text(g, Component.translatable("screen.beyonder.menu.control"), x + 220, ry, MenuStyle.FADED);
-        MenuStyle.bar(g, x + 300, ry + 1, 60, 5, me.lossOfControl() / 100.0F, 0xFFB03838);
         Component lives = Component.translatable(me.corrupted() ? "screen.beyonder.menu.monster" : "screen.beyonder.menu.trial_lives", me.trialLives());
-        MenuStyle.text(g, lives, x + w - font().width(lives), ry, me.corrupted() ? MenuStyle.RED : MenuStyle.PARCHMENT);
+        int livesColour = me.corrupted() ? MenuStyle.RED : MenuStyle.PARCHMENT;
+        boolean livesUp = nameEnd + font().width(lives) <= x + w;
+        if (livesUp) {
+            MenuStyle.text(g, lives, x + w - font().width(lives), top + 2, livesColour);
+        }
+        // Spirituality and loss of control, the bars taking what room is left
+        Component spiritLabel = Component.translatable("screen.beyonder.menu.spirituality");
+        Component controlLabel = Component.translatable("screen.beyonder.menu.control");
+        String amount = Math.round(me.spirituality()) + " / " + Math.round(me.maxSpirituality());
+        int fixed = font().width(spiritLabel) + 6 + 6 + font().width(amount) + 12 + font().width(controlLabel) + 6
+                + (livesUp ? 0 : 12 + font().width(lives));
+        int bars = Math.max(40, w - fixed);
+        int spiritBar = Math.min(90, bars * 3 / 5), controlBar = Math.min(60, bars - spiritBar);
+        int rx = x;
+        MenuStyle.text(g, spiritLabel, rx, ry, MenuStyle.FADED);
+        rx += font().width(spiritLabel) + 6;
+        MenuStyle.bar(g, rx, ry + 1, spiritBar, 5, me.maxSpirituality() <= 0 ? 0 : me.spirituality() / me.maxSpirituality(), 0xFF6A8CD8);
+        rx += spiritBar + 6;
+        MenuStyle.text(g, amount, rx, ry, MenuStyle.PARCHMENT);
+        rx += font().width(amount) + 12;
+        MenuStyle.text(g, controlLabel, rx, ry, MenuStyle.FADED);
+        rx += font().width(controlLabel) + 6;
+        MenuStyle.bar(g, rx, ry + 1, controlBar, 5, me.lossOfControl() / 100.0F, 0xFFB03838);
+        if (!livesUp) {
+            MenuStyle.text(g, lives, x + w - font().width(lives), ry, livesColour);
+        }
 
+        ladderWidth = ladderWidth(pathway);
         ladder(g, pathway, cur, me.digestion(), top + 32, mouseX, mouseY);
-        details(g, pathway, cur, me, x + 170, top + 32, w - 170);
+        details(g, pathway, cur, me, x + ladderWidth + 10, top + 32, w - ladderWidth - 10);
     }
 
     static net.minecraft.client.gui.Font font() {
         return MenuStyle.font();
     }
 
+    /** As wide as the pathway's longest Sequence name needs, leaving the details at least half the page. */
+    private int ladderWidth(Pathway p) {
+        int widest = 0;
+        for (int s = 0; s <= 9; s++) {
+            widest = Math.max(widest, font().width(MenuStyle.menu(Component.literal(s + "  ").append(p.sequenceName(s)))));
+        }
+        return Math.max(100, Math.min(Math.min(170, w / 2), widest + 26));
+    }
+
     private void ladder(GuiGraphics g, Pathway p, int cur, float digestion, int top, int mouseX, int mouseY) {
         nodes.clear();
         int bottom = y + h - 10;
-        float step = Math.max(14.0F, (bottom - top - 8) / 9.0F);
+        float step = Math.max(12.0F, (bottom - top - 8) / 9.0F);
         int nx = x + 10;
+        int lw = ladderWidth;
         int colour = 0xFF000000 | p.color();
         long t = net.minecraft.Util.getMillis();
         for (int s = 9; s >= 0; s--) {
@@ -86,9 +122,9 @@ public final class CharacterPage extends MenuPage {
                 g.fill(nx, upper + 4, nx + 1, ny - 4, s > cur ? MenuStyle.BRASS : 0x503A2C1C);
             }
             boolean reached = s >= cur, mine = s == cur, inGame = s >= p.lowestImplemented();
-            boolean hover = mouseX >= x && mouseX < x + 160 && Math.abs(mouseY - ny) <= step / 2;
+            boolean hover = mouseX >= x && mouseX < x + lw && Math.abs(mouseY - ny) <= step / 2;
             if (s == selected || hover) {
-                g.fill(x, ny - 6, x + 160, ny + 7, s == selected ? 0x50402A1C : 0x28402A1C);
+                g.fill(x, ny - 6, x + lw, ny + 7, s == selected ? 0x50402A1C : 0x28402A1C);
             }
             if (mine) {
                 float pulse = 0.5F + 0.5F * Mth.sin(t / 300.0F);
@@ -104,15 +140,29 @@ public final class CharacterPage extends MenuPage {
             int textColour = mine ? (0xFF000000 | p.color()) : reached ? MenuStyle.PARCHMENT : inGame ? 0xFFB8A888 : 0xFF5A5048;
             g.drawString(font(), MenuStyle.menu(Component.literal(s + "  ").append(name)), nx + 12, ny - 4, textColour, false);
             if (mine) {
-                MenuStyle.bar(g, nx + 12, ny + 6, 120, 2, digestion / 100.0F, colour);
+                MenuStyle.bar(g, nx + 12, ny + 6, lw - 28, 2, digestion / 100.0F, colour);
             }
         }
     }
 
+    /**
+     * The chosen Sequence: its powers, and for your own how to act it out; then the corruption track.
+     * Scrolls (mouse wheel) when it runs longer than the panel.
+     */
     private void details(GuiGraphics g, Pathway p, int cur, BeyonderSyncPayload me, int dx, int dy, int dw) {
-        MenuStyle.inset(g, dx - 6, dy - 4, dw + 6, y + h - dy + 2);
+        int boxTop = dy - 4, boxBottom = y + h;
+        MenuStyle.inset(g, dx - 6, boxTop, dw + 6, boxBottom - boxTop);
+        detailsBox[0] = dx - 6;
+        detailsBox[1] = boxTop;
+        detailsBox[2] = dx + dw;
+        detailsBox[3] = boxBottom;
+        int view = boxBottom - 2 - dy;
+        detailScroll = Math.max(0, Math.min(detailScroll, detailHeight - view));
+        int tw = dw - 8; // text width, clear of the scroll bar
+        g.enableScissor(dx - 6, boxTop + 1, dx + dw, boxBottom - 1);
+        int ly = dy - detailScroll;
         int s = selected;
-        MenuStyle.heading(g, p.sequenceName(s), dx, dy);
+        MenuStyle.heading(g, p.sequenceName(s), dx, ly);
         Component status;
         int statusColour = MenuStyle.FADED;
         if (s == cur) {
@@ -125,8 +175,7 @@ public final class CharacterPage extends MenuPage {
         } else {
             status = Component.translatable(s == cur - 1 ? "screen.beyonder.menu.seq.next" : "screen.beyonder.menu.seq.ahead", s);
         }
-        MenuStyle.text(g, status, dx, dy + 14, statusColour);
-        int ly = dy + 30;
+        ly = MenuStyle.paragraph(g, status, dx, ly + 14, tw, statusColour) + 6;
         MenuStyle.text(g, Component.translatable("screen.beyonder.menu.powers"), dx, ly, MenuStyle.BRASS_HI);
         ly += 12;
         boolean any = false;
@@ -136,47 +185,66 @@ public final class CharacterPage extends MenuPage {
             }
             any = true;
             MenuStyle.diamond(g, dx + 3, ly + 3, 2, s >= cur ? MenuStyle.BRASS_HI : MenuStyle.BRASS);
-            MenuStyle.text(g, a.displayName(), dx + 10, ly, s >= cur ? MenuStyle.PARCHMENT : 0xFFB8A888);
+            Component name = a.displayName();
+            MenuStyle.text(g, name, dx + 10, ly, s >= cur ? MenuStyle.PARCHMENT : 0xFFB8A888);
             Component cost = Component.translatable("screen.beyonder.menu.cost", Math.round(a.cost()), Math.round(a.cooldownTicks() / 20.0F));
-            MenuStyle.text(g, cost, dx + dw - 6 - font().width(cost), ly, MenuStyle.FADED);
+            int costW = font().width(cost);
+            if (dx + 10 + font().width(name) + 8 + costW > dx + tw) {
+                ly += 10; // no room beside the name: under it
+            }
+            MenuStyle.text(g, cost, dx + tw - costW, ly, MenuStyle.FADED);
             ly += 11;
         }
         if (!any) {
-            MenuStyle.text(g, Component.translatable(s < p.lowestImplemented() ? "screen.beyonder.menu.powers.unwritten"
-                    : "screen.beyonder.menu.powers.none"), dx + 10, ly, MenuStyle.FADED);
-            ly += 11;
+            ly = MenuStyle.paragraph(g, Component.translatable(s < p.lowestImplemented() ? "screen.beyonder.menu.powers.unwritten"
+                    : "screen.beyonder.menu.powers.none"), dx + 10, ly, tw - 10, MenuStyle.FADED) + 1;
         }
         if (s == cur) {
             Component hint = p.actingHint(s);
             if (!hint.getString().isEmpty()) {
                 ly += 6;
                 MenuStyle.text(g, Component.translatable("screen.beyonder.menu.acting"), dx, ly, MenuStyle.BRASS_HI);
-                ly = MenuStyle.paragraph(g, hint, dx, ly + 12, dw - 12, MenuStyle.PARCHMENT);
+                ly = MenuStyle.paragraph(g, hint, dx, ly + 12, tw, MenuStyle.PARCHMENT);
             }
         }
         if (me.corruption() > 0.0F || me.corrupted()) {
-            corruption(g, me, dx, Math.max(ly + 10, y + h - 64), dw);
+            ly = corruption(g, me, dx, ly + 10, tw);
+        }
+        g.disableScissor();
+        detailHeight = ly + detailScroll - dy;
+        if (detailHeight > view) {
+            int track = boxBottom - boxTop - 4;
+            int thumb = Math.max(10, track * view / detailHeight);
+            int ty = boxTop + 2 + (track - thumb) * detailScroll / Math.max(1, detailHeight - view);
+            g.fill(dx + dw - 3, ty, dx + dw - 1, ty + thumb, MenuStyle.BRASS);
         }
     }
 
-    private void corruption(GuiGraphics g, BeyonderSyncPayload me, int dx, int cy, int dw) {
+    /** The corruption track: the rank, a diamond for each rank, and the gifts so far. Returns the y below it. */
+    private int corruption(GuiGraphics g, BeyonderSyncPayload me, int dx, int cy, int tw) {
         int rank = Corruption.rank(me.corruption());
-        MenuStyle.text(g, Component.translatable("screen.beyonder.menu.corruption", Corruption.rankName(rank), Math.round(me.corruption())),
-                dx, cy, 0xFFC05050);
+        cy = MenuStyle.paragraph(g, Component.translatable("screen.beyonder.menu.corruption", Corruption.rankName(rank),
+                Math.round(me.corruption())), dx, cy, tw, 0xFFC05050) + 2;
         int next = Math.round(Corruption.nextRankAt(rank));
         int px = dx;
         for (int r = 1; r <= Corruption.TOP_RANK; r++) {
-            MenuStyle.diamond(g, px + 4, cy + 17, 4, r <= rank ? 0xFFB03030 : 0xFF3A1C1C);
-            px += 14;
+            MenuStyle.diamond(g, px + 4, cy + 4, 4, r <= rank ? 0xFFB03030 : 0xFF3A1C1C);
+            px += 12;
         }
+        cy += 12;
         if (next > 0) {
-            MenuStyle.text(g, Component.translatable("screen.beyonder.menu.corruption.next", next), px + 4, cy + 13, MenuStyle.FADED);
+            Component nextText = Component.translatable("screen.beyonder.menu.corruption.next", next);
+            if (px + 4 + font().width(nextText) <= dx + tw) {
+                MenuStyle.text(g, nextText, px + 4, cy - 12, MenuStyle.FADED);
+            } else {
+                cy = MenuStyle.paragraph(g, nextText, dx, cy, tw, MenuStyle.FADED);
+            }
         }
-        int gy = cy + 28;
-        for (int r = 1; r <= rank && gy < y + h - 8; r++) {
-            MenuStyle.text(g, Component.literal("• ").append(Corruption.gift(r)), dx, gy, 0xFFD8A0A0);
-            gy += 10;
+        cy += 2;
+        for (int r = 1; r <= rank; r++) {
+            cy = MenuStyle.paragraph(g, Component.literal("• ").append(Corruption.gift(r)), dx, cy, tw, 0xFFD8A0A0);
         }
+        return cy;
     }
 
     private void mortal(GuiGraphics g, int top) {
@@ -201,7 +269,7 @@ public final class CharacterPage extends MenuPage {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (mx < x || mx > x + 160) {
+        if (mx < x || mx > x + ladderWidth) {
             return false;
         }
         int best = -1;
@@ -214,7 +282,27 @@ public final class CharacterPage extends MenuPage {
             }
         }
         if (best >= 0) {
+            if (selected != best) {
+                detailScroll = 0;
+            }
             selected = best;
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
+        if (mx >= detailsBox[0] && mx < detailsBox[2] && my >= detailsBox[1] && my < detailsBox[3]) {
+            detailScroll = Math.max(0, detailScroll - (int) Math.signum(scrollY) * 20);
+            return true;
+        }
+        if (mx >= x && mx < x + ladderWidth && inside(mx, my)) { // the wheel over the ladder steps through the Sequences
+            int next = Math.max(0, Math.min(9, selected + (scrollY > 0 ? -1 : 1)));
+            if (next != selected) {
+                selected = next;
+                detailScroll = 0;
+            }
             return true;
         }
         return false;

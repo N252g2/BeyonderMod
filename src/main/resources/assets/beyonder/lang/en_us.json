@@ -1256,7 +1256,7 @@
   "screen.beyonder.menu.guide.use": "Use the chosen ability",
   "screen.beyonder.menu.guide.draw": "Draw or sheathe your weapons",
   "screen.beyonder.menu.guide.swap": "Swap main weapon and sidearm",
-  "screen.beyonder.menu.guide.belt": "Drink from your potion belt",
+  "screen.beyonder.menu.guide.belt": "Drink from your potion belt (slots 1, 2, 3)",
   "screen.beyonder.menu.guide.party_chat": "Talk to your party.",
   "screen.beyonder.menu.guide.company_chat": "Talk to your company.",
   "screen.beyonder.menu.guide.friend": "Send a friend request (also accept, deny, remove, list).",

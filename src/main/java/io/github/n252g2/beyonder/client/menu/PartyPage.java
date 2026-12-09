@@ -19,24 +19,28 @@ public final class PartyPage extends ListPage {
 
     @Override
     protected int controls(SocialSnapshotPayload s, int top) {
+        // Leave (and Disband, for the leader) on the right; the invite box takes the rest of the row
+        int right = x + w;
+        if (!s.party().isEmpty()) {
+            if (leading(s)) {
+                right -= 56;
+                screen.button(Component.translatable("screen.beyonder.menu.disband"), right, top, 56, () -> BeyonderMenuScreen.act("party.disband", "", ""));
+                right -= 4;
+            }
+            right -= 48;
+            screen.button(Component.translatable("screen.beyonder.menu.leave"), right, top, 48, () -> BeyonderMenuScreen.act("party.leave", "", ""));
+            right -= 8;
+        }
         if (s.party().isEmpty() || leading(s)) {
-            screen.field(x, top, 150, name, Component.translatable("screen.beyonder.menu.name_hint"), 32, v -> name = v);
-            screen.button(Component.translatable("screen.beyonder.menu.invite"), x + 156, top, 60, () -> {
+            int inviteW = 50;
+            screen.field(x, top, Math.min(150, right - x - inviteW - 4), name, Component.translatable("screen.beyonder.menu.name_hint"), 32,
+                    v -> name = v);
+            screen.button(Component.translatable("screen.beyonder.menu.invite"), x + Math.min(150, right - x - inviteW - 4) + 4, top, inviteW, () -> {
                 if (!name.isBlank()) {
                     BeyonderMenuScreen.act("party.invite", name.trim(), "");
                     name = "";
                 }
             });
-        }
-        if (!s.party().isEmpty()) {
-            int bx = x + w;
-            if (leading(s)) {
-                bx -= 64;
-                screen.button(Component.translatable("screen.beyonder.menu.disband"), bx, top, 64, () -> BeyonderMenuScreen.act("party.disband", "", ""));
-                bx -= 4;
-            }
-            bx -= 56;
-            screen.button(Component.translatable("screen.beyonder.menu.leave"), bx, top, 56, () -> BeyonderMenuScreen.act("party.leave", "", ""));
         }
         return 16;
     }
@@ -53,7 +57,7 @@ public final class PartyPage extends ListPage {
         }
         if (s.party().isEmpty()) {
             heading(Component.translatable("screen.beyonder.menu.party"));
-            note(Component.translatable("screen.beyonder.menu.party.none"));
+            paragraph(Component.translatable("screen.beyonder.menu.party.none"), MenuStyle.FADED);
         } else {
             heading(Component.translatable("screen.beyonder.menu.party.members", s.party().size(), 6));
             boolean lead = leading(s);

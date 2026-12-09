@@ -7,8 +7,13 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
-/** A guide: Beyonder's keys (as you have them bound) and its chat commands. */
+/**
+ * A guide: Beyonder's keys (as you have them bound) and its chat commands. Side by side when the page is
+ * wide enough, one under the other when it isn't; the wheel scrolls it.
+ */
 public final class GuidePage extends MenuPage {
+    private int scroll, contentHeight;
+
     @Override
     public Component title() {
         return Component.translatable("screen.beyonder.menu.guide");
@@ -16,30 +21,42 @@ public final class GuidePage extends MenuPage {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        int col = w / 2;
-        MenuStyle.text(g, Component.translatable("screen.beyonder.menu.guide.keys"), x, y + 2, MenuStyle.BRASS_HI);
-        int ly = y + 16;
+        boolean twoColumns = w >= 400;
+        int colW = twoColumns ? (w - 12) / 2 : w - 8;
+        scroll = Math.max(0, Math.min(scroll, contentHeight - h));
+        g.enableScissor(x, y, x + w, y + h);
+        int top = y + 2 - scroll;
+
+        // the keys
+        MenuStyle.text(g, Component.translatable("screen.beyonder.menu.guide.keys"), x, top, MenuStyle.BRASS_HI);
+        int ly = top + 14;
         Object[][] keys = {
-            {mc.options.keyPlayerList, "screen.beyonder.menu.guide.menu"},
-            {SpiritVision.KEY, "screen.beyonder.menu.guide.vision"},
-            {AbilityKeys.NEXT, "screen.beyonder.menu.guide.wheel"},
-            {AbilityKeys.USE, "screen.beyonder.menu.guide.use"},
-            {EquipmentClient.DRAW, "screen.beyonder.menu.guide.draw"},
-            {EquipmentClient.SWAP, "screen.beyonder.menu.guide.swap"},
-            {EquipmentClient.BELT[0], "screen.beyonder.menu.guide.belt"},
-            {EquipmentClient.BELT[1], "screen.beyonder.menu.guide.belt"},
-            {EquipmentClient.BELT[2], "screen.beyonder.menu.guide.belt"},
+            {new KeyMapping[] {mc.options.keyPlayerList}, "screen.beyonder.menu.guide.menu"},
+            {new KeyMapping[] {SpiritVision.KEY}, "screen.beyonder.menu.guide.vision"},
+            {new KeyMapping[] {AbilityKeys.NEXT}, "screen.beyonder.menu.guide.wheel"},
+            {new KeyMapping[] {AbilityKeys.USE}, "screen.beyonder.menu.guide.use"},
+            {new KeyMapping[] {EquipmentClient.DRAW}, "screen.beyonder.menu.guide.draw"},
+            {new KeyMapping[] {EquipmentClient.SWAP}, "screen.beyonder.menu.guide.swap"},
+            {EquipmentClient.BELT, "screen.beyonder.menu.guide.belt"},
         };
+        var font = MenuStyle.font();
+        int boxW = 40;
         for (Object[] k : keys) {
-            KeyMapping key = (KeyMapping) k[0];
-            Component name = key.getTranslatedKeyMessage();
-            g.fill(x, ly - 1, x + 40, ly + 9, 0x60402A1C);
-            MenuStyle.text(g, name, x + 20 - MenuStyle.font().width(name) / 2, ly, MenuStyle.BRASS_HI);
-            MenuStyle.text(g, Component.translatable((String) k[1]), x + 46, ly, MenuStyle.PARCHMENT);
-            ly += 13;
+            boxW = Math.max(boxW, font.width(keyNames((KeyMapping[]) k[0])) + 10);
         }
-        MenuStyle.text(g, Component.translatable("screen.beyonder.menu.guide.commands"), x + col, y + 2, MenuStyle.BRASS_HI);
-        int cy = y + 16;
+        for (Object[] k : keys) {
+            Component name = keyNames((KeyMapping[]) k[0]);
+            g.fill(x, ly - 1, x + boxW, ly + 9, 0x60402A1C);
+            MenuStyle.text(g, name, x + (boxW - font.width(name)) / 2, ly, MenuStyle.BRASS_HI);
+            int end = MenuStyle.paragraph(g, Component.translatable((String) k[1]), x + boxW + 6, ly, colW - boxW - 6, MenuStyle.PARCHMENT);
+            ly = Math.max(ly + 13, end + 3);
+        }
+
+        // the chat commands
+        int cx = twoColumns ? x + colW + 12 : x;
+        int cy = twoColumns ? top : ly + 8;
+        MenuStyle.text(g, Component.translatable("screen.beyonder.menu.guide.commands"), cx, cy, MenuStyle.BRASS_HI);
+        cy += 14;
         String[][] commands = {
             {"/p <message>", "screen.beyonder.menu.guide.party_chat"},
             {"/c <message>", "screen.beyonder.menu.guide.company_chat"},
@@ -49,8 +66,37 @@ public final class GuidePage extends MenuPage {
             {"/beyonder status", "screen.beyonder.menu.guide.status"},
         };
         for (String[] c : commands) {
-            MenuStyle.text(g, c[0], x + col, cy, MenuStyle.BRASS_HI);
-            cy = MenuStyle.paragraph(g, Component.translatable(c[1]), x + col + 6, cy + 10, col - 12, MenuStyle.PARCHMENT) + 4;
+            MenuStyle.text(g, c[0], cx, cy, MenuStyle.BRASS_HI);
+            cy = MenuStyle.paragraph(g, Component.translatable(c[1]), cx + 6, cy + 10, colW - 6, MenuStyle.PARCHMENT) + 4;
         }
+        g.disableScissor();
+
+        contentHeight = Math.max(ly, cy) + scroll - y;
+        if (contentHeight > h) {
+            int thumb = Math.max(10, h * h / contentHeight);
+            int ty = y + (h - thumb) * scroll / Math.max(1, contentHeight - h);
+            g.fill(x + w - 2, ty, x + w, ty + thumb, MenuStyle.BRASS);
+        }
+    }
+
+    /** One key's name, or several joined ("Z  B  N"). */
+    private static Component keyNames(KeyMapping[] keys) {
+        var out = Component.empty();
+        for (int i = 0; i < keys.length; i++) {
+            if (i > 0) {
+                out.append("  ");
+            }
+            out.append(keys[i].getTranslatedKeyMessage());
+        }
+        return out;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
+        if (!inside(mx, my)) {
+            return false;
+        }
+        scroll = Math.max(0, scroll - (int) Math.signum(scrollY) * 20);
+        return true;
     }
 }

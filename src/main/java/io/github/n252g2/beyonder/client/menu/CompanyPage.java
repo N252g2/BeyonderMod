@@ -23,24 +23,29 @@ public final class CompanyPage extends ListPage {
     @Override
     protected int controls(SocialSnapshotPayload s, int top) {
         if (s.company().isEmpty()) {
-            screen.field(x, top, 160, name, Component.translatable("screen.beyonder.menu.company.name_hint"), 24, v -> name = v);
-            screen.field(x + 164, top, 52, tag, Component.translatable("screen.beyonder.menu.company.tag_hint"), 4, v -> tag = v.toUpperCase());
-            screen.button(Component.translatable("screen.beyonder.menu.company.found"), x + 220, top, 90, () ->
+            int foundW = 80, tagW = 44;
+            screen.field(x, top, w - foundW - tagW - 8, name, Component.translatable("screen.beyonder.menu.company.name_hint"), 24, v -> name = v);
+            screen.field(x + w - foundW - tagW - 4, top, tagW, tag, Component.translatable("screen.beyonder.menu.company.tag_hint"), 4,
+                    v -> tag = v.toUpperCase());
+            screen.button(Component.translatable("screen.beyonder.menu.company.found"), x + w - foundW, top, foundW, () ->
                     BeyonderMenuScreen.act("company.create", tag.trim(), name.trim()));
             return 16;
         }
         int used = 26; // the company's name, drawn in render
         if (s.rank() >= OFFICER) {
-            screen.field(x, top + used, 150, invite, Component.translatable("screen.beyonder.menu.name_hint"), 32, v -> invite = v);
-            screen.button(Component.translatable("screen.beyonder.menu.invite"), x + 154, top + used, 56, () -> {
+            int inviteW = 60;
+            screen.field(x, top + used, w - inviteW - 4, invite, Component.translatable("screen.beyonder.menu.name_hint"), 32, v -> invite = v);
+            screen.button(Component.translatable("screen.beyonder.menu.invite"), x + w - inviteW, top + used, inviteW, () -> {
                 if (!invite.isBlank()) {
                     BeyonderMenuScreen.act("company.invite", invite.trim(), "");
                     invite = "";
                 }
             });
-            var box = screen.field(x + 216, top + used, w - 216 - 50, motd.isEmpty() ? s.motd() : motd,
+            used += 20;
+            int setW = 60;
+            var box = screen.field(x, top + used, w - setW - 4, motd.isEmpty() ? s.motd() : motd,
                     Component.translatable("screen.beyonder.menu.company.motd_hint"), 120, v -> motd = v);
-            screen.button(Component.translatable("screen.beyonder.menu.company.set"), x + w - 46, top + used, 46, () -> {
+            screen.button(Component.translatable("screen.beyonder.menu.company.set"), x + w - setW, top + used, setW, () -> {
                 BeyonderMenuScreen.act("company.motd", box.getValue(), "");
                 motd = "";
             });
@@ -48,12 +53,12 @@ public final class CompanyPage extends ListPage {
         }
         int bx = x + w;
         if (s.rank() == LEADER) {
-            bx -= 64;
-            screen.button(Component.translatable("screen.beyonder.menu.disband"), bx, top, 64, () -> BeyonderMenuScreen.act("company.disband", "", ""));
+            bx -= 56;
+            screen.button(Component.translatable("screen.beyonder.menu.disband"), bx, top, 56, () -> BeyonderMenuScreen.act("company.disband", "", ""));
             bx -= 4;
         }
-        bx -= 56;
-        screen.button(Component.translatable("screen.beyonder.menu.leave"), bx, top, 56, () -> BeyonderMenuScreen.act("company.leave", "", ""));
+        bx -= 48;
+        screen.button(Component.translatable("screen.beyonder.menu.leave"), bx, top, 48, () -> BeyonderMenuScreen.act("company.leave", "", ""));
         return used;
     }
 
@@ -70,13 +75,12 @@ public final class CompanyPage extends ListPage {
                 }
             }
             heading(Component.translatable("screen.beyonder.menu.company"));
-            note(Component.translatable("screen.beyonder.menu.company.none"));
-            note(Component.translatable("screen.beyonder.menu.company.rules"));
+            paragraph(Component.translatable("screen.beyonder.menu.company.none"), MenuStyle.FADED);
+            paragraph(Component.translatable("screen.beyonder.menu.company.rules"), MenuStyle.FADED);
             return;
         }
         if (!s.motd().isEmpty()) {
-            Row r = note(Component.literal("“" + s.motd() + "”"));
-            r.colour = 0xFFD8C8A0;
+            paragraph(Component.literal("“" + s.motd() + "”"), 0xFFD8C8A0);
         }
         heading(Component.translatable("screen.beyonder.menu.company.members", s.members().size()));
         for (Person p : s.members()) {

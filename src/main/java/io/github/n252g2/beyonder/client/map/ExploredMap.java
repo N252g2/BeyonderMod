@@ -58,6 +58,9 @@ public final class ExploredMap {
         public void prepare() {
             if (stale) {
                 texture.upload();
+                // clamp at the edges: repeating would bleed the far (often unexplored) edge in as a dark seam
+                com.mojang.blaze3d.platform.GlStateManager._texParameter(3553, 10242, 33071); // TEXTURE_WRAP_S: CLAMP_TO_EDGE
+                com.mojang.blaze3d.platform.GlStateManager._texParameter(3553, 10243, 33071); // TEXTURE_WRAP_T
                 stale = false;
             }
         }
