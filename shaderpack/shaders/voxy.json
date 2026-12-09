@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "uniforms": [
+    "sunAngle",
+    "frameTimeCounter",
+    "rainStrength",
+    "nightVision",
+    "moonPhase",
+    "shadowLightPosition",
+    "gbufferModelView",
+    "fogColor",
+    "fogEnd",
+    "viewWidth",
+    "viewHeight",
+    "vxProjInv",
+    "vxRenderDistance"
+  ],
+  "samplers": {},
+  "opaqueDrawBuffers": [
+    0
+  ],
+  "translucentDrawBuffers": [
+    0
+  ],
+  "blending": {
+    "-1": "SRC_ALPHA ONE_MINUS_SRC_ALPHA ONE ONE_MINUS_SRC_ALPHA"
+  },
+  "excludeLodsFromVanillaDepth": true,
+  "opaquePatchData": "void voxy_emitFragment(VoxyFragmentParameters p) {}",
+  "translucentPatchData": "void voxy_emitFragment(VoxyFragmentParameters p) {}"
+}

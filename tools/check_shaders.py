@@ -35,8 +35,9 @@ def expand(path, seen=()):
     return "".join(out)
 
 
-# Iris defines DISTANT_HORIZONS when Distant Horizons is installed: check every program both ways.
-VARIANTS = (("", ""), (" (with Distant Horizons)", "#define DISTANT_HORIZONS\n"))
+# Iris defines DISTANT_HORIZONS when Distant Horizons is installed, and Voxy defines VOXY: check
+# every program all three ways.
+VARIANTS = (("", ""), (" (with Distant Horizons)", "#define DISTANT_HORIZONS\n"), (" (with Voxy)", "#define VOXY 3\n"))
 
 # Without dh_terrain Iris turns Distant Horizons off ("Incompatible pack for DH").
 for required in ("dh_terrain.vsh", "dh_terrain.fsh"):
@@ -59,6 +60,28 @@ for name in sorted(os.listdir(ROOT)):
         if r.returncode != 0:
             failed += 1
             print(f"FAIL {name}{label}\n{r.stdout}{r.stderr}")
+# Voxy's patches: Voxy pastes them into its own GLSL 460 LOD shader, after declaring its parameter
+# struct and the uniforms voxy.json names, and calls voxy_emitFragment. Rebuild that around each.
+import json
+VOXY_TYPES = {"sunAngle": "float", "frameTimeCounter": "float", "rainStrength": "float", "nightVision": "float",
+              "moonPhase": "int", "shadowLightPosition": "vec3", "gbufferModelView": "mat4", "fogColor": "vec3",
+              "fogEnd": "float", "viewWidth": "float", "viewHeight": "float", "vxProjInv": "mat4", "vxRenderDistance": "int"}
+cfg = json.load(open(os.path.join(ROOT, "voxy.json")))
+assert "//" not in open(os.path.join(ROOT, "voxy.json")).read(), "voxy.json: Voxy escapes quotes after // and breaks the JSON"
+for patch in ("voxy_opaque.glsl", "voxy_translucent.glsl"):
+    head = "#version 460 core\n" + "".join(f"uniform {VOXY_TYPES[u]} {u};\n" for u in cfg["uniforms"]) + """
+struct VoxyFragmentParameters { vec4 sampledColour; vec2 tile; vec2 uv; uint face; uint modelId; vec2 lightMap;
+    vec4 tinting; uint customId; };
+void voxy_emitFragment(VoxyFragmentParameters parameters);
+void main() { voxy_emitFragment(VoxyFragmentParameters(vec4(1), vec2(0), vec2(0), 2u, 0u, vec2(0.5), vec4(1), 0u)); }
+"""
+    with tempfile.NamedTemporaryFile("w", suffix=".frag", delete=False) as f:
+        f.write(head + open(os.path.join(ROOT, patch)).read())
+    r = subprocess.run([VALIDATOR, f.name], capture_output=True, text=True)
+    os.unlink(f.name)
+    if r.returncode != 0:
+        failed += 1
+        print(f"FAIL {patch}\n{r.stdout}{r.stderr}")
 # The mod's post-processing programs (vanilla's post-chain format: plain GLSL 150, no includes).
 POST = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "assets", "beyonder", "shaders", "program")
 for name in sorted(os.listdir(POST)):

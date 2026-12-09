@@ -1,0 +1,14 @@
+{
+  "_note": "Mods to try with Pack check (candidate: true) before they go into the published pack.",
+  "remove": [
+    "DistantHorizons"
+  ],
+  "add": [
+    "https://cdn.modrinth.com/data/Ap78bKTp/versions/JJlkgYxJ/roxy-1.21.1-NeoForge-0.4.2.1.jar",
+    "https://cdn.modrinth.com/data/fxxUqruK/versions/H3w2nVdU/voxy-0.2.16-beta%2B1.21.11.jar",
+    "https://cdn.modrinth.com/data/Aqlf1Shp/versions/dAxle9F7/forgified-fabric-api-0.116.14%2B2.3.0%2B1.21.1.jar",
+    "https://cdn.modrinth.com/data/Ey3OuBuM/versions/d4Wve2GS/Voxy%20SeedGen%200.3.1%201.21.1%20NeoForge.jar",
+    "https://cdn.modrinth.com/data/lKiXKLvv/versions/bUpJmh6Q/lod-server-support-neoforge-0.24.0%2B1.21.1.jar",
+    "https://cdn.modrinth.com/data/aC3cM3Vq/versions/9I21YYxf/MouseTweaks-neoforge-mc1.21-2.26.1.jar"
+  ]
+}

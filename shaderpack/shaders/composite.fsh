@@ -24,6 +24,11 @@ uniform sampler2D dhDepthTex0;
 uniform mat4 dhProjectionInverse;
 uniform float dhFarPlane;
 #endif
+#ifdef VOXY
+// Voxy's LODs keep their depth to themselves (voxy.json) and fog themselves (voxy_opaque.glsl),
+// so here they read as sky; only the fog distances move out to match theirs.
+uniform int vxRenderDistance;
+#endif
 
 varying vec2 texcoord;
 
@@ -48,6 +53,10 @@ void main() {
     fogFar = max(fogEnd, dhFarPlane * 0.5);
     fogNear = fogFar * 0.7;
 #endif
+#ifdef VOXY
+    fogFar = max(fogEnd, float(vxRenderDistance) * 16.0 * 0.5);
+    fogNear = fogFar * 0.7;
+#endif
 
     if (solid) {
         float dist = length(viewPos.xyz / viewPos.w);
@@ -57,7 +66,7 @@ void main() {
         float linearFog = clamp((dist - fogNear) / max(fogFar - fogNear, 1.0), 0.0, 1.0);
         // ...plus a coal-smoke haze that thickens at night and in rain.
         float density = mix(0.004, 0.011, night) * (1.0 + rainStrength) * FOG_DENSITY;
-#ifdef DISTANT_HORIZONS
+#if defined(DISTANT_HORIZONS) || defined(VOXY)
         density *= 0.5; // thin enough by day to see the skyline the LODs draw
 #endif
         float haze = 1.0 - exp(-dist * density);

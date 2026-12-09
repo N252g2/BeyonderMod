@@ -4,6 +4,11 @@ name: Pack check
 # and fails if the game doesn't reach the title screen cleanly. Run by hand after pack changes.
 on:
   workflow_dispatch:
+    inputs:
+      candidate:
+        description: "Also apply .github/pack-candidate.json (mods to add and remove) to try them before publishing"
+        type: boolean
+        default: false
 
 jobs:
   pack:
@@ -21,15 +26,23 @@ jobs:
           curl -sSL https://n252g2.github.io/BeyonderLauncher/pack/manifest.json -o manifest.json
           URL=$(python3 -c "import json;m=json.load(open('manifest.json'));print([e for e in m['editions'] if e['id']=='standard'][0]['mrpackUrl'])")
           curl -sSL "$URL" -o pack.mrpack && unzip -oq pack.mrpack -d pack
-          python3 - <<'PY'
-          import json, urllib.request, os
+          CANDIDATE="${{ inputs.candidate }}" python3 - <<'PY'
+          import json, urllib.request, urllib.parse, os
           idx = json.load(open("pack/modrinth.index.json"))
+          cand = json.load(open(".github/pack-candidate.json")) if os.environ.get("CANDIDATE") == "true" else {}
           for f in idx["files"]:
               p = f["path"]
               if not p.startswith("mods/") or "beyonder" in p.lower():
                   continue
+              if any(r.lower() in p.lower() for r in cand.get("remove", [])):
+                  print("dropped", p)
+                  continue
               urllib.request.urlretrieve(f["downloads"][0], os.path.join("run", p))
               print("got", p)
+          for url in cand.get("add", []):
+              name = urllib.parse.unquote(url.rsplit("/", 1)[1])
+              urllib.request.urlretrieve(url, os.path.join("run", "mods", name))
+              print("added", name)
           PY
       - name: Start the client and wait for the title screen
         run: |
@@ -44,4 +57,6 @@ jobs:
           done
           pkill -f "net.neoforged" || true; sleep 3
           grep -nE -A12 "Crash Report|Mixin apply failed|ModLoadingException|Exception|mandatory dependencies|blocks.png-atlas" client.log | grep -v "Narrator\|flite\|OpenAL\|SoundEngine" | head -60
+          echo "--- LOD and adapter mods ---"
+          grep -niE "voxy|roxy|seedgen|lod.server|lodserver|forgified" client.log | head -60 || true
           test $ok = 1 && ! grep -qE "Crash Report|Mixin apply failed|ModLoadingException" client.log
