@@ -130,7 +130,8 @@ final class CorruptedShots {
             int skill = probe == null ? 20 : probe.skillTicks();
             STEPS.add(new Step(swing + 8, () -> event(server, CorruptedMob.SWING), () -> {}, frames(swing, 0.2F, 0.42F, 0.65F), id + "_swing"));
             STEPS.add(new Step(skill + 10, () -> event(server, CorruptedMob.SKILL), () -> {}, frames(skill, 0.25F, 0.5F, 0.62F), id + "_skill"));
-            STEPS.add(new Step(14, () -> server.execute(() -> command(server, "time set " + DAY)), () -> {}, new int[] {12}, id + "_day"));
+            // the server sends the time once a second, so give the sky a moment to catch up
+            STEPS.add(new Step(30, () -> server.execute(() -> command(server, "time set " + DAY)), () -> {}, new int[] {28}, id + "_day"));
             STEPS.add(new Step(10, () -> server.execute(() -> camera(server, mc, 200.0, dist, h)), () -> {}, new int[] {8}, id + "_back"));
         }
         // all of them in a row
@@ -148,7 +149,7 @@ final class CorruptedShots {
             place(server, mc, stage.add(0, 2.6, 13.5), stage.add(0, 1.7, 0));
         }), () -> {}, none, "prep_row"));
         STEPS.add(new Step(8, () -> {}, () -> {}, new int[] {6}, "9_row_night"));
-        STEPS.add(new Step(14, () -> server.execute(() -> command(server, "time set " + DAY)), () -> {}, new int[] {12}, "9_row_day"));
+        STEPS.add(new Step(30, () -> server.execute(() -> command(server, "time set " + DAY)), () -> {}, new int[] {28}, "9_row_day"));
     }
 
     /** Frames at these shares of an animation (a tick or two later, for the event to arrive). */
