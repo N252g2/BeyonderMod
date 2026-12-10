@@ -42,17 +42,17 @@ public final class AbilityBarGameTests {
         h.assertTrue(bar.indexOf("flame_jump") < 0, "Flame Jump is utility, not for the bar");
         // taken off, it stays off
         int slot = bar.indexOf("card_throw");
-        h.assertTrue(AbilityBar.act(p, "clear", slot, -1, ""), "clearing a slot should work");
+        h.assertTrue(AbilityBar.apply(p, "clear", slot, -1, ""), "clearing a slot should work");
         AbilityBar.update(p);
         h.assertTrue(bar.indexOf("card_throw") < 0, "a power taken off the bar shouldn't come back by itself");
         // utility powers and powers you don't have are refused
-        h.assertTrue(!AbilityBar.act(p, "set", 0, -1, "flame_jump"), "utility powers can't go on the bar");
-        h.assertTrue(!AbilityBar.act(p, "set", 0, -1, "cleaving_blow"), "another pathway's power can't go on the bar");
-        h.assertTrue(AbilityBar.act(p, "set", 4, -1, "card_throw"), "your own attack can");
+        h.assertTrue(!AbilityBar.apply(p, "set", 0, -1, "flame_jump"), "utility powers can't go on the bar");
+        h.assertTrue(!AbilityBar.apply(p, "set", 0, -1, "cleaving_blow"), "another pathway's power can't go on the bar");
+        h.assertTrue(AbilityBar.apply(p, "set", 4, -1, "card_throw"), "your own attack can");
         h.assertTrue(bar.get(4).equals("card_throw"), "it should be in slot 5");
         // moving it swaps with what was there
         int air = bar.indexOf("air_bullet");
-        h.assertTrue(AbilityBar.act(p, "set", air, -1, "card_throw"), "moving a power should work");
+        h.assertTrue(AbilityBar.apply(p, "set", air, -1, "card_throw"), "moving a power should work");
         h.assertTrue(bar.get(air).equals("card_throw") && bar.get(4).equals("air_bullet"), "a move should swap: " + bar.slots());
         h.succeed();
     }

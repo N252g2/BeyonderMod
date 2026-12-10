@@ -77,7 +77,7 @@ public final class AbilityBar {
      * A change asked for from the Tab menu: "set" a power into a slot (moving it if it was elsewhere),
      * "swap" two slots, or "clear" one. Anything not allowed is ignored.
      */
-    public static boolean act(Player player, String action, int slot, int other, String id) {
+    public static boolean apply(Player player, String action, int slot, int other, String id) {
         if (slot < 0 || slot >= AbilityBarData.SLOTS) {
             return false;
         }
@@ -117,7 +117,7 @@ public final class AbilityBar {
     }
 
     public static void act(ServerPlayer player, String action, int slot, int other, String id) {
-        if (act((Player) player, action, slot, other, id)) {
+        if (apply(player, action, slot, other, id)) {
             sync(player);
         }
     }
