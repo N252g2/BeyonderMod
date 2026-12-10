@@ -1,6 +1,7 @@
 package io.github.n252g2.beyonder.client;
 
 import io.github.n252g2.beyonder.Beyonder;
+import io.github.n252g2.beyonder.client.corrupted.CorruptedRenderers;
 import io.github.n252g2.beyonder.client.map.ExploredMap;
 import io.github.n252g2.beyonder.client.menu.BeyonderMenuScreen;
 import io.github.n252g2.beyonder.client.vfx.VfxClient;
@@ -33,6 +34,7 @@ public class BeyonderClient {
         modBus.addListener(BeyonderClient::onRegisterExtensions);
         modBus.addListener(BeyonderClient::onClientSetup);
         modBus.addListener(VfxClient::onRegisterProviders);
+        CorruptedRenderers.register(modBus);
 
         NeoForge.EVENT_BUS.addListener(TingenAtmosphere::onRenderFog);
         NeoForge.EVENT_BUS.addListener(TingenAtmosphere::onFogColor);

@@ -1,12 +1,13 @@
 package io.github.n252g2.beyonder.content;
 
 import io.github.n252g2.beyonder.Beyonder;
+import io.github.n252g2.beyonder.corrupted.Corrupted;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-/** The Beyonder creative tab: Tingen's blocks, then the city set, then every item. */
+/** The Beyonder creative tab: Tingen's blocks, then the city set, then every item, then the Corrupted's eggs. */
 public final class BeyonderTab {
     private BeyonderTab() {}
 
@@ -18,6 +19,7 @@ public final class BeyonderTab {
                 TingenBlocks.tabItems().forEach(item -> output.accept(item.get()));
                 CityBlocks.tabItems().forEach(item -> output.accept(item.get()));
                 BeyonderItems.tabItems().forEach(item -> output.accept(item.get()));
+                Corrupted.eggs().forEach(egg -> output.accept(egg.get()));
             })
             .build());
 

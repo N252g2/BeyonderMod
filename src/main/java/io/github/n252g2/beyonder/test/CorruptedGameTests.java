@@ -1,0 +1,107 @@
+package io.github.n252g2.beyonder.test;
+
+import io.github.n252g2.beyonder.Beyonder;
+import io.github.n252g2.beyonder.corrupted.BroodMatron;
+import io.github.n252g2.beyonder.corrupted.Broodling;
+import io.github.n252g2.beyonder.corrupted.Corrupted;
+import io.github.n252g2.beyonder.corrupted.CorruptedMob;
+import io.github.n252g2.beyonder.corrupted.FlayedPenitent;
+import io.github.n252g2.beyonder.corrupted.HollowLamplighter;
+import io.github.n252g2.beyonder.corrupted.OssuaryHound;
+import io.github.n252g2.beyonder.corrupted.TheGorged;
+import java.util.function.Supplier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** The Corrupted: that each kind exists as designed, and that their skills do what they say. */
+@GameTestHolder(Beyonder.MODID)
+@PrefixGameTestTemplate(false)
+public final class CorruptedGameTests {
+    private CorruptedGameTests() {}
+
+    @GameTest(template = "empty")
+    public static void everyKindRises(GameTestHelper h) {
+        float[] health = {30, 18, 40, 80, 6, 200};
+        int i = 0;
+        for (Supplier<? extends EntityType<? extends CorruptedMob>> type : Corrupted.types()) {
+            CorruptedMob mob = h.spawnWithNoFreeWill(type.get(), new Vec3(1.5, 1.0, 1.5));
+            h.assertTrue(mob.getMaxHealth() == health[i], type.get().getDescriptionId() + " should have " + health[i] + " health, has " + mob.getMaxHealth());
+            h.assertTrue(mob.getLootTable().location().getPath().equals("entities/" + BuiltInRegistries.ENTITY_TYPE.getKey(type.get()).getPath()),
+                    "loot table for " + type.get().getDescriptionId());
+            mob.discard();
+            i++;
+        }
+        h.assertTrue(Corrupted.eggs().size() == Corrupted.types().size(), "every kind has a spawn egg");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theyNeverTurnOnTheirOwn(GameTestHelper h) {
+        OssuaryHound hound = h.spawnWithNoFreeWill(Corrupted.OSSUARY_HOUND.get(), new Vec3(0.5, 1.0, 1.5));
+        TheGorged gorged = h.spawnWithNoFreeWill(Corrupted.GORGED.get(), new Vec3(1.5, 1.0, 1.5));
+        Zombie zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new Vec3(2.5, 1.0, 1.5));
+        h.assertTrue(hound.isAlliedTo(gorged) && gorged.isAlliedTo(hound), "the Corrupted are allies");
+        int hit = gorged.slam();
+        h.assertTrue(hound.getHealth() == hound.getMaxHealth(), "the slam spares a hound");
+        h.assertTrue(hit >= 1 && zombie.getHealth() < zombie.getMaxHealth(), "but not a zombie (hit " + hit + ")");
+        h.assertTrue(zombie.getDeltaMovement().y > 0.1, "and throws it");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void thePenitentsWoundsBleed(GameTestHelper h) {
+        FlayedPenitent penitent = h.spawnWithNoFreeWill(Corrupted.FLAYED_PENITENT.get(), new Vec3(0.5, 1.0, 1.5));
+        Zombie zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new Vec3(2.5, 1.0, 1.5));
+        h.assertTrue(penitent.doHurtTarget(zombie), "the scythe should land");
+        MobEffectInstance wound = zombie.getEffect(Corrupted.BLEEDING);
+        h.assertTrue(wound != null && wound.getAmplifier() == 0, "and open a wound");
+        FlayedPenitent.bleed(zombie, penitent);
+        FlayedPenitent.bleed(zombie, penitent);
+        FlayedPenitent.bleed(zombie, penitent);
+        h.assertTrue(zombie.getEffect(Corrupted.BLEEDING).getAmplifier() == 2, "wounds deepen, but only so far");
+        float before = zombie.getHealth();
+        h.runAfterDelay(30, () -> {
+            h.assertTrue(zombie.getHealth() < before, "bleeding should hurt over time");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void theMatronHatchesNoMoreThanSix(GameTestHelper h) {
+        BroodMatron matron = h.spawnWithNoFreeWill(Corrupted.BROOD_MATRON.get(), new Vec3(1.5, 1.0, 1.5));
+        int made = matron.hatch(null, 10);
+        h.assertTrue(made == BroodMatron.MAX_BROOD, "she hatches up to six, made " + made);
+        h.assertTrue(matron.hatch(null, 2) == 0, "and no more while they live");
+        h.getLevel().getEntitiesOfClass(Broodling.class, matron.getBoundingBox().inflate(30.0)).forEach(Broodling::discard);
+        h.assertTrue(matron.hatch(null, 1) == 1, "once they're gone, she hatches again");
+        h.getLevel().getEntitiesOfClass(Broodling.class, matron.getBoundingBox().inflate(30.0)).forEach(Broodling::discard);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theLamplighterMovesOnlyWhenUnseen(GameTestHelper h) {
+        HollowLamplighter lamp = h.spawnWithNoFreeWill(Corrupted.HOLLOW_LAMPLIGHTER.get(), new Vec3(0.5, 1.0, 0.5));
+        Zombie zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new Vec3(2.5, 1.0, 2.5));
+        face(zombie, lamp.position());
+        h.assertTrue(HollowLamplighter.watchedBy(zombie, lamp), "a zombie facing it sees it");
+        face(zombie, zombie.position().scale(2.0).subtract(lamp.position()));
+        h.assertTrue(!HollowLamplighter.watchedBy(zombie, lamp), "a zombie facing away doesn't");
+        h.succeed();
+    }
+
+    private static void face(Zombie z, Vec3 at) {
+        Vec3 d = at.subtract(z.position());
+        float yaw = (float) (Math.atan2(d.z, d.x) * 180.0 / Math.PI) - 90.0F;
+        z.setYRot(yaw);
+        z.setYHeadRot(yaw);
+        z.yHeadRotO = yaw;
+        z.setXRot(0.0F);
+    }
+}

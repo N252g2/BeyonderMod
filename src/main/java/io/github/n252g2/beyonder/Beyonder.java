@@ -10,6 +10,7 @@ import io.github.n252g2.beyonder.core.BeyonderAttachments;
 import io.github.n252g2.beyonder.core.BeyonderConfig;
 import io.github.n252g2.beyonder.core.Corruption;
 import io.github.n252g2.beyonder.core.EquipmentRules;
+import io.github.n252g2.beyonder.corrupted.Corrupted;
 import io.github.n252g2.beyonder.net.BeyonderNetwork;
 import io.github.n252g2.beyonder.pathway.apothecary.ApothecaryPathway;
 import io.github.n252g2.beyonder.pathway.apprentice.ApprenticePathway;
@@ -71,6 +72,7 @@ public class Beyonder {
         CityBlocks.init();
         BeyonderItems.init();
         BeyonderTab.init();
+        Corrupted.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         TABS.register(modBus);

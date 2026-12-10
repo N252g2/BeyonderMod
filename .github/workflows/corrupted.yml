@@ -1,0 +1,55 @@
+name: Corrupted check
+
+# Puts each of the Corrupted on a lantern-lit stage and photographs it by night (still, walking,
+# swinging, using its skill), by day and from behind, then all of them in a row. Contact sheets go to
+# the 'corrupted-screens-<branch>' branch. Run by hand, or by pushing to the 'corrupted-check' branch.
+on:
+  workflow_dispatch:
+  push:
+    branches: [corrupted-check]
+
+jobs:
+  corrupted:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          java-version: "21"
+          distribution: temurin
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Make a world with the dedicated server
+        run: |
+          mkdir -p run && echo "eula=true" > run/eula.txt
+          printf 'online-mode=false\nspawn-protection=0\nlevel-name=smokeworld\nlevel-type=minecraft\\:flat\n' > run/server.properties
+          ( ./gradlew runServer --console=plain > server.log 2>&1 & )
+          for i in $(seq 1 150); do grep -q "Done (" server.log && break; sleep 5; done
+          pkill -f "net.neoforged" || true; sleep 8
+          mkdir -p run/saves && mv run/smokeworld run/saves/smoke && ls run/saves/smoke
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
+          pip install -q pillow
+          printf 'renderDistance:6\nsimulationDistance:6\ngraphicsMode:1\nparticles:0\nmaxFps:30\nonboardAccessibility:false\ntutorialStep:none\nnarrator:0\n' > run/options.txt
+      - name: Photograph the Corrupted
+        run: |
+          export LIBGL_ALWAYS_SOFTWARE=1 BEYONDER_SELFTEST=1 BEYONDER_CORRUPTEDTEST=1
+          timeout 1200 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --console=plain > client.log 2>&1 || true
+          grep -nE "beyonder-selftest|Exception|Caused by|Crash" client.log | head -60
+          mkdir -p /tmp/shots && mv run/screenshots/corrupted_*.png /tmp/shots/ 2>/dev/null || true
+          ls /tmp/shots | wc -l
+      - name: Make the sheets, publish to 'corrupted-screens-<branch>'
+        run: |
+          python3 tools/ci/corrupted_sheets.py /tmp/shots /tmp/out/sheets
+          mkdir -p /tmp/out/full && cp /tmp/shots/*.png /tmp/out/full/ 2>/dev/null || true
+          cp client.log /tmp/out/
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git checkout --orphan corrupted-tmp && git rm -rq --cached . && rm -rf -- * .github 2>/dev/null || true
+          cp -r /tmp/out/* . ; git add -f sheets full client.log 2>/dev/null || true
+          git commit -qm "Screenshots from the Corrupted check" && git push -f origin "corrupted-tmp:corrupted-screens-${GITHUB_REF_NAME}"
+      - name: Fail if the tour didn't finish
+        run: |
+          grep -q "corrupted tour done" /tmp/out/client.log
