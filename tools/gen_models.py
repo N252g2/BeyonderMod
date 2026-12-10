@@ -424,7 +424,7 @@ def dagger():
         box("edge_r", [9.4, 2.9, 7.7], [9.6, 10.5, 8.3], E),
     ]
     write("dagger", textures("blade", "edge", "fuller", "metal", "leather", particle="blade"),
-          els, melee_display([8, -0.8, 8], 22, fp_scale=0.62, tp_scale=0.72, els=els))
+          els, melee_display([8, -0.8, 8], 22, fp_scale=0.42, tp_scale=0.66, els=els))
 
 
 def rapier():

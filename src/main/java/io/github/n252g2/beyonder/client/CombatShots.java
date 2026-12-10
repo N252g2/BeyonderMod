@@ -154,7 +154,7 @@ final class CombatShots {
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
                 server.execute(() -> unarm(server, mc));
                 duellists(mc, List.of(kit));
-                camera(server, mc, 35.0, 3.4);
+                camera(server, mc, -35.0, 3.4);
             }, () -> {}, none, "prep"));
             for (int i = 0; i < steps; i++) {
                 int step = i;
@@ -167,7 +167,7 @@ final class CombatShots {
                 STEPS.add(new Step(ticks + 6, () -> CombatAnimator.startAttack(DUELLISTS.get(0), attack.clip(), off, ticks, attack.upswing()),
                         () -> {}, grabs, id + "_tp_s" + step));
             }
-            STEPS.add(new Step(6, () -> camera(server, mc, 100.0, 3.4), () -> {}, none, "settle"));
+            STEPS.add(new Step(6, () -> camera(server, mc, -100.0, 3.4), () -> {}, none, "settle"));
             for (int i = 0; i < Math.min(steps, 3); i++) {
                 int step = i;
                 boolean off = dual && step % 2 == 1;
@@ -177,7 +177,7 @@ final class CombatShots {
                         () -> {}, new int[] {Math.round(ticks * attack.upswing())}, id + "_side_s" + step));
             }
             STEPS.add(new Step(10, () -> {
-                camera(server, mc, 35.0, 3.4);
+                camera(server, mc, -35.0, 3.4);
                 CombatAnimator.guard(DUELLISTS.get(0), true);
             }, () -> {}, new int[] {8}, id + "_tp_guard"));
             STEPS.add(new Step(8, () -> {
@@ -274,7 +274,6 @@ final class CombatShots {
             double a = i * 0.45;
             mc.level.addParticle(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, Math.cos(a) * 0.25, 0.1 + (i % 3) * 0.05, Math.sin(a) * 0.25);
         }
-        mc.level.addParticle(ParticleTypes.FLASH, at.x, at.y, at.z, 0, 0, 0);
     }
 
     /** Our own weapon for the first-person frames (put away for the third-person ones). */

@@ -376,7 +376,7 @@ public final class CombatClient {
         pose.popPose();
     }
 
-    /** Offsets the hand, then turns it about the grip. */
+    /** Offsets the hand, then turns it about the grip (and rolls the weapon about its length). */
     private static void transform(PoseStack pose, HumanoidArm side, float[] tf) {
         float k = side == HumanoidArm.RIGHT ? 1.0F : -1.0F;
         float px = 0.6F * k, py = -0.58F, pz = -0.74F;
@@ -385,6 +385,7 @@ public final class CombatClient {
         pose.mulPose(Axis.YP.rotationDegrees(tf[4]));
         pose.mulPose(Axis.XP.rotationDegrees(tf[3]));
         pose.mulPose(Axis.ZP.rotationDegrees(tf[5]));
+        pose.mulPose(Axis.YP.rotationDegrees(tf[6]));
         pose.translate(-px, -py, -pz);
     }
 }

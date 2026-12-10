@@ -439,9 +439,8 @@ public final class Combat {
         }
         Vec3 at = contact(player, src);
         if (player.level() instanceof ServerLevel level) {
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 14, 0.15, 0.15, 0.15, 0.25);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 18, 0.15, 0.15, 0.15, 0.3);
             level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 10, 0.1, 0.1, 0.1, 0.5);
-            level.sendParticles(ParticleTypes.FLASH, at.x, at.y, at.z, 1, 0, 0, 0, 0);
         }
         player.level().playSound(null, at.x, at.y, at.z, CombatRegistry.PARRY.get(), SoundSource.PLAYERS, 1.0F,
                 0.95F + player.getRandom().nextFloat() * 0.1F);

@@ -324,7 +324,7 @@ public final class CombatAnimator {
     // ------------------------------------------------------------------ first person
 
     /**
-     * The hand's motion on screen for one side (offset x, y, z and turns about x, y, z in degrees), or
+     * The hand's motion on screen for one side (offset x, y, z, turns about x, y, z and a roll, in degrees), or
      * null if the fight isn't moving that hand.
      */
     public static float[] firstPerson(Player player, HumanoidArm side, float now) {
@@ -357,11 +357,11 @@ public final class CombatAnimator {
             if (t >= 0.0F && t < 1.0F) {
                 float bump = Mth.sin(Mth.PI * Mth.clamp(t / 0.7F, 0.0F, 1.0F));
                 float[] v = switch (r.kind) {
-                    case CombatAnimPayload.PARRY -> new float[] {0.08F * bump, 0.04F * bump, 0, 0, -15 * bump, -25 * bump};
-                    case CombatAnimPayload.BLOCK -> new float[] {0, -0.04F * bump, 0.1F * bump, 10 * bump, 0, 0};
+                    case CombatAnimPayload.PARRY -> new float[] {0.06F * bump, 0.04F * bump, 0, 0, -10 * bump, -20 * bump, 0};
+                    case CombatAnimPayload.BLOCK -> new float[] {0, -0.04F * bump, 0.08F * bump, 10 * bump, 0, 0, 0};
                     default -> {
                         float w = smooth(Mth.clamp(t / 0.12F, 0.0F, 1.0F)) * (1.0F - smooth(Mth.clamp((t - 0.6F) / 0.4F, 0.0F, 1.0F)));
-                        yield new float[] {0.15F * w, -0.35F * w, 0.1F * w, 30 * w, -20 * w, -40 * w};
+                        yield new float[] {0.15F * w, -0.35F * w, 0.1F * w, 30 * w, -20 * w, -40 * w, 0};
                     }
                 };
                 out = add(out, mirrorView(v, side), 1.0F);
@@ -376,8 +376,8 @@ public final class CombatAnimator {
     }
 
     private static float[] add(float[] base, float[] v, float w) {
-        float[] out = base == null ? new float[6] : base;
-        for (int i = 0; i < 6; i++) {
+        float[] out = base == null ? new float[7] : base;
+        for (int i = 0; i < 7; i++) {
             out[i] += v[i] * w;
         }
         return out;
@@ -387,7 +387,7 @@ public final class CombatAnimator {
         if (side == HumanoidArm.RIGHT) {
             return v;
         }
-        return new float[] {-v[0], v[1], v[2], v[3], -v[4], -v[5]};
+        return new float[] {-v[0], v[1], v[2], v[3], -v[4], -v[5], -v[6]};
     }
 
     // ------------------------------------------------------------------ keyframes
@@ -462,12 +462,12 @@ public final class CombatAnimator {
     }
 
     static float[] sampleView(float[][] keys, float t) {
-        float[] out = new float[6];
+        float[] out = new float[7];
         for (int i = 1; i < keys.length; i++) {
             if (t <= keys[i][0] || i == keys.length - 1) {
                 float[] a = keys[i - 1], b = keys[i];
                 float f = smooth(Mth.clamp((t - a[0]) / Math.max(1.0E-4F, b[0] - a[0]), 0.0F, 1.0F));
-                for (int c = 0; c < 6; c++) {
+                for (int c = 0; c < 7; c++) {
                     out[c] = Mth.lerp(f, a[c + 1], b[c + 1]);
                 }
                 return out;
