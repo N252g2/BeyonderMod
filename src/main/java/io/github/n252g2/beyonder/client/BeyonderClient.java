@@ -1,6 +1,8 @@
 package io.github.n252g2.beyonder.client;
 
 import io.github.n252g2.beyonder.Beyonder;
+import io.github.n252g2.beyonder.client.combat.CombatAnimator;
+import io.github.n252g2.beyonder.client.combat.CombatClient;
 import io.github.n252g2.beyonder.client.corrupted.CorruptedRenderers;
 import io.github.n252g2.beyonder.client.map.ExploredMap;
 import io.github.n252g2.beyonder.client.menu.BeyonderMenuScreen;
@@ -9,6 +11,7 @@ import io.github.n252g2.beyonder.content.BeyonderItems;
 import io.github.n252g2.beyonder.item.SwordCaneItem;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -16,6 +19,7 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -75,6 +79,11 @@ public class BeyonderClient {
         NeoForge.EVENT_BUS.addListener(EquipmentClient::onInteraction);
         NeoForge.EVENT_BUS.addListener(EquipmentClient::onRenderHand);
         NeoForge.EVENT_BUS.addListener(PlayerAnimator::onClientTick);
+        NeoForge.EVENT_BUS.addListener(CombatClient::onClientTickPre);
+        NeoForge.EVENT_BUS.addListener(CombatClient::onClientTickPost);
+        NeoForge.EVENT_BUS.addListener(CombatClient::onInteraction);
+        NeoForge.EVENT_BUS.addListener(CombatClient::onMovementInput);
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, RenderLivingEvent.Pre.class, CombatAnimator::onRenderLiving);
         NeoForge.EVENT_BUS.addListener(VfxClient::onClientTick);
         if (SelfTest.ENABLED) {
             NeoForge.EVENT_BUS.addListener(SelfTest::onClientTick);

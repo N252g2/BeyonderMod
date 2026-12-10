@@ -1,0 +1,88 @@
+{
+  "combat.swing_light": {
+    "subtitle": "subtitles.beyonder.combat.swing_light",
+    "sounds": [
+      {
+        "name": "beyonder:combat/swing_light1",
+        "volume": 1.0
+      },
+      {
+        "name": "beyonder:combat/swing_light2",
+        "volume": 1.0
+      },
+      {
+        "name": "beyonder:combat/swing_light3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "combat.swing": {
+    "subtitle": "subtitles.beyonder.combat.swing",
+    "sounds": [
+      {
+        "name": "beyonder:combat/swing1",
+        "volume": 1.0
+      },
+      {
+        "name": "beyonder:combat/swing2",
+        "volume": 1.0
+      },
+      {
+        "name": "beyonder:combat/swing3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "combat.swing_heavy": {
+    "subtitle": "subtitles.beyonder.combat.swing_heavy",
+    "sounds": [
+      {
+        "name": "beyonder:combat/swing_heavy1",
+        "volume": 1.0
+      },
+      {
+        "name": "beyonder:combat/swing_heavy2",
+        "volume": 1.0
+      },
+      {
+        "name": "beyonder:combat/swing_heavy3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "combat.parry": {
+    "subtitle": "subtitles.beyonder.combat.parry",
+    "sounds": [
+      {
+        "name": "beyonder:combat/parry1",
+        "volume": 1.0
+      },
+      {
+        "name": "beyonder:combat/parry2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "combat.block": {
+    "subtitle": "subtitles.beyonder.combat.block",
+    "sounds": [
+      {
+        "name": "beyonder:combat/block1",
+        "volume": 1.0
+      },
+      {
+        "name": "beyonder:combat/block2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "combat.guard_break": {
+    "subtitle": "subtitles.beyonder.combat.guard_break",
+    "sounds": [
+      {
+        "name": "beyonder:combat/guard_break1",
+        "volume": 1.0
+      }
+    ]
+  }
+}

@@ -55,21 +55,56 @@ public final class Stamina {
             return; // a flood of empty swings counts as one every few ticks
         }
         data.lastSwing = now;
-        float cost = cost(player.getMainHandItem());
-        if (cost <= 0.0F) {
+        spend(player, cost(player.getMainHandItem()), true);
+    }
+
+    /** A swing of a combat moveset: the weapon kind's cost, times the moveset's share. */
+    public static void spendSwing(ServerPlayer player, ItemStack weapon, float share) {
+        if (player.isCreative() || player.isSpectator()) {
             return;
         }
-        float before = data.stamina() < 0.0F ? max(player) : data.stamina();
+        PlayerStats.get(player).lastSwing = player.level().getGameTime();
+        spend(player, cost(weapon) * share, true);
+    }
+
+    /**
+     * Takes stamina, and returns how much there was to take. Asking for more than there is empties
+     * the pool and, if {@code wind}, leaves the player winded. Stamina spent trains the Stamina stat.
+     */
+    public static float spend(ServerPlayer player, float cost, boolean wind) {
+        if (cost <= 0.0F || player.isCreative() || player.isSpectator()) {
+            return Math.max(0.0F, cost);
+        }
+        StatsData data = PlayerStats.get(player);
+        float before = current(player);
         float spent = Math.min(before, cost);
         data.setStamina(Math.max(0.0F, before - cost));
-        data.lastSpend = now;
-        if (before < cost) {
+        data.lastSpend = player.level().getGameTime();
+        if (before < cost && wind) {
             data.setWinded(true);
             winded(player, true);
         }
         if (spent > 0.0F) {
             PlayerStats.train(player, Stat.STAMINA, spent * Balance.trainStamina());
         }
+        return spent;
+    }
+
+    /** Stamina left right now (server side). */
+    public static float current(Player player) {
+        StatsData data = PlayerStats.get(player);
+        return data.stamina() < 0.0F ? max(player) : Math.min(data.stamina(), max(player));
+    }
+
+    /** Gives stamina back, up to the maximum. */
+    public static void restore(ServerPlayer player, float amount) {
+        StatsData data = PlayerStats.get(player);
+        data.setStamina(Math.min(max(player), current(player) + amount));
+    }
+
+    /** Holds off the regain of stamina (a raised guard doesn't rest). */
+    public static void hold(ServerPlayer player) {
+        PlayerStats.get(player).lastSpend = player.level().getGameTime();
     }
 
     /** A swing at nothing, as the client reports it. */

@@ -2,6 +2,7 @@ package io.github.n252g2.beyonder.content;
 
 import io.github.n252g2.beyonder.Beyonder;
 import io.github.n252g2.beyonder.brewing.Formula;
+import io.github.n252g2.beyonder.combat.Movesets;
 import io.github.n252g2.beyonder.core.Equipment;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.item.BeyonderPotionItem;
@@ -11,6 +12,7 @@ import io.github.n252g2.beyonder.item.CrimsonGreatswordItem;
 import io.github.n252g2.beyonder.item.DeathKnellItem;
 import io.github.n252g2.beyonder.item.FormulaItem;
 import io.github.n252g2.beyonder.item.LoreItem;
+import io.github.n252g2.beyonder.item.MeleeWeaponItem;
 import io.github.n252g2.beyonder.item.PendulumItem;
 import io.github.n252g2.beyonder.item.RevolverItem;
 import io.github.n252g2.beyonder.item.StaffItem;
@@ -224,6 +226,20 @@ public final class BeyonderItems {
     public static final DeferredItem<StaffItem> CRESCENT_STAFF = Beyonder.ITEMS.registerItem("crescent_staff",
             StaffItem::new, new Item.Properties().stacksTo(1).durability(500).rarity(Rarity.UNCOMMON));
 
+    // period weapons, each with its own moveset (see combat.Movesets; tools/gen_models.py builds them)
+    public static final DeferredItem<MeleeWeaponItem> DAGGER = weapon("dagger", Tiers.IRON, 1, -1.6F, 0.0F,
+            Movesets.Category.DAGGER, Equipment.Kind.BLADE, new Item.Properties());
+    public static final DeferredItem<MeleeWeaponItem> RAPIER = weapon("rapier", Tiers.IRON, 2, -2.0F, 0.0F,
+            Movesets.Category.RAPIER, Equipment.Kind.BLADE, new Item.Properties());
+    public static final DeferredItem<MeleeWeaponItem> SABRE = weapon("sabre", Tiers.IRON, 3, -2.3F, 0.0F,
+            Movesets.Category.SABRE, Equipment.Kind.BLADE, new Item.Properties());
+    public static final DeferredItem<MeleeWeaponItem> WAR_HAMMER = weapon("war_hammer", Tiers.IRON, 7, -3.2F, 0.75F,
+            Movesets.Category.WAR_HAMMER, Equipment.Kind.HEAVY, new Item.Properties());
+    public static final DeferredItem<MeleeWeaponItem> SPEAR = weapon("spear", Tiers.IRON, 3, -2.7F, 0.0F,
+            Movesets.Category.SPEAR, Equipment.Kind.STAFF, new Item.Properties());
+    public static final DeferredItem<MeleeWeaponItem> SCYTHE = weapon("scythe", Tiers.IRON, 5, -3.0F, 0.25F,
+            Movesets.Category.SCYTHE, Equipment.Kind.STAFF, new Item.Properties().rarity(Rarity.UNCOMMON));
+
     // ---------------------------------------------------------------- clothing (tools/gen_clothing.py draws them)
     public static final DeferredItem<ClothingItem> TOP_HAT = clothing("top_hat", Equipment.Slot.HAT, ClothingItem.Hat.TOP_HAT, false);
     public static final DeferredItem<ClothingItem> BOWLER_HAT = clothing("bowler_hat", Equipment.Slot.HAT, ClothingItem.Hat.BOWLER, false);
@@ -243,6 +259,11 @@ public final class BeyonderItems {
     public static final List<DeferredItem<ClothingItem>> CLOTHING = List.of(TOP_HAT, BOWLER_HAT, FLAT_CAP, FROCK_COAT,
             OVERCOAT, TWEED_JACKET, BURGUNDY_WAISTCOAT, BROCADE_WAISTCOAT, LEATHER_GLOVES, WHITE_GLOVES,
             PINSTRIPE_TROUSERS, BLACK_TROUSERS, OXFORD_SHOES, RIDING_BOOTS);
+
+    private static DeferredItem<MeleeWeaponItem> weapon(String name, Tiers tier, int damage, float speed, float knockback,
+            Movesets.Category category, Equipment.Kind kind, Item.Properties properties) {
+        return Beyonder.ITEMS.registerItem(name, p -> new MeleeWeaponItem(tier, damage, speed, knockback, category, kind, p), properties);
+    }
 
     private static DeferredItem<ClothingItem> clothing(String name, Equipment.Slot slot, ClothingItem.Hat hat, boolean sleeves) {
         return Beyonder.ITEMS.registerItem(name, p -> new ClothingItem(p, slot, hat, sleeves));
@@ -290,6 +311,7 @@ public final class BeyonderItems {
                 COPPER_PENNY, SILVER_SOLI, GOLD_POUND,
                 REVOLVER, DEATH_KNELL, REVOLVER_ROUND, SILVER_ROUND,
                 LONGSWORD, SWORD_CANE, CRIMSON_GREATSWORD, CRESCENT_STAFF,
+                DAGGER, RAPIER, SABRE, WAR_HAMMER, SPEAR, SCYTHE,
                 TOP_HAT, BOWLER_HAT, FLAT_CAP, FROCK_COAT, OVERCOAT, TWEED_JACKET, BURGUNDY_WAISTCOAT, BROCADE_WAISTCOAT,
                 LEATHER_GLOVES, WHITE_GLOVES, PINSTRIPE_TROUSERS, BLACK_TROUSERS, OXFORD_SHOES, RIDING_BOOTS));
         return all;

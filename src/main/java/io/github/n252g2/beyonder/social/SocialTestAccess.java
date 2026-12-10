@@ -99,4 +99,15 @@ public final class SocialTestAccess {
         }
         return null;
     }
+
+    /** For other tests: puts two players in a party together. */
+    public static void party(UUID leader, UUID member) {
+        Parties.Party p = Parties.create(leader);
+        Parties.join(p, member);
+    }
+
+    /** For other tests: takes a player out of their party. */
+    public static void leaveParty(UUID player) {
+        Parties.leave(player);
+    }
 }

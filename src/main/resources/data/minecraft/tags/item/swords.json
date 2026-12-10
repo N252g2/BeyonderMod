@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "beyonder:longsword",
+    "beyonder:sword_cane",
+    "beyonder:crimson_greatsword",
+    "beyonder:dagger",
+    "beyonder:rapier",
+    "beyonder:sabre",
+    "beyonder:war_hammer",
+    "beyonder:spear",
+    "beyonder:scythe"
+  ]
+}

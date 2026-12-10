@@ -68,6 +68,10 @@ public final class SelfTest {
             CorruptedShots.tick(mc, server, t);
             return;
         }
+        if (mode.equals("combat")) {
+            CombatShots.tick(mc, server, t);
+            return;
+        }
         if (t % 20 == 0) {
             org.slf4j.LoggerFactory.getLogger("beyonder-selftest").info("self-test tick {}", t);
         }

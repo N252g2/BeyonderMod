@@ -1,5 +1,6 @@
 package io.github.n252g2.beyonder.client;
 
+import io.github.n252g2.beyonder.client.combat.CombatAnimator;
 import io.github.n252g2.beyonder.core.Equipment;
 import io.github.n252g2.beyonder.core.Equipment.Kind;
 import io.github.n252g2.beyonder.core.PlayerAnim;
@@ -20,8 +21,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
- * Procedural body animation for players: a combat stance while weapons are drawn, three-step attack
- * combos per weapon type, drawing and sheathing, gun handling (recoil, reload) and ability casting.
+ * Procedural body animation for players: a combat stance while weapons are drawn (the fight itself is
+ * combat.CombatAnimator's), drawing and sheathing, gun handling (recoil, reload) and ability casting.
  *
  * <p>Poses are arm rotations (radians) blended over vanilla's pose after it is set up each frame,
  * so walking, sneaking and looking still come through. Other players' animations arrive from the
@@ -36,7 +37,6 @@ public final class PlayerAnimator {
     }
 
     private static final Map<Integer, Active> ACTIVE = new HashMap<>();
-    private static final Map<Integer, int[]> COMBO = new HashMap<>(); // entity id -> {step, tick of last swing}
 
     /** Six angles: right arm x, y, z, then left arm x, y, z. NaN leaves that angle alone. */
     private static final float N = Float.NaN;
@@ -63,7 +63,6 @@ public final class PlayerAnimator {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             ACTIVE.clear();
-            COMBO.clear();
             return;
         }
         PlayerAnimPayload p;
@@ -72,14 +71,6 @@ public final class PlayerAnimator {
             PlayerAnim anim = PlayerAnim.byId(p.anim());
             if (e != null && anim != null) {
                 start(e, anim, p.variant());
-            }
-        }
-        // A swing that starts soon after the last one is the next step of the combo.
-        for (Player player : mc.level.players()) {
-            if (player.swinging && player.swingTime == 0) {
-                int[] c = COMBO.computeIfAbsent(player.getId(), k -> new int[] {2, -100});
-                c[0] = player.tickCount - c[1] < 22 ? (c[0] + 1) % 3 : 0;
-                c[1] = player.tickCount;
             }
         }
         ACTIVE.entrySet().removeIf(en -> {
@@ -139,13 +130,8 @@ public final class PlayerAnimator {
             blend(model, stance, w);
         }
 
-        // 2. attack combos with melee weapons (and fists) while drawn
-        if (drawn && model.attackTime > 0.0F && kind != Kind.GUN && kind != Kind.BOW && !using) {
-            int[] c = COMBO.get(player.getId());
-            int step = c == null ? 0 : c[0];
-            float[] swing = attack(kind, step, model.attackTime, stance(kind, player.getOffhandItem()));
-            blend(model, swing, 1.0F);
-        }
+        // 2. the fight: guard, swings and their jolts, full body (see combat.CombatAnimator)
+        CombatAnimator.pose(model, player, now, stance(kind, player.getOffhandItem()), drawn && !using);
 
         // 3. the running animation on top
         if (active != null) {
@@ -200,53 +186,6 @@ public final class PlayerAnimator {
             }
         }
         return s;
-    }
-
-    /** One swing of a three-step combo; t is vanilla's 0-1 attack progress. */
-    static float[] attack(Kind kind, int step, float t, float[] stance) {
-        if (kind == Kind.HEAVY) {
-            // every step is a two-handed overhead blow, alternating sides
-            float side = step % 2 == 0 ? 1.0F : -1.0F;
-            return keys(t, new float[][] {
-                    {0.0F, stance[0], stance[1], stance[2], stance[3], stance[4], stance[5]},
-                    {0.3F, -2.8F, -0.3F * side, 0.1F, -2.8F, 0.4F * side, -0.1F},
-                    {0.6F, -0.35F, -0.45F, 0.0F, -0.45F, 0.65F, 0.0F},
-                    {1.0F, stance[0], stance[1], stance[2], stance[3], stance[4], stance[5]}});
-        }
-        if (kind == Kind.FISTS) {
-            return switch (step) {
-                case 0 -> keys(t, new float[][] {   // right jab
-                        {0.0F, stance[0], stance[1], 0.0F, stance[3], stance[4], 0.0F},
-                        {0.35F, -1.6F, -0.1F, 0.0F, stance[3], stance[4], 0.0F},
-                        {1.0F, stance[0], stance[1], 0.0F, stance[3], stance[4], 0.0F}});
-                case 1 -> keys(t, new float[][] {   // left jab
-                        {0.0F, stance[0], stance[1], 0.0F, stance[3], stance[4], 0.0F},
-                        {0.35F, stance[0], stance[1], 0.0F, -1.6F, 0.1F, 0.0F},
-                        {1.0F, stance[0], stance[1], 0.0F, stance[3], stance[4], 0.0F}});
-                default -> keys(t, new float[][] {  // hook
-                        {0.0F, stance[0], stance[1], 0.0F, stance[3], stance[4], 0.0F},
-                        {0.25F, -1.4F, 0.6F, 0.3F, stance[3], stance[4], 0.0F},
-                        {0.55F, -1.5F, -0.7F, 0.0F, stance[3], stance[4], 0.0F},
-                        {1.0F, stance[0], stance[1], 0.0F, stance[3], stance[4], 0.0F}});
-            };
-        }
-        return switch (step) {
-            case 0 -> keys(t, new float[][] {       // diagonal cut, high right to low left
-                    {0.0F, stance[0], stance[1], stance[2], stance[3], stance[4], stance[5]},
-                    {0.25F, -2.5F, 0.35F, 0.45F, -0.5F, 0.3F, -0.1F},
-                    {0.6F, -0.55F, -0.75F, -0.1F, -0.3F, 0.2F, -0.2F},
-                    {1.0F, stance[0], stance[1], stance[2], stance[3], stance[4], stance[5]}});
-            case 1 -> keys(t, new float[][] {       // horizontal sweep, right to left
-                    {0.0F, stance[0], stance[1], stance[2], stance[3], stance[4], stance[5]},
-                    {0.25F, -1.4F, 0.9F, 0.35F, -0.4F, 0.3F, -0.1F},
-                    {0.6F, -1.5F, -0.95F, 0.0F, -0.4F, 0.2F, -0.3F},
-                    {1.0F, stance[0], stance[1], stance[2], stance[3], stance[4], stance[5]}});
-            default -> keys(t, new float[][] {      // thrust
-                    {0.0F, stance[0], stance[1], stance[2], stance[3], stance[4], stance[5]},
-                    {0.3F, -0.55F, 0.15F, 0.05F, -0.6F, 0.4F, 0.0F},
-                    {0.55F, -1.62F, -0.05F, 0.0F, -0.25F, 0.2F, -0.15F},
-                    {1.0F, stance[0], stance[1], stance[2], stance[3], stance[4], stance[5]}});
-        };
     }
 
     /**

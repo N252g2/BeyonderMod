@@ -1,6 +1,7 @@
 package io.github.n252g2.beyonder.net;
 
 import io.github.n252g2.beyonder.brewing.Brewing;
+import io.github.n252g2.beyonder.combat.Combat;
 import io.github.n252g2.beyonder.core.Abilities;
 import io.github.n252g2.beyonder.core.Ability;
 import io.github.n252g2.beyonder.core.AbilityBar;
@@ -49,6 +50,20 @@ public final class BeyonderNetwork {
                         Stamina.swingAtNothing(player);
                     }
                 }));
+        registrar.playToServer(CombatActionPayload.TYPE, CombatActionPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        Combat.act(player, payload);
+                    }
+                }));
+        registrar.playToServer(StrikePayload.TYPE, StrikePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        Combat.strike(player, payload.combo(), payload.offhand(), payload.targets());
+                    }
+                }));
+        registrar.playToClient(CombatAnimPayload.TYPE, CombatAnimPayload.STREAM_CODEC,
+                (payload, context) -> ClientInbox.accept(payload));
         registrar.playToClient(CityInfoPayload.TYPE, CityInfoPayload.STREAM_CODEC,
                 (payload, context) -> ClientInbox.accept(payload));
         registrar.playToClient(SpiritMarkerPayload.TYPE, SpiritMarkerPayload.STREAM_CODEC,

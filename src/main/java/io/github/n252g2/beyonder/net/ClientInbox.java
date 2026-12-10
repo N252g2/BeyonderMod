@@ -18,6 +18,7 @@ public final class ClientInbox {
     private static volatile int characterVersion;
     private static final Map<Integer, EquipStatePayload> EQUIP = new ConcurrentHashMap<>();
     private static final Queue<PlayerAnimPayload> ANIMS = new ConcurrentLinkedQueue<>();
+    private static final Queue<CombatAnimPayload> COMBAT = new ConcurrentLinkedQueue<>();
     private static final Queue<VfxPayload> EFFECTS = new ConcurrentLinkedQueue<>();
 
     private static volatile SocialSnapshotPayload social = SocialSnapshotPayload.empty();
@@ -133,6 +134,14 @@ public final class ClientInbox {
         return ANIMS.poll();
     }
 
+    public static void accept(CombatAnimPayload payload) {
+        COMBAT.add(payload);
+    }
+
+    public static CombatAnimPayload pollCombat() {
+        return COMBAT.poll();
+    }
+
     public static void accept(BrewStartPayload payload) {
         BREWS.add(payload);
     }
@@ -162,6 +171,7 @@ public final class ClientInbox {
         CHARACTERS.clear();
         EQUIP.clear();
         ANIMS.clear();
+        COMBAT.clear();
         characterVersion++;
         resetWorld();
     }

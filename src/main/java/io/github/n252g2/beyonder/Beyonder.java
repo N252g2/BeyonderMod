@@ -1,6 +1,8 @@
 package io.github.n252g2.beyonder;
 
 import com.mojang.logging.LogUtils;
+import io.github.n252g2.beyonder.combat.Combat;
+import io.github.n252g2.beyonder.combat.CombatRegistry;
 import io.github.n252g2.beyonder.content.BeyonderItems;
 import io.github.n252g2.beyonder.content.BeyonderParticles;
 import io.github.n252g2.beyonder.content.BeyonderTab;
@@ -73,6 +75,7 @@ public class Beyonder {
         BeyonderItems.init();
         BeyonderTab.init();
         Corrupted.register(modBus);
+        CombatRegistry.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         TABS.register(modBus);
@@ -112,6 +115,7 @@ public class Beyonder {
         Corruption.register();
         Social.register();
         PlayerStats.register();
+        Combat.register();
         modBus.addListener(BeyonderNetwork::register);
         LOGGER.info("Beyonder loaded. The fog settles over Tingen.");
     }

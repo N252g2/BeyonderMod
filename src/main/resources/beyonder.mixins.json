@@ -6,6 +6,7 @@
   "mixins": [
     "InventoryMenuMixin",
     "InventoryMixin",
+    "LivingEntityAccessor",
     "LivingEntitySwingMixin",
     "PlayerMixin"
   ],
@@ -17,6 +18,7 @@
     "HumanoidArmorLayerMixin",
     "HumanoidModelMixin",
     "ItemInHandLayerMixin",
+    "ItemInHandRendererInvoker",
     "ScreenMixin"
   ],
   "injectors": {

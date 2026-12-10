@@ -57,6 +57,15 @@ public final class BeyonderConfig {
     static final ModConfigSpec.DoubleValue STAMINA_REGEN;
     static final ModConfigSpec.DoubleValue STAMINA_WINDED_UNTIL;
     static final ModConfigSpec.DoubleValue STAMINA_WINDED_SPEED;
+    static final ModConfigSpec.DoubleValue COMBAT_EXTRA_TARGETS;
+    static final ModConfigSpec.DoubleValue COMBAT_GUARD_COST;
+    static final ModConfigSpec.DoubleValue COMBAT_PARRY_SCALE;
+    static final ModConfigSpec.IntValue COMBAT_PARRY_LOCKOUT;
+    static final ModConfigSpec.DoubleValue COMBAT_RIPOSTE;
+    static final ModConfigSpec.IntValue COMBAT_RIPOSTE_TICKS;
+    static final ModConfigSpec.IntValue COMBAT_STAGGER_TICKS;
+    static final ModConfigSpec.IntValue COMBAT_GUARD_BREAK_TICKS;
+    static final ModConfigSpec.DoubleValue COMBAT_PARRY_REFUND;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -142,6 +151,23 @@ public final class BeyonderConfig {
                 .defineInRange("windedUntil", 0.3, 0.0, 1.0);
         STAMINA_WINDED_SPEED = b.comment("Attack speed while winded, as a fraction of normal (0.5 = half as fast).")
                 .defineInRange("windedSpeed", 0.5, 0.05, 1.0);
+        b.pop();
+
+        b.comment("Melee combat: combos, swing arcs, the guard and parrying (see the combat package).").push("combat");
+        COMBAT_EXTRA_TARGETS = b.comment("Share of a swing's damage dealt to every target after the first. Sweeping Edge raises it",
+                "(level III to full damage).").defineInRange("extraTargets", 0.6, 0.0, 1.0);
+        COMBAT_GUARD_COST = b.comment("Stamina spent for each point of damage the guard stops (heavy weapons cost half again more).")
+                .defineInRange("guardCost", 1.0, 0.0, 100.0);
+        COMBAT_PARRY_SCALE = b.comment("Scales every weapon's parry window (the ticks after raising the guard in which a blow is parried).")
+                .defineInRange("parryScale", 1.0, 0.0, 10.0);
+        COMBAT_PARRY_LOCKOUT = b.comment("Ticks after lowering the guard before raising it again can parry (no parry by spamming).")
+                .defineInRange("parryLockout", 10, 0, 200);
+        COMBAT_RIPOSTE = b.comment("Damage multiplier of the first swing to land after a parry.").defineInRange("riposte", 1.5, 1.0, 10.0);
+        COMBAT_RIPOSTE_TICKS = b.comment("Ticks after a parry in which that swing must land.").defineInRange("riposteTicks", 30, 0, 200);
+        COMBAT_STAGGER_TICKS = b.comment("Ticks a parried attacker is staggered (players two thirds as long).")
+                .defineInRange("staggerTicks", 30, 0, 400);
+        COMBAT_GUARD_BREAK_TICKS = b.comment("Ticks a broken guard can't be raised again.").defineInRange("guardBreakTicks", 40, 0, 400);
+        COMBAT_PARRY_REFUND = b.comment("Stamina a parry gives back.").defineInRange("parryRefund", 3.0, 0.0, 100.0);
         b.pop();
 
         SPEC = b.build();

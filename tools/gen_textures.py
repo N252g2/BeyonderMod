@@ -764,6 +764,13 @@ def weapon_textures():
     tex16(lambda x, y, r: rgb((220, 40, 50), 0.7 + 0.6 * max(0.0, 1 - math.hypot(x - 5, y - 5) / 9)), WEAPON, "red_gem.png", 96)
     tex16(lambda x, y, r: rgb((150, 200, 255), 0.7 + 0.5 * max(0.0, 1 - math.hypot(x - 5, y - 5) / 10)) + (235,),
           WEAPON, "spirit_crystal.png", 97)
+    # the period weapons: an ash shaft, brass fittings, blackened iron
+    tex16(lambda x, y, r: rgb((132, 98, 62), (0.88 + 0.12 * math.sin(x * 0.9 + math.sin(y * 0.35) * 1.8))
+                              * (0.82 if (x * 7 + y // 3) % 11 == 0 else 1.0) + (r.random() - .5) * .05), WEAPON, "ash_shaft.png", 98)
+    tex16(lambda x, y, r: rgb((176, 138, 64), 0.8 + 0.3 * ((x + y * 2) % 6) / 6 + (0.2 if (x + y) % 7 == 0 else 0)
+                              + (r.random() - .5) * .05), WEAPON, "brass_fitting.png", 99)
+    tex16(lambda x, y, r: rgb((52, 52, 58), 0.82 + 0.25 * ((x * 2 + y) % 5) / 5 + (0.35 if y in (0, 15) or x in (0, 15) else 0)
+                              + (r.random() - .5) * .08), WEAPON, "dark_iron.png", 100)
 
 
 if __name__ == "__main__":

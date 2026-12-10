@@ -390,6 +390,161 @@ def crescent_staff():
           els, melee_display([8, 0.0, 8], 48, fp_scale=0.42, tp_scale=0.62, els=els))
 
 
+# ---------------------------------------------------------------- period weapons (each fights with its own moveset)
+
+STEEL = {"blade": "beyonder:item/weapon/blade", "edge": "beyonder:item/weapon/edge", "fuller": "beyonder:item/weapon/fuller",
+         "metal": "beyonder:item/weapon/steel_fitting", "leather": "beyonder:item/weapon/leather_wrap",
+         "grip": "beyonder:item/weapon/black_grip", "silver": "beyonder:item/weapon/silver_ornate",
+         "brass": "beyonder:item/weapon/brass_fitting", "ash": "beyonder:item/weapon/ash_shaft",
+         "iron": "beyonder:item/weapon/dark_iron", "dark": "beyonder:item/weapon/dark_blade"}
+
+
+def textures(*names, particle):
+    t = {"particle": STEEL[particle]}
+    for n in names:
+        t[n] = STEEL[n]
+    return t
+
+
+def dagger():
+    """A parrying dagger: a short double-edged blade, straight quillons with a side ring, a leather grip."""
+    B, E, F, M, L = "#blade", "#edge", "#fuller", "#metal", "#leather"
+    els = [
+        box("pommel", [7.0, -5.0, 7.0], [9.0, -3.6, 9.0], M),
+        box("grip", [7.3, -3.6, 7.3], [8.7, 2.0, 8.7], L),
+        box("guard", [4.2, 2.0, 7.3], [11.8, 2.9, 8.7], M),
+        box("quillon_l", [3.6, 2.6, 7.5], [4.4, 3.6, 8.5], M),
+        box("quillon_r", [11.6, 1.3, 7.5], [12.4, 2.3, 8.5], M),
+        box("ring", [6.6, 2.0, 6.4], [9.4, 3.4, 7.3], M),
+        box("blade_low", [6.5, 2.9, 7.6], [9.5, 10.5, 8.4], B),
+        box("blade_high", [6.9, 10.5, 7.65], [9.1, 14.5, 8.35], B),
+        box("tip", [7.4, 14.5, 7.7], [8.6, 16.5, 8.3], E),
+        box("fuller", [7.8, 3.0, 7.55], [8.2, 11.0, 8.45], F),
+        box("edge_l", [6.4, 2.9, 7.7], [6.6, 10.5, 8.3], E),
+        box("edge_r", [9.4, 2.9, 7.7], [9.6, 10.5, 8.3], E),
+    ]
+    write("dagger", textures("blade", "edge", "fuller", "metal", "leather", particle="blade"),
+          els, melee_display([8, -0.8, 8], 22, fp_scale=0.62, tp_scale=0.72, els=els))
+
+
+def rapier():
+    """A duellist's rapier: a long needle of a blade, a silver cup hilt, long quillons and a knuckle bow."""
+    B, E, S, G = "#blade", "#edge", "#silver", "#grip"
+    els = [
+        box("pommel", [7.0, -10.0, 7.0], [9.0, -8.5, 9.0], S),
+        box("pommel_cap", [7.4, -10.6, 7.4], [8.6, -10.0, 8.6], S),
+        box("grip", [7.35, -8.5, 7.35], [8.65, -3.0, 8.65], G),
+        box("cup", [5.2, -3.0, 6.0], [10.8, -1.9, 10.0], S),
+        box("cup_rim", [4.8, -2.2, 6.4], [11.2, -1.6, 9.6], S),
+        box("quillons", [1.2, -2.1, 7.6], [14.8, -1.3, 8.4], S),
+        box("quillon_l_end", [0.6, -2.6, 7.5], [1.6, -0.8, 8.5], S),
+        box("quillon_r_end", [14.4, -2.6, 7.5], [15.4, -0.8, 8.5], S),
+        box("bow_upright", [10.6, -9.4, 7.6], [11.4, -2.2, 8.4], S),
+        box("bow_foot", [8.8, -9.9, 7.6], [11.4, -9.1, 8.4], S),
+        box("ring_l", [5.6, -1.6, 7.0], [6.4, 0.6, 7.6], S),
+        box("ring_r", [9.6, -1.6, 8.4], [10.4, 0.6, 9.0], S),
+        box("ricasso", [7.4, -1.9, 7.6], [8.6, 0.6, 8.4], B),
+        box("blade", [7.55, 0.6, 7.7], [8.45, 26.0, 8.3], B),
+        box("blade_spine", [7.9, 0.6, 7.62], [8.1, 22.0, 8.38], E),
+        box("tip", [7.75, 26.0, 7.8], [8.25, 31.5, 8.2], E),
+    ]
+    write("rapier", textures("blade", "edge", "silver", "grip", particle="silver"),
+          els, melee_display([8, -5.8, 8], 42, fp_scale=0.44, tp_scale=0.6, els=els))
+
+
+def sabre():
+    """A cavalry sabre: a curved single-edged blade, a brass stirrup hilt with a knuckle bow."""
+    B, E, F, R, L = "#blade", "#edge", "#fuller", "#brass", "#leather"
+    els = [
+        box("backstrap", [7.0, -6.8, 7.0], [9.0, -5.8, 9.0], R),
+        box("grip", [7.25, -5.8, 7.25], [8.75, 0.6, 8.75], L),
+        box("guard", [5.0, 0.6, 7.3], [10.6, 1.6, 8.7], R),
+        box("bow_upright", [5.0, -6.0, 7.5], [5.9, 1.0, 8.5], R),
+        box("bow_foot", [5.0, -6.6, 7.5], [8.2, -5.8, 8.5], R),
+        box("quillon", [10.0, -0.6, 7.5], [10.8, 1.0, 8.5], R),
+    ]
+    # the blade curves back as it rises; the edge runs down its outer (-x) side
+    segs = [(1.6, 9.0, 0.0), (9.0, 16.0, 0.3), (16.0, 22.0, 0.7), (22.0, 27.0, 1.3)]
+    for i, (y0, y1, dx) in enumerate(segs):
+        w = 3.0 - i * 0.12
+        els.append(box(f"blade_{i}", [6.6 + dx, y0, 7.6 + i * 0.02], [6.6 + dx + w, y1, 8.4 - i * 0.02], B))
+        els.append(box(f"edge_{i}", [6.45 + dx, y0, 7.72], [6.65 + dx, y1, 8.28], E))
+        els.append(box(f"fuller_{i}", [8.6 + dx, y0, 7.55], [9.1 + dx, y1 - 0.5, 8.45], F))
+    els += [
+        box("tip", [8.8, 27.0, 7.7], [10.6, 30.5, 8.3], B),
+        box("tip_point", [9.6, 30.5, 7.72], [10.6, 31.8, 8.28], E),
+    ]
+    write("sabre", textures("blade", "edge", "fuller", "brass", "leather", particle="blade"),
+          els, melee_display([8, -2.6, 8], 38, fp_scale=0.47, tp_scale=0.62, els=els))
+
+
+def war_hammer():
+    """A long war hammer: an ash haft with iron langets, a flat-faced head with a back spike and a top spike."""
+    A, I, L, R, M = "#ash", "#iron", "#leather", "#brass", "#metal"
+    els = [
+        box("butt", [7.2, -13.0, 7.2], [8.8, -11.5, 8.8], I),
+        box("haft", [7.35, -11.5, 7.35], [8.65, 22.0, 8.65], A),
+        box("grip", [7.2, -8.0, 7.2], [8.8, -1.0, 8.8], L),
+        box("langets", [7.25, 15.0, 7.25], [8.75, 22.0, 8.75], I),
+        box("collar", [6.8, 21.4, 6.8], [9.2, 22.4, 9.2], R),
+        box("head", [4.0, 22.4, 6.0], [12.0, 28.4, 10.0], I),
+        box("face", [1.2, 22.8, 5.6], [4.0, 28.0, 10.4], M),
+        box("face_rim", [0.8, 23.4, 6.0], [1.2, 27.4, 10.0], I),
+        box("spike_root", [12.0, 24.0, 7.0], [14.4, 26.8, 9.0], I),
+        box("spike_tip", [14.4, 24.7, 7.5], [16.4, 26.1, 8.5], M),
+        box("top_spike", [7.25, 28.4, 7.25], [8.75, 31.6, 8.75], M),
+    ]
+    write("war_hammer", textures("ash", "iron", "leather", "brass", "metal", particle="iron"),
+          els, melee_display([8, -4.5, 8], 45, fp_scale=0.45, tp_scale=0.66, els=els))
+
+
+def spear():
+    """A boar spear: an ash shaft with leather grips, a leaf-shaped head and the cross-lugs that stop a charge."""
+    A, I, L, M, B, E, F = "#ash", "#iron", "#leather", "#metal", "#blade", "#edge", "#fuller"
+    els = [
+        box("butt_spike", [7.6, -16.0, 7.6], [8.4, -14.5, 8.4], I),
+        box("butt_cap", [7.3, -14.5, 7.3], [8.7, -13.5, 8.7], I),
+        box("shaft", [7.4, -13.5, 7.4], [8.6, 20.0, 8.6], A),
+        box("grip_low", [7.25, -6.0, 7.25], [8.75, -2.5, 8.75], L),
+        box("grip_high", [7.25, 4.5, 7.25], [8.75, 7.5, 8.75], L),
+        box("socket", [7.1, 19.5, 7.1], [8.9, 22.5, 8.9], M),
+        box("lugs", [4.6, 20.6, 7.6], [11.4, 21.6, 8.4], M),
+        box("head_base", [6.6, 22.5, 7.6], [9.4, 25.0, 8.4], B),
+        box("head_mid", [6.2, 25.0, 7.62], [9.8, 28.0, 8.38], B),
+        box("head_high", [6.8, 28.0, 7.65], [9.2, 30.0, 8.35], B),
+        box("tip", [7.4, 30.0, 7.7], [8.6, 31.8, 8.3], E),
+        box("midrib", [7.8, 22.5, 7.5], [8.2, 30.0, 8.5], F),
+    ]
+    write("spear", textures("ash", "iron", "leather", "metal", "blade", "edge", "fuller", particle="ash"),
+          els, melee_display([8, -4.0, 8], 48, fp_scale=0.42, tp_scale=0.62, els=els))
+
+
+def scythe():
+    """A reaper's scythe: a long ash snath with two hand grips, and a blackened blade sweeping out to one side."""
+    A, I, L, D, E = "#ash", "#iron", "#leather", "#dark", "#edge"
+    els = [
+        box("butt", [7.25, -15.0, 7.25], [8.75, -14.0, 8.75], I),
+        box("snath", [7.4, -14.0, 7.4], [8.6, 26.0, 8.6], A),
+        box("nib_low", [8.6, -4.0, 7.5], [11.6, -3.0, 8.5], A),
+        box("nib_low_grip", [10.0, -4.2, 7.4], [11.8, -2.8, 8.6], L),
+        box("nib_high", [8.6, 10.0, 7.5], [11.6, 11.0, 8.5], A),
+        box("nib_high_grip", [10.0, 9.8, 7.4], [11.8, 11.2, 8.6], L),
+        box("tang", [7.1, 24.0, 7.1], [8.9, 27.5, 8.9], I),
+        box("blade_0", [-2.0, 26.5, 7.7], [7.5, 29.5, 8.3], D),
+        box("blade_1", [-8.0, 26.0, 7.72], [-2.0, 28.5, 8.28], D),
+        box("blade_2", [-12.0, 24.8, 7.74], [-8.0, 27.2, 8.26], D),
+        box("blade_3", [-14.5, 23.0, 7.76], [-12.0, 25.5, 8.24], D),
+        box("blade_tip", [-15.8, 21.0, 7.78], [-14.5, 23.5, 8.22], D),
+        box("edge_0", [-2.0, 26.1, 7.8], [7.0, 26.5, 8.2], E),
+        box("edge_1", [-8.0, 25.6, 7.8], [-2.0, 26.0, 8.2], E),
+        box("edge_2", [-12.0, 24.4, 7.8], [-8.0, 24.8, 8.2], E),
+        box("edge_3", [-14.5, 22.6, 7.8], [-12.0, 23.0, 8.2], E),
+        box("spine", [-8.0, 28.5, 7.76], [6.0, 29.0, 8.24], I),
+    ]
+    write("scythe", textures("ash", "iron", "leather", "dark", "edge", particle="dark"),
+          els, melee_display([8, -3.5, 8], 48, fp_scale=0.42, tp_scale=0.62, els=els))
+
+
 if __name__ == "__main__":
     revolver()
     death_knell()
@@ -398,4 +553,10 @@ if __name__ == "__main__":
     sword_cane(True)
     crimson_greatsword()
     crescent_staff()
+    dagger()
+    rapier()
+    sabre()
+    war_hammer()
+    spear()
+    scythe()
     print("models written")

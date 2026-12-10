@@ -1,5 +1,6 @@
 package io.github.n252g2.beyonder.corrupted;
 
+import io.github.n252g2.beyonder.combat.Combat;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -141,7 +142,9 @@ public abstract class CorruptedMob extends Monster {
             busy--;
         }
         LivingEntity target = getTarget();
-        skills(target != null && target.isAlive() ? target : null);
+        if (!Combat.staggered(this)) { // a parried monster can't use its skills until it recovers
+            skills(target != null && target.isAlive() ? target : null);
+        }
     }
 
     /** This kind's skills, once a tick on the server. */
@@ -149,6 +152,9 @@ public abstract class CorruptedMob extends Monster {
 
     @Override
     public boolean doHurtTarget(Entity target) {
+        if (Combat.staggered(this)) {
+            return false;
+        }
         level().broadcastEntityEvent(this, SWING);
         boolean hit = super.doHurtTarget(target);
         if (hit && target instanceof LivingEntity living) {

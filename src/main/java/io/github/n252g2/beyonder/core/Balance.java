@@ -181,4 +181,42 @@ public final class Balance {
     public static float windedSpeed() {
         return (float) get(BeyonderConfig.STAMINA_WINDED_SPEED);
     }
+
+    // ------------------------------------------------------------------ combat
+
+    public static float extraTargets() {
+        return (float) get(BeyonderConfig.COMBAT_EXTRA_TARGETS);
+    }
+
+    public static float guardCost() {
+        return (float) get(BeyonderConfig.COMBAT_GUARD_COST);
+    }
+
+    public static float parryScale() {
+        return (float) get(BeyonderConfig.COMBAT_PARRY_SCALE);
+    }
+
+    public static int parryLockout() {
+        return get(BeyonderConfig.COMBAT_PARRY_LOCKOUT);
+    }
+
+    public static float riposte() {
+        return (float) get(BeyonderConfig.COMBAT_RIPOSTE);
+    }
+
+    public static int riposteTicks() {
+        return get(BeyonderConfig.COMBAT_RIPOSTE_TICKS);
+    }
+
+    public static int staggerTicks() {
+        return get(BeyonderConfig.COMBAT_STAGGER_TICKS);
+    }
+
+    public static int guardBreakTicks() {
+        return get(BeyonderConfig.COMBAT_GUARD_BREAK_TICKS);
+    }
+
+    public static float parryRefund() {
+        return (float) get(BeyonderConfig.COMBAT_PARRY_REFUND);
+    }
 }

@@ -3,6 +3,7 @@ package io.github.n252g2.beyonder.core;
 import io.github.n252g2.beyonder.Beyonder;
 import io.github.n252g2.beyonder.item.BeyonderPotionItem;
 import io.github.n252g2.beyonder.item.CrimsonGreatswordItem;
+import io.github.n252g2.beyonder.item.MeleeWeaponItem;
 import io.github.n252g2.beyonder.item.RevolverItem;
 import io.github.n252g2.beyonder.item.StaffItem;
 import java.util.Locale;
@@ -136,6 +137,9 @@ public final class Equipment {
             Item item = stack.getItem();
             if (item instanceof RevolverItem) {
                 return GUN;
+            }
+            if (item instanceof MeleeWeaponItem m) {
+                return m.kind();
             }
             if (item instanceof CrimsonGreatswordItem || item instanceof AxeItem || item instanceof MaceItem) {
                 return HEAVY;

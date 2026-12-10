@@ -1,6 +1,7 @@
 package io.github.n252g2.beyonder.stats;
 
 import io.github.n252g2.beyonder.Beyonder;
+import io.github.n252g2.beyonder.combat.Combat;
 import io.github.n252g2.beyonder.core.Balance;
 import io.github.n252g2.beyonder.core.BeyonderAttachments;
 import io.github.n252g2.beyonder.net.ClientInbox;
@@ -252,7 +253,9 @@ public final class PlayerStats {
     private static void onAttack(AttackEntityEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             get(player).lastMelee = player.level().getGameTime();
-            Stamina.swing(player, true);
+            if (!Combat.striking(player)) {
+                Stamina.swing(player, true); // a combat swing paid when it started
+            }
         }
     }
 
