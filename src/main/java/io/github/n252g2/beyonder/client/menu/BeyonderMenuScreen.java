@@ -29,7 +29,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public final class BeyonderMenuScreen extends Screen {
     private static int current;
-    private final List<MenuPage> pages = List.of(new CharacterPage(), new StatsPage(), new MapPage(), new FriendsPage(), new PartyPage(),
+    private final List<MenuPage> pages = List.of(new CharacterPage(), new StatsPage(), new PowersPage(), new MapPage(), new FriendsPage(), new PartyPage(),
             new CompanyPage(), new PlayersPage(), new GuidePage());
     private int px, py, pw, ph, rail = 100;
     private int ticks, seenSocial = -1;
@@ -40,7 +40,7 @@ public final class BeyonderMenuScreen extends Screen {
 
     // ------------------------------------------------------------------------------------------ opening
 
-    /** The menu open at a page (0 character, 1 stats, 2 map, 3 friends, 4 party, 5 company, 6 players, 7 guide). */
+    /** The menu open at a page (0 character, 1 stats, 2 powers, 3 map, 4 friends, 5 party, 6 company, 7 players, 8 guide). */
     public static BeyonderMenuScreen at(int page) {
         current = page;
         return new BeyonderMenuScreen();

@@ -75,6 +75,11 @@ public abstract class Ability {
         return castPose;
     }
 
+    /** What kind of power this is: attack, defence and healing go on the ability bar, the rest on the wheel. */
+    public final AbilityKind kind() {
+        return AbilityKind.of(id);
+    }
+
     public final boolean availableTo(Pathway playerPathway, int playerSequence) {
         return pathway == playerPathway && playerSequence <= sequence;
     }

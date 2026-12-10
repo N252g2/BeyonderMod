@@ -3,6 +3,7 @@ package io.github.n252g2.beyonder.net;
 import io.github.n252g2.beyonder.brewing.Brewing;
 import io.github.n252g2.beyonder.core.Abilities;
 import io.github.n252g2.beyonder.core.Ability;
+import io.github.n252g2.beyonder.core.AbilityBar;
 import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.Characters;
 import io.github.n252g2.beyonder.core.Equipment;
@@ -29,6 +30,15 @@ public final class BeyonderNetwork {
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {
                         Social.act(player, payload);
+                    }
+                }));
+        registrar.playToClient(AbilityBarPayload.TYPE, AbilityBarPayload.STREAM_CODEC,
+                (payload, context) -> ClientInbox.accept(payload));
+        registrar.playToServer(AbilityBarActionPayload.TYPE, AbilityBarActionPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        AbilityBar.act(player, payload.action(), payload.slot(), payload.other(),
+                                payload.ability());
                     }
                 }));
         registrar.playToClient(StatsSyncPayload.TYPE, StatsSyncPayload.STREAM_CODEC,

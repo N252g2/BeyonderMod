@@ -42,6 +42,13 @@ public final class BeyonderAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** The ability bar: nine slots of attack, defence and healing powers. Survives death. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<AbilityBarData>> ABILITY_BAR =
+            TYPES.register("ability_bar", () -> AttachmentType.builder(AbilityBarData::new)
+                    .serialize(AbilityBarData.CODEC)
+                    .copyOnDeath()
+                    .build());
+
     private BeyonderAttachments() {}
 
     public static void register(IEventBus modBus) {

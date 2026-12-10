@@ -1,5 +1,6 @@
 package io.github.n252g2.beyonder.client;
 
+import io.github.n252g2.beyonder.core.Ability;
 import io.github.n252g2.beyonder.core.Equipment;
 import io.github.n252g2.beyonder.net.ClientInbox;
 import java.util.Set;
@@ -50,14 +51,26 @@ public final class BeyonderHotbar {
 
     /** Vanilla's hotbar and status bars step aside for ours. */
     static void onRenderLayer(RenderGuiLayerEvent.Pre event) {
-        if (REPLACED.contains(event.getName()) && active(Minecraft.getInstance())) {
+        Minecraft mc = Minecraft.getInstance();
+        if (REPLACED.contains(event.getName()) && active(mc)) {
             event.setCanceled(true);
+        } else if (event.getName().equals(VanillaGuiLayers.HOTBAR) && AbilityKeys.usesBar(mc.player)) {
+            event.setCanceled(true); // even with vanilla's HUD, the number keys are the ability bar's
         }
     }
 
     public static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui || !active(mc)) {
+        if (mc.options.hideGui || mc.player == null || mc.gameMode == null) {
+            return;
+        }
+        if (!active(mc)) {
+            // vanilla's HUD: just the ability bar and the hands where the hotbar was
+            if (AbilityKeys.usesBar(mc.player)) {
+                int x0 = g.guiWidth() / 2 - 91, y0 = g.guiHeight() - 23;
+                abilityBar(g, mc.font, mc.player, x0, y0);
+                arms(g, mc.font, mc.player, x0 - 54, y0, Equipment.isDrawn(mc.player));
+            }
             return;
         }
         LocalPlayer player = mc.player;
@@ -66,7 +79,11 @@ public final class BeyonderHotbar {
         int x0 = w / 2 - 91, y0 = h - 23;
         boolean drawn = Equipment.isDrawn(player);
 
-        hotbar(g, font, player, x0, y0, drawn);
+        if (AbilityKeys.usesBar(player)) {
+            abilityBar(g, font, player, x0, y0);
+        } else {
+            hotbar(g, font, player, x0, y0, drawn);
+        }
         arms(g, font, player, x0 - 54, y0, drawn);
         belt(g, font, player, x0 + 186, y0);
         if (mc.gameMode.canHurtPlayer()) {
@@ -118,6 +135,53 @@ public final class BeyonderHotbar {
         }
     }
 
+    /**
+     * The ability bar, where the hotbar was: nine slots of attack, defence and healing powers on the number
+     * keys. Each shows its kind as a glyph in its pathway's colour, two letters of its name, its key, the
+     * cooldown draining away, and a red cast when Spirituality is short. The last one fired is named above.
+     */
+    private static void abilityBar(GuiGraphics g, Font font, LocalPlayer player, int x0, int y0) {
+        Minecraft mc = Minecraft.getInstance();
+        frame(g, x0, y0, x0 + 182, y0 + 22, BRASS);
+        var self = ClientInbox.get(player.getId());
+        float spirituality = self == null ? 0.0F : self.spirituality();
+        long now = net.minecraft.Util.getMillis();
+        for (int s = 0; s < 9; s++) {
+            int x = x0 + 2 + s * 20, y = y0 + 2;
+            cell(g, x, y, 18);
+            Ability a = AbilityKeys.inSlot(s);
+            if (a != null) {
+                AbilitySlots.draw(g, font, a, x + 1, y + 1, 16);
+                float cd = AbilityKeys.cooldownLeft(mc, a);
+                if (cd > 0.0F) {
+                    int hgt = Mth.ceil(16 * cd);
+                    g.fill(x + 1, y + 1 + 16 - hgt, x + 17, y + 17, 0xA0080610);
+                } else if (spirituality < a.cost()) {
+                    g.fill(x + 1, y + 1, x + 17, y + 17, 0x50B02020);
+                }
+                if (a == AbilityKeys.lastFired && now - AbilityKeys.lastFiredAt < 250) {
+                    g.fill(x - 1, y - 1, x + 19, y, GOLD);
+                    g.fill(x - 1, y + 18, x + 19, y + 19, GOLD);
+                }
+            }
+            String key = mc.options.keyHotbarSlots[s].getTranslatedKeyMessage().getString();
+            g.pose().pushPose();
+            g.pose().translate(x + 1.5F, y + 1.5F, 300.0F);
+            g.pose().scale(0.6F, 0.6F, 1.0F);
+            g.drawString(font, key.length() > 2 ? key.substring(0, 2) : key, 0, 0, a == null ? 0xFF5A5048 : MUTED, true);
+            g.pose().popPose();
+        }
+        // the power just fired, named over the bar for a moment
+        if (AbilityKeys.lastFired != null && now - AbilityKeys.lastFiredAt < 1500) {
+            int alpha = (int) (255 * Math.min(1.0F, (1500 - (now - AbilityKeys.lastFiredAt)) / 400.0F));
+            if (alpha > 8) {
+                String name = AbilityKeys.lastFired.displayName().getString();
+                int shift = mc.gameMode != null && mc.gameMode.canHurtPlayer() ? 31 : 12;
+                g.drawString(font, name, x0 + 91 - font.width(name) / 2, y0 - shift, (alpha << 24) | 0xD8B25A, true);
+            }
+        }
+    }
+
     private static int i(int slot) {
         return 1 + slot * 20;
     }
@@ -126,11 +190,17 @@ public final class BeyonderHotbar {
         frame(g, x, y0, x + 50, y0 + 22, drawn ? GOLD : BRASS);
         cell(g, x + 3, y0 + 2, 18);
         cell(g, x + 28, y0 + 2, 18);
-        item(g, font, player, Equipment.item(player, Equipment.Slot.WEAPON), x + 4, y0 + 3, 100);
         ItemStack side = player.getOffhandItem();
-        item(g, font, player, side, x + 29, y0 + 3, 101);
-        if (!drawn) {
-            g.fill(x + 3, y0 + 2, x + 47, y0 + 20, 0x50100C16);
+        if (AbilityKeys.usesBar(player)) {
+            // the hands: the drawn weapon, or (sheathed) whatever the mouse wheel took from the pouch
+            item(g, font, player, player.getMainHandItem(), x + 4, y0 + 3, 100);
+            item(g, font, player, side, x + 29, y0 + 3, 101);
+        } else {
+            item(g, font, player, Equipment.item(player, Equipment.Slot.WEAPON), x + 4, y0 + 3, 100);
+            item(g, font, player, side, x + 29, y0 + 3, 101);
+            if (!drawn) {
+                g.fill(x + 3, y0 + 2, x + 47, y0 + 20, 0x50100C16);
+            }
         }
         // the attack-strength meter, when it's set to show by the hotbar
         Minecraft mc = Minecraft.getInstance();

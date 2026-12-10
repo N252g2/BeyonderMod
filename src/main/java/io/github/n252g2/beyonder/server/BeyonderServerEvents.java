@@ -2,6 +2,7 @@ package io.github.n252g2.beyonder.server;
 
 import io.github.n252g2.beyonder.brewing.Brewing;
 import io.github.n252g2.beyonder.core.Abilities;
+import io.github.n252g2.beyonder.core.AbilityBar;
 import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.Characters;
 import io.github.n252g2.beyonder.server.city.CityBuilder;
@@ -90,6 +91,7 @@ public final class BeyonderServerEvents {
             Beyonders.tickPending(player);
             if (player.tickCount % 20 == 0) {
                 Beyonders.secondTick(player);
+                AbilityBar.refresh(player);
             }
         }
     }
@@ -98,6 +100,8 @@ public final class BeyonderServerEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             Beyonders.sync(player);
             Characters.onLogin(player);
+            AbilityBar.update(player);
+            AbilityBar.sync(player);
         }
     }
 

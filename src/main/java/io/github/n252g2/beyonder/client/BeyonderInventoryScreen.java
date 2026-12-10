@@ -139,6 +139,13 @@ public class BeyonderInventoryScreen extends AbstractContainerScreen<InventoryMe
         g.drawString(font, Component.translatable("screen.beyonder.inventory.kit"), RIGHT[0] + 3, -10, GOLD, false);
         g.drawString(font, Component.translatable("screen.beyonder.inventory.arms"), 78, 54, MUTED, false);
         g.drawString(font, Component.translatable("screen.beyonder.inventory.ammo"), 128, 54, MUTED, false);
+        // the old hotbar row is the pouch now: the mouse wheel takes what's in hand from it
+        if (AbilityKeys.usesBar(minecraft.player)) {
+            Component pouch = Component.translatable("screen.beyonder.inventory.pouch");
+            Component scroll = Component.translatable("screen.beyonder.inventory.pouch_hint");
+            g.drawString(font, pouch, -4 - font.width(pouch), 143, GOLD, false);
+            g.drawString(font, scroll, -4 - font.width(scroll), 153, MUTED, false);
+        }
         // the weapon keys under the Kit panel, one to a line, kept inside the screen's right edge
         String[] lines = {
             EquipmentClient.DRAW.getTranslatedKeyMessage().getString() + " draw",

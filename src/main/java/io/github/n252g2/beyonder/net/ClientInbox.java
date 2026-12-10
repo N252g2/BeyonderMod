@@ -24,6 +24,7 @@ public final class ClientInbox {
     private static volatile int socialVersion;
     private static volatile CityInfoPayload city;
     private static volatile StatsSyncPayload stats = StatsSyncPayload.empty();
+    private static volatile AbilityBarPayload abilityBar = AbilityBarPayload.empty();
 
     private ClientInbox() {}
 
@@ -55,6 +56,15 @@ public final class ClientInbox {
         stats = payload;
     }
 
+    public static void accept(AbilityBarPayload payload) {
+        abilityBar = payload;
+    }
+
+    /** This player's ability bar (keys 1 to 9), as the server last said. */
+    public static AbilityBarPayload abilityBar() {
+        return abilityBar;
+    }
+
     /** This player's trained stats and stamina, as the server last said. */
     public static StatsSyncPayload stats() {
         return stats;
@@ -65,6 +75,7 @@ public final class ClientInbox {
         social = SocialSnapshotPayload.empty();
         city = null;
         stats = StatsSyncPayload.empty();
+        abilityBar = AbilityBarPayload.empty();
     }
 
     public static void accept(BeyonderSyncPayload payload) {

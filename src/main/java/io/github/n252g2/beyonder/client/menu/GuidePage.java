@@ -30,8 +30,12 @@ public final class GuidePage extends MenuPage {
         // the keys
         MenuStyle.text(g, Component.translatable("screen.beyonder.menu.guide.keys"), x, top, MenuStyle.BRASS_HI);
         int ly = top + 14;
+        KeyMapping[] slots = mc.options.keyHotbarSlots;
         Object[][] keys = {
             {new KeyMapping[] {mc.options.keyPlayerList}, "screen.beyonder.menu.guide.menu"},
+            {Component.empty().append(slots[0].getTranslatedKeyMessage()).append("–").append(slots[8].getTranslatedKeyMessage()),
+                "screen.beyonder.menu.guide.bar"},
+            {Component.translatable("screen.beyonder.menu.guide.scroll_key"), "screen.beyonder.menu.guide.pouch"},
             {new KeyMapping[] {SpiritVision.KEY}, "screen.beyonder.menu.guide.vision"},
             {new KeyMapping[] {AbilityKeys.NEXT}, "screen.beyonder.menu.guide.wheel"},
             {new KeyMapping[] {AbilityKeys.USE}, "screen.beyonder.menu.guide.use"},
@@ -42,10 +46,10 @@ public final class GuidePage extends MenuPage {
         var font = MenuStyle.font();
         int boxW = 40;
         for (Object[] k : keys) {
-            boxW = Math.max(boxW, font.width(keyNames((KeyMapping[]) k[0])) + 10);
+            boxW = Math.max(boxW, font.width(keyName(k[0])) + 10);
         }
         for (Object[] k : keys) {
-            Component name = keyNames((KeyMapping[]) k[0]);
+            Component name = keyName(k[0]);
             g.fill(x, ly - 1, x + boxW, ly + 9, 0x60402A1C);
             MenuStyle.text(g, name, x + (boxW - font.width(name)) / 2, ly, MenuStyle.BRASS_HI);
             int end = MenuStyle.paragraph(g, Component.translatable((String) k[1]), x + boxW + 6, ly, colW - boxW - 6, MenuStyle.PARCHMENT);
@@ -77,6 +81,10 @@ public final class GuidePage extends MenuPage {
             int ty = y + (h - thumb) * scroll / Math.max(1, contentHeight - h);
             g.fill(x + w - 2, ty, x + w, ty + thumb, MenuStyle.BRASS);
         }
+    }
+
+    private static Component keyName(Object key) {
+        return key instanceof Component c ? c : keyNames((KeyMapping[]) key);
     }
 
     /** One key's name, or several joined ("Z  B  N"). */

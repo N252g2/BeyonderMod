@@ -90,7 +90,28 @@ final class GuiShots {
             AbilityWheelScreen.pinned = false;
             return new BrewingScreen(Formula.byIndex(0), 7);
         }));
+        // the wheel in creative, where every power is on it: pages
+        shots.add(new Shot("prep_creative", () -> {
+            command("gamemode creative @a");
+            return null;
+        }));
+        shots.add(new Shot("wheelall", () -> {
+            AbilityWheelScreen.pinned = true;
+            return new AbilityWheelScreen(AbilityKeys.wheelEntries(Minecraft.getInstance().player));
+        }));
+        shots.add(new Shot("prep_survival", () -> {
+            AbilityWheelScreen.pinned = false;
+            command("gamemode survival @a");
+            return null;
+        }));
         return shots;
+    }
+
+    private static void command(String cmd) {
+        IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
+        if (server != null) {
+            server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), cmd));
+        }
     }
 
     static void tick(Minecraft mc, IntegratedServer server, int t) {
@@ -160,7 +181,7 @@ final class GuiShots {
             scale(mc, s);
         } else if (k >= 10 && (k - 10) % STEP == 0) {
             mc.setScreen(world.get((k - 10) / STEP).open().get());
-        } else if (k >= 10 && (k - 10) % STEP == STEP - 2) {
+        } else if (k >= 10 && (k - 10) % STEP == STEP - 2 && !world.get((k - 10) / STEP).name().startsWith("prep")) {
             grab(mc, s, world.get((k - 10) / STEP).name());
         }
     }
