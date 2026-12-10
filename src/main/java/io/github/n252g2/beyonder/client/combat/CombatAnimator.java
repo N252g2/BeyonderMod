@@ -2,6 +2,9 @@ package io.github.n252g2.beyonder.client.combat;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import io.github.n252g2.beyonder.anim.Bearing;
+import io.github.n252g2.beyonder.client.BodyMotion;
+import io.github.n252g2.beyonder.client.PlayerAnimator;
 import io.github.n252g2.beyonder.client.combat.CombatClips.Style;
 import io.github.n252g2.beyonder.combat.Clip;
 import io.github.n252g2.beyonder.combat.Moveset;
@@ -165,28 +168,32 @@ public final class CombatAnimator {
      * Poses a player's body for the fight (called after vanilla and the stance), or forgets their
      * weapon turn when they aren't fighting.
      */
-    public static void pose(HumanoidModel<?> model, AbstractClientPlayer player, float now, float[] stance, boolean fighting) {
+    public static void pose(HumanoidModel<?> model, AbstractClientPlayer player, float now, float[] stance, boolean fighting, Bearing bearing) {
         int id = player.getId();
         if (!fighting) {
             TURNS.remove(id);
             return;
         }
+        // arm turns are worked in the torso's own terms (the body layer may already have it turned)
+        float torso = model.body.yRot;
         float[] acc = new float[CHANNELS];
         acc[RX] = model.rightArm.xRot;
-        acc[RY] = model.rightArm.yRot;
+        acc[RY] = model.rightArm.yRot - torso;
         acc[RZ] = model.rightArm.zRot;
         acc[LX] = model.leftArm.xRot;
-        acc[LY] = model.leftArm.yRot;
+        acc[LY] = model.leftArm.yRot - torso;
         acc[LZ] = model.leftArm.zRot;
         acc[RLEG] = model.rightLeg.xRot;
         acc[LLEG] = model.leftLeg.xRot;
         boolean leftMain = player.getMainArm() == HumanoidArm.LEFT;
         boolean touched = false;
+        Style style = style(player);
+        boolean freeHand = player.getOffhandItem().isEmpty();
 
         Guard g = GUARDS.get(id);
         float gw = g == null ? 0.0F : weight(g, now);
         if (gw > 0.0F) {
-            float[] pose = CombatClips.guardBody(style(player)).clone();
+            float[] pose = bearing.guard(style.ordinal(), CombatClips.guardBody(style), freeHand);
             if (leftMain) {
                 pose = mirror(pose);
             }
@@ -199,6 +206,7 @@ public final class CombatAnimator {
             float p = a.progress(now);
             if (p >= 0.0F && p < 1.0F) {
                 float[] pose = sample(CombatClips.get(a.clip).body(), remap(p, a.upswing), a.mirrored, stance);
+                bearing.swing(pose, stance, freeHand && style == Style.ONE_HAND ? (a.mirrored ? 0 : 3) : -1);
                 float env = smooth(Mth.clamp(p / 0.08F, 0.0F, 1.0F)) * (1.0F - smooth(Mth.clamp((p - 0.88F) / 0.12F, 0.0F, 1.0F)));
                 blend(acc, pose, env, false);
                 touched = true;
@@ -218,17 +226,13 @@ public final class CombatAnimator {
             TURNS.remove(id);
             return;
         }
-        set(model.rightArm, acc[RX], acc[RY], acc[RZ]);
-        set(model.leftArm, acc[LX], acc[LY], acc[LZ]);
+        set(model.rightArm, acc[RX], acc[RY] + torso, acc[RZ]);
+        set(model.leftArm, acc[LX], acc[LY] + torso, acc[LZ]);
         model.rightLeg.xRot = acc[RLEG];
         model.leftLeg.xRot = acc[LLEG];
         float twist = acc[TWIST];
         if (twist != 0.0F) {
             model.body.yRot += twist;
-            model.rightArm.x = -Mth.cos(twist) * 5.0F;
-            model.rightArm.z = Mth.sin(twist) * 5.0F;
-            model.leftArm.x = Mth.cos(twist) * 5.0F;
-            model.leftArm.z = -Mth.sin(twist) * 5.0F;
             model.rightArm.yRot += twist;
             model.leftArm.yRot += twist;
         }
@@ -242,6 +246,7 @@ public final class CombatAnimator {
             model.rightLeg.y -= drop;
             model.leftLeg.y -= drop;
         }
+        PlayerAnimator.placeArms(model);
         TURNS.put(id, new float[] {acc[RITEM], acc[LITEM]});
     }
 
@@ -347,6 +352,13 @@ public final class CombatAnimator {
             HumanoidArm moving = left ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
             if (p >= 0.0F && p < 1.0F && moving == side) {
                 float[] v = sampleView(d.view(), remap(p, a.upswing));
+                // the bearing's swings run wider or tighter (sideways sweep and reach, not where the blade points)
+                float k = BodyMotion.bearing(player).viewScale();
+                v[0] *= k;
+                v[1] *= k;
+                v[2] *= k;
+                v[4] *= k;
+                v[5] *= k;
                 out = add(out, mirrorView(v, side), 1.0F);
             }
         }

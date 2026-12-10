@@ -11,8 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -25,7 +23,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 
@@ -474,29 +471,23 @@ public final class CityBuilder extends SavedData {
         }
     }
 
-    // ------------------------------------------------------------------ the spawn rule
+    // ------------------------------------------------------------------ where the city is
 
-    /** No natural monsters in a finished city's streets and houses; the sewers keep theirs. */
-    public static void onSpawnCheck(MobSpawnEvent.PositionCheck event) {
-        if (!(event.getEntity() instanceof Enemy) || cached == null || !cached.built) {
-            return;
-        }
-        MobSpawnType type = event.getSpawnType();
-        if (type != MobSpawnType.NATURAL && type != MobSpawnType.CHUNK_GENERATION) {
-            return;
-        }
-        if (!(event.getLevel() instanceof Level lvl) || lvl.dimension() != Level.OVERWORLD) {
-            return;
+    /**
+     * Whether a point is inside the finished city's footprint (streets, houses, roofs and sewers alike),
+     * in the overworld. False while no city is built.
+     */
+    public static boolean inCity(Level level, double px, double py, double pz) {
+        if (cached == null || !cached.built || level.dimension() != Level.OVERWORLD || level.getServer() == null) {
+            return false;
         }
         CityData c;
         try {
-            c = CityData.load(lvl.getServer(), cached.city);
+            c = CityData.load(level.getServer(), cached.city);
         } catch (java.io.IOException e) {
-            return;
+            return false;
         }
-        double x = event.getX() - cached.ox, y = event.getY() - cached.oy, z = event.getZ() - cached.oz;
-        if (x >= 0 && z >= 0 && x < c.w && z < c.d && y >= c.street - 2) {
-            event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
-        }
+        double x = px - cached.ox, z = pz - cached.oz;
+        return x >= 0 && z >= 0 && x < c.w && z < c.d;
     }
 }

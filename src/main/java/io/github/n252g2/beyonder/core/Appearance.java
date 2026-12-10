@@ -23,7 +23,9 @@ public final class Appearance {
         BUILD("Build", List.of("Broad", "Slender")),
         CLOTHES("Clothes", List.of("Charcoal", "Navy", "Brown", "Burgundy", "Bottle green")),
         // added after the first characters were saved, so it goes last in storage; ORDER shows it by the eyes
-        EYE_SHAPE("Eye shape", List.of("Classic", "Bright", "Lashed", "Soft", "Narrow"));
+        EYE_SHAPE("Eye shape", List.of("Classic", "Bright", "Lashed", "Soft", "Narrow")),
+        // how the character carries themselves: every animation follows it (see anim.Bearing)
+        BEARING("Bearing", List.of("Natural", "Gentleman", "Lady", "Dockhand", "Scholar"));
 
         private final String label;
         private final List<String> options;
@@ -65,12 +67,12 @@ public final class Appearance {
 
     /** The order the creator lists the choices in. */
     public static final List<Slot> ORDER = List.of(Slot.SKIN, Slot.EYES, Slot.EYE_SHAPE, Slot.BROWS, Slot.HAIR,
-            Slot.HAIR_COLOR, Slot.FACIAL_HAIR, Slot.BUILD, Slot.CLOTHES);
+            Slot.HAIR_COLOR, Slot.FACIAL_HAIR, Slot.BUILD, Slot.CLOTHES, Slot.BEARING);
 
     private Appearance() {}
 
     public static int[] defaults() {
-        return new int[] {1, 0, 0, 0, 1, 0, 0, 0, 0};
+        return new int[] {1, 0, 0, 0, 1, 0, 0, 0, 0, 0};
     }
 
     public static int[] random(RandomSource random) {
@@ -78,6 +80,7 @@ public final class Appearance {
         for (Slot s : Slot.values()) {
             a[s.ordinal()] = random.nextInt(s.count());
         }
+        a[Slot.BEARING.ordinal()] = 0; // a look, not a manner: everyone starts Natural and picks a bearing themselves
         return a;
     }
 
@@ -104,7 +107,14 @@ public final class Appearance {
         return get(appearance, Slot.BUILD) == 1;
     }
 
+    /** What the skin depends on (everything but the bearing, which only moves it). */
     public static String key(int[] appearance) {
-        return Arrays.toString(appearance);
+        int[] a = sanitize(appearance);
+        a[Slot.BEARING.ordinal()] = 0;
+        return Arrays.toString(a);
+    }
+
+    public static int bearing(int[] appearance) {
+        return get(appearance, Slot.BEARING);
     }
 }

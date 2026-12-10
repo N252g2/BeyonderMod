@@ -52,6 +52,13 @@ public final class CharacterData {
         this.created = false;
     }
 
+    /** Changes how the character carries themselves (any time, from the Tab menu). */
+    public void setBearing(int bearing) {
+        int[] a = Appearance.sanitize(appearance);
+        a[Appearance.Slot.BEARING.ordinal()] = Math.floorMod(bearing, Appearance.Slot.BEARING.count());
+        this.appearance = a;
+    }
+
     private static List<Integer> toList(int[] a) {
         return java.util.Arrays.stream(a).boxed().toList();
     }

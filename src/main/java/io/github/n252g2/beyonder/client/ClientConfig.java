@@ -70,6 +70,10 @@ public final class ClientConfig {
             .comment("As you lose control the world swims and its colours split. Turn off if that makes you queasy (the red vignette and heartbeat stay).")
             .define("lossOfControlDistortion", true);
 
+    public static final ModConfigSpec.BooleanValue PLAYER_ANIMATIONS = BUILDER
+            .comment("Beyonder's own animations for players' bodies: walking, running, swimming, climbing and the rest, and idle life (breathing, fidgets) in each character's bearing. Turn off for vanilla's.")
+            .define("playerAnimations", true);
+
     static {
         BUILDER.pop();
     }

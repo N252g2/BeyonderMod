@@ -58,6 +58,8 @@ public final class BeyonderConfig {
     static final ModConfigSpec.DoubleValue STAMINA_WINDED_UNTIL;
     static final ModConfigSpec.DoubleValue STAMINA_WINDED_SPEED;
     static final ModConfigSpec.DoubleValue COMBAT_EXTRA_TARGETS;
+    static final ModConfigSpec.DoubleValue CORRUPTED_CITY_CHANCE;
+    static final ModConfigSpec.IntValue CORRUPTED_CITY_CAP;
     static final ModConfigSpec.DoubleValue COMBAT_GUARD_COST;
     static final ModConfigSpec.DoubleValue COMBAT_PARRY_SCALE;
     static final ModConfigSpec.IntValue COMBAT_PARRY_LOCKOUT;
@@ -168,6 +170,14 @@ public final class BeyonderConfig {
                 .defineInRange("staggerTicks", 30, 0, 400);
         COMBAT_GUARD_BREAK_TICKS = b.comment("Ticks a broken guard can't be raised again.").defineInRange("guardBreakTicks", 40, 0, 400);
         COMBAT_PARRY_REFUND = b.comment("Stamina a parry gives back.").defineInRange("parryRefund", 3.0, 0.0, 100.0);
+        b.pop();
+
+        b.comment("The Corrupted: where they come. They live in biomes tagged #beyonder:corrupted_grounds; elsewhere they only",
+                "come on a crimson night, and only into the city. Nothing from vanilla spawns by itself.").push("corrupted");
+        CORRUPTED_CITY_CHANCE = b.comment("On a crimson night, the chance each spawn attempt in the city lets a Corrupted in.")
+                .defineInRange("cityChance", 0.35, 0.0, 1.0);
+        CORRUPTED_CITY_CAP = b.comment("On a crimson night, no more come while this many are already within 48 blocks.")
+                .defineInRange("cityCap", 10, 0, 200);
         b.pop();
 
         SPEC = b.build();

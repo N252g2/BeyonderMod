@@ -32,6 +32,12 @@ src/main/java/io/github/n252g2/beyonder/
     Characters, CharacterData, CharacterNames, Appearance, Background   the character a player makes
     Equipment*, EquipmentRules   clothing, weapon, ammo, accessory and belt slots; drawing and sheathing
     PlayerAnim             the body animations the server asks clients to play
+  anim/                  player body animation, plain Java (no game classes) so tools/anim runs the same code
+    Bearing                the five ways of carrying oneself: rest pose, walk and run gaits, fidgets, weapon manner
+    Motion                 a body's state tick by tick (stride, air, water, ladder, mount, hands, fidgets), eased
+    BodyAnimator           Motion + Bearing -> Pose, for every state a player can be in
+    Fidget                 idle gestures, keyframed by where the hands reach on the body
+    Pose, Rig              the pose (limbs, root sway, first-person hand sway) and placing the model's parts for it
   combat/                melee combat (Better Combat style), common to both sides
     Moveset, Movesets      each weapon kind's combo (hitbox, arc, timing, damage), reach, guard; who fights how
     Clip                   the names of the swing animations (the poses are client/combat/CombatClips)
@@ -233,7 +239,10 @@ sheets and `client/corrupted/CorruptedMeshes.java`, and renders every model to `
 to look at before starting the game. A part the animations move (`CorruptedModels`) must keep its name.
 A new kind also needs a class in `corrupted/`, a line in `Corrupted` and `CorruptedRenderers`, a loot
 table, a spawn egg model, lang lines (name, `.lore`, egg) and, if it spawns by itself, an entry in the
-biome modifier.
+biome modifier (`biome_modifier/corrupted.json`). Where they may appear is `server/SpawnRules`: freely in
+biomes tagged `#beyonder:corrupted_grounds` (put the forest map's biome in
+`data/beyonder/tags/worldgen/biome/corrupted_grounds.json`), in the city only on crimson nights, nowhere
+else; vanilla's own spawning is off (`biome_modifier/no_vanilla_spawns.json` and the same class).
 
 ### Change or add a weapon's moveset
 
@@ -246,6 +255,20 @@ animation is a `Clip` name plus its keyframes in `client/combat/CombatClips` (th
 person, authored right-handed, the blow at t = 0.5). The Combat check (below) photographs every
 moveset; run it after changing one. New period weapons are `item/MeleeWeaponItem`s, their models in
 `tools/gen_models.py`.
+
+### Change the body animations or add a bearing
+
+Everything is in `anim/`, which never touches game classes: `BodyAnimator` builds a `Pose` from a
+`Motion.State` and a `Bearing` (rest pose, gaits, fidgets and weapon manner live in `Bearing`; gestures
+in `Fidget`, authored by where the hand reaches). On the client, `client/BodyMotion` reads each player
+into their `Motion` every tick and works out the frame's pose before they're drawn; `PlayerAnimator`
+lays it under the weapon layers, and `mixin/PlayerRendererMixin` applies the root sway and lean.
+`tools/anim/AnimHarness.java` runs the same code on scripted scenarios (walk, sprint, jump, swim, climb,
+ride, weapons...) for every bearing and `tools/anim/render.py` draws them as GIFs and sheets, without
+starting the game (see the file's header for the two commands). A new bearing is a `Bearing` constant,
+a `Slot.BEARING` option in `core/Appearance` (options are stored by index: add at the end) and its lang
+lines (`appearance.beyonder.bearing.N`, `screen.beyonder.bearing.hint.N`). The Animation check (below)
+photographs them in the game.
 
 ### Add a message or any text
 
@@ -276,6 +299,11 @@ Key families: `message`, `tooltip`, `screen`, `hud`, `command`, `ability`, `path
   (front three-quarter at wind-up, blow and follow-through; the side at the blow), guards and parries,
   then each weapon in first person, then the six period weapons side by side (`client/CombatShots`);
   frames to `combat-screens-<branch>`.
+- **Animation check** (by hand, or a push to `anim-check`): five stand-ins, one per bearing, told
+  what they're doing (standing and fidgeting, walking, running, sneaking, backing off, side-stepping,
+  jumping, carrying lights, eating, flinching, looking about), then fighting with weapons drawn (stance,
+  guard, a swing), front three-quarter and side; then the creator's live preview (`client/AnimShots`);
+  frames to `anim-screens-<branch>`. Run it after changing `anim/`.
 - Game tests use `TestPlayers.quiet(...)`: a server player whose connection swallows packets, so
   rules that message or sync can run without a client.
 

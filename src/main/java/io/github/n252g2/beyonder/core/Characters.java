@@ -59,6 +59,17 @@ public final class Characters {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, payload(player));
     }
 
+    /** A made character changes their bearing; everyone sees the new way they move. */
+    public static void setBearing(ServerPlayer player, int bearing) {
+        CharacterData data = get(player);
+        if (!data.created()) {
+            return;
+        }
+        data.setBearing(bearing);
+        player.setData(BeyonderAttachments.CHARACTER, data);
+        sync(player);
+    }
+
     // ------------------------------------------------------------------ joining
 
     public static void onLogin(ServerPlayer player) {

@@ -2,16 +2,21 @@ package io.github.n252g2.beyonder.client.menu;
 
 import io.github.n252g2.beyonder.core.Abilities;
 import io.github.n252g2.beyonder.core.Ability;
+import io.github.n252g2.beyonder.core.Appearance;
 import io.github.n252g2.beyonder.core.Corruption;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.net.BeyonderSyncPayload;
 import io.github.n252g2.beyonder.net.CharacterSyncPayload;
 import io.github.n252g2.beyonder.net.ClientInbox;
+import io.github.n252g2.beyonder.net.SetBearingPayload;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The skill tree: your pathway as a ladder of its ten Sequences, from 9 at the foot to 0 at the top.
@@ -25,6 +30,8 @@ public final class CharacterPage extends MenuPage {
     private static int selected = -1;
     private final List<int[]> nodes = new ArrayList<>(); // sequence, y
     private int ladderWidth = 160, detailScroll, detailHeight;
+    private final int[] bearingBox = new int[4];
+    private int bearingNow;
     private final int[] detailsBox = new int[4];
 
     @Override
@@ -49,6 +56,23 @@ public final class CharacterPage extends MenuPage {
             Component background = Component.translatable("background.beyonder." + character.background());
             MenuStyle.text(g, background, nameEnd, top + 2, MenuStyle.FADED);
             nameEnd += font().width(background) + 8;
+            // the bearing: click to change how the character carries themselves (right click goes back)
+            int bearing = Appearance.bearing(character.appearance());
+            Component label = Component.translatable("screen.beyonder.menu.bearing", Appearance.Slot.BEARING.option(bearing));
+            int lw = font().width(label);
+            boolean hover = mouseX >= nameEnd && mouseX < nameEnd + lw && mouseY >= top && mouseY < top + 11;
+            MenuStyle.text(g, label, nameEnd, top + 2, hover ? MenuStyle.BRASS_HI : MenuStyle.BRASS);
+            bearingBox[0] = nameEnd;
+            bearingBox[1] = top;
+            bearingBox[2] = nameEnd + lw;
+            bearingBox[3] = top + 11;
+            bearingNow = bearing;
+            nameEnd += lw + 8;
+            if (hover) {
+                g.renderTooltip(font(), font().split(Component.translatable("screen.beyonder.bearing.hint." + bearing), 200), mouseX, mouseY + 12);
+            }
+        } else {
+            bearingBox[2] = bearingBox[0];
         }
         if (me == null || pathway == Pathway.NONE || me.sequence() >= Pathway.MORTAL) {
             mortal(g, top + 18);
@@ -294,6 +318,14 @@ public final class CharacterPage extends MenuPage {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (mx >= bearingBox[0] && mx < bearingBox[2] && my >= bearingBox[1] && my < bearingBox[3]) {
+            int count = Appearance.Slot.BEARING.optionsEnglish().size();
+            int next = Math.floorMod(bearingNow + (button == 1 ? -1 : 1), count);
+            PacketDistributor.sendToServer(new SetBearingPayload(next));
+            bearingNow = next;
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            return true;
+        }
         if (mx < x || mx > x + ladderWidth) {
             return false;
         }

@@ -75,6 +75,9 @@ neoForge {
                 if (System.getenv('BEYONDER_COMBATTEST') != null) {
                     systemProperty 'beyonder.selftest.mode', 'combat'
                 }
+                if (System.getenv('BEYONDER_ANIMTEST') != null) {
+                    systemProperty 'beyonder.selftest.mode', 'anim'
+                }
             }
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id

@@ -1,6 +1,7 @@
 package io.github.n252g2.beyonder.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.n252g2.beyonder.client.combat.CombatClient;
 import io.github.n252g2.beyonder.core.Equipment;
@@ -174,7 +175,19 @@ public final class EquipmentClient {
     /** First person: weapons come up from below as they're drawn and drop away as they're put back. */
     static void onRenderHand(RenderHandEvent event) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || CombatClient.renderHand(event)) {
+        if (player == null) {
+            return;
+        }
+        // the hands carry the body's motion: breath, stride, strafe, landing (once a frame; the hands share the pose)
+        float[] sway = BodyMotion.handSway(player, event.getPartialTick());
+        if (sway != null) {
+            PoseStack stack = event.getPoseStack();
+            stack.translate(sway[0], sway[1], sway[2]);
+            stack.mulPose(Axis.XP.rotationDegrees(sway[3]));
+            stack.mulPose(Axis.YP.rotationDegrees(sway[4]));
+            stack.mulPose(Axis.ZP.rotationDegrees(sway[5]));
+        }
+        if (CombatClient.renderHand(event)) {
             return; // a fight poses the hands itself
         }
         HumanoidArm arm = event.getHand() == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();

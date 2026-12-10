@@ -27,7 +27,12 @@ public final class PlayerPreview {
         e.yHeadRotO = e.getYRot();
         float scale = e.getScale();
         Vector3f offset = new Vector3f(0.0F, e.getBbHeight() / 2.0F + 0.0625F * scale, 0.0F);
-        InventoryScreen.renderEntityInInventory(g, cx, cy, size / scale, offset, pose, camera, e);
+        BodyMotion.drawingPreview(true); // the local player is drawn as the creator's stand-in, walking on the spot or standing
+        try {
+            InventoryScreen.renderEntityInInventory(g, cx, cy, size / scale, offset, pose, camera, e);
+        } finally {
+            BodyMotion.drawingPreview(false);
+        }
         e.yBodyRot = body;
         e.setYRot(yRot);
         e.setXRot(xRot);

@@ -90,6 +90,26 @@ half does half again more. Six new period weapons, each with its own moveset: da
 reach, a lunge, the widest parry window), cavalry sabre, war hammer (two-handed, knocks back), boar spear
 (4.5 blocks of reach) and scythe (wide reaps, a spin). Sounds are original (`tools/gen_sounds.py`).
 
+**Bearings and body animation.** Every character has a **bearing**, the way they carry themselves,
+picked in the character creator (with a live preview that stands, walks or runs) and changed any time on
+the Tab menu's character page (click it; right click goes back): **Natural** (easy, arms loose, the
+default), **Gentleman** (upright, a hand behind the back, a measured step; checks his pocket watch, tips
+his hat), **Lady** (hands folded, a short gliding step; tucks her hair, smooths her skirts), **Dockhand**
+(a rolling swagger, shoulders loose; cracks his knuckles, wipes his brow) and **Scholar** (stooped, hands
+clasped behind, careful steps; rubs his chin, pushes up his spectacles). Players' bodies are animated
+from scratch, in their bearing: breathing and the shift of weight while standing, a fidget now and then,
+walking, slow walking, running and sprinting with a lean, walking backwards, side-stepping, turning on
+the spot, sneaking, jumping, falling (arms flailing on a long drop) and a give at the knees on landing,
+wading, treading water, swimming (a front crawl), crawling, climbing ladders hand over hand (turned to
+face the rungs), riding (astride a horse, rowing a boat), gliding, sleeping, eating and drinking,
+holding up a torch or a lantern, flinching when hurt, the dip of changing what's in hand, and the torso
+following the gaze. Transitions ease from one to the next, and the first-person hands carry the stride,
+breath and landings. Weapons follow the bearing too: the Gentleman fences side-on with his free hand
+behind his back and draws with a salute, the Lady's cuts flow low and wide, the Dockhand brawls wide and
+heavy with his free fist up, the Scholar keeps a tight, high, wary guard; stances, guards, swings and
+first-person swings all change with it. The animations are original code (the FA Player Extension
+resource pack was a reference for feel only). *Mods > Beyonder > Config* has a switch back to vanilla's.
+
 **The Tab menu.** Tab opens Beyonder's menu in place of the player list: your **character** (the pathway's
 ten Sequences as a skill tree, with digestion, each Sequence's powers, how to act out your own, and the
 corruption track), your **stats** (each one's level, progress, bonus and how to train it), the **map** (Tingen's inked city plan with its streets, rivers, districts and landmarks
@@ -100,8 +120,14 @@ your **company** (a guild with a name, a tag, ranks and a message of the day, an
 take the same ink-and-brass look. Both have switches under *Mods > Beyonder > Config*. Every Beyonder
 screen lays itself out for the GUI scale in use, down to the smallest (320 x 240) Minecraft allows.
 
-**The Corrupted.** What the potions left of people who lost themselves, hunting the overworld by night
-(never inside Tingen). Original designs, built and painted by `tools/gen_corrupted.py`, with eyes,
+**Spawning.** Nothing from vanilla appears by itself any more: no monsters, animals, villagers,
+patrols, phantoms or traders (spawn eggs, spawners, `/summon` and breeding still work). The Corrupted
+live in their own grounds (the forest map, once it's added; any biome in the
+`#beyonder:corrupted_grounds` tag) and come into Tingen only on crimson-moon nights, a few at a time
+(the chance and the cap are in the server config).
+
+**The Corrupted.** What the potions left of people who lost themselves, roaming their grounds and, under
+the crimson moon, the streets of Tingen. Original designs, built and painted by `tools/gen_corrupted.py`, with eyes,
 lanterns and pits that glow in the dark:
 - **Hollow Lamplighter**: a stilt-tall lamplighter with a lantern burning in its ribs and arms that reach
   too far. Look away and it steps out of the dark behind you.

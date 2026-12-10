@@ -72,6 +72,10 @@ public final class SelfTest {
             CombatShots.tick(mc, server, t);
             return;
         }
+        if (mode.equals("anim")) {
+            AnimShots.tick(mc, server, t);
+            return;
+        }
         if (t % 20 == 0) {
             org.slf4j.LoggerFactory.getLogger("beyonder-selftest").info("self-test tick {}", t);
         }

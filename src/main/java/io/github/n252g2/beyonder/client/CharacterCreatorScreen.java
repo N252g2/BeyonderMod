@@ -31,7 +31,7 @@ public class CharacterCreatorScreen extends Screen {
     private final int[] appearance;
     private int background;
     private EditBox nameBox;
-    private Button begin;
+    private Button begin, gait;
     private Component problem;
     private boolean waiting;
     private int versionAtSubmit;
@@ -43,6 +43,7 @@ public class CharacterCreatorScreen extends Screen {
         super(Component.translatable("screen.beyonder.creator"));
         this.appearance = Appearance.random(RandomSource.create());
         CharacterSkins.setPreview(appearance);
+        BodyMotion.previewBearing(Appearance.bearing(appearance));
     }
 
     /** Opens the creator whenever the server says this player's character isn't made yet. */
@@ -131,6 +132,12 @@ public class CharacterCreatorScreen extends Screen {
                 .bounds(bx, viewBottom + 7, randomW, 20).build());
         begin = addRenderableWidget(Button.builder(Component.translatable("screen.beyonder.creator.begin"), b -> submit())
                 .bounds(bx + randomW + 6, viewBottom + 7, buttonsW - randomW - 6, 20).build());
+        // under the character: see the bearing standing, walking or running
+        int gaitW = Math.min(84, previewX1 - previewX0 - 8);
+        gait = addRenderableWidget(Button.builder(gaitLabel(), b -> {
+            BodyMotion.previewGait((BodyMotion.previewGait() + 1) % 3);
+            b.setMessage(gaitLabel());
+        }).bounds((previewX0 + previewX1 - gaitW) / 2, viewBottom - 48, gaitW, 16).build());
         setInitialFocus(nameBox);
     }
 
@@ -161,12 +168,15 @@ public class CharacterCreatorScreen extends Screen {
         int i = slot.ordinal();
         appearance[i] = Math.floorMod(appearance[i] + dir, slot.count());
         CharacterSkins.setPreview(appearance);
+        BodyMotion.previewBearing(Appearance.bearing(appearance));
     }
 
     private void randomise() {
         int[] r = Appearance.random(RandomSource.create());
+        r[Appearance.Slot.BEARING.ordinal()] = Appearance.bearing(appearance); // randomising the look keeps the chosen bearing
         System.arraycopy(r, 0, appearance, 0, appearance.length);
         CharacterSkins.setPreview(appearance);
+        BodyMotion.previewBearing(Appearance.bearing(appearance));
     }
 
     private void submit() {
@@ -206,7 +216,17 @@ public class CharacterCreatorScreen extends Screen {
     @Override
     public void removed() {
         CharacterSkins.setPreview(null);
+        BodyMotion.previewBearing(-1);
+        BodyMotion.previewGait(BodyMotion.STAND);
         super.removed();
+    }
+
+    private static Component gaitLabel() {
+        return Component.translatable(switch (BodyMotion.previewGait()) {
+            case BodyMotion.WALK -> "screen.beyonder.creator.gait.walk";
+            case BodyMotion.RUN -> "screen.beyonder.creator.gait.run";
+            default -> "screen.beyonder.creator.gait.stand";
+        });
     }
 
     // ------------------------------------------------------------------ drawing
@@ -238,6 +258,8 @@ public class CharacterCreatorScreen extends Screen {
         Component shown = nameBox.getValue().isBlank() ? Component.translatable("screen.beyonder.creator.unnamed")
                 : Component.literal(nameBox.getValue().trim());
         g.drawCenteredString(font, shown, (px0 + px1) / 2, pBottom - 13, TEXT);
+        Component manner = Component.translatable("screen.beyonder.bearing.hint." + Appearance.bearing(appearance));
+        g.drawCenteredString(font, trim(manner, px1 - px0 - 6), (px0 + px1) / 2, pBottom - 25, 0xFF8A806E);
 
         // the column: name, the look, the background and its story; scrolls when it runs long
         g.enableScissor(colX - 2, viewTop, colX + colW + 1, viewBottom);

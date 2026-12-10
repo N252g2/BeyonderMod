@@ -19,6 +19,7 @@
     "HumanoidModelMixin",
     "ItemInHandLayerMixin",
     "ItemInHandRendererInvoker",
+    "PlayerRendererMixin",
     "ScreenMixin"
   ],
   "injectors": {

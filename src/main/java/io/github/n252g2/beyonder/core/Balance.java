@@ -219,4 +219,14 @@ public final class Balance {
     public static float parryRefund() {
         return (float) get(BeyonderConfig.COMBAT_PARRY_REFUND);
     }
+
+    // ------------------------------------------------------------------ the Corrupted
+
+    public static float corruptedCityChance() {
+        return (float) get(BeyonderConfig.CORRUPTED_CITY_CHANCE);
+    }
+
+    public static int corruptedCityCap() {
+        return get(BeyonderConfig.CORRUPTED_CITY_CAP);
+    }
 }

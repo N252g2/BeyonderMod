@@ -1,0 +1,351 @@
+package io.github.n252g2.beyonder.client;
+
+import com.mojang.authlib.GameProfile;
+import io.github.n252g2.beyonder.anim.Bearing;
+import io.github.n252g2.beyonder.anim.Motion;
+import io.github.n252g2.beyonder.client.combat.CombatAnimator;
+import io.github.n252g2.beyonder.combat.Clip;
+import io.github.n252g2.beyonder.content.BeyonderItems;
+import io.github.n252g2.beyonder.core.Appearance;
+import io.github.n252g2.beyonder.core.Background;
+import io.github.n252g2.beyonder.core.Characters;
+import io.github.n252g2.beyonder.net.CharacterSyncPayload;
+import io.github.n252g2.beyonder.net.ClientInbox;
+import io.github.n252g2.beyonder.net.CreateCharacterPayload;
+import io.github.n252g2.beyonder.net.EquipStatePayload;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.BiConsumer;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * CI only (beyonder.selftest.mode=anim): the player animations photographed. Five stand-ins on a
+ * lantern-lit stage, one in each bearing (Natural, Gentleman, Lady, Dockhand, Scholar), are told
+ * what they're doing (standing and fidgeting, walking, running, sneaking, backing off, side-stepping,
+ * jumping and landing, carrying a torch and a lantern, eating, flinching, looking about) and then
+ * fight with weapons drawn: stance, guard and a swing, in each bearing's manner. Each from the front
+ * three-quarter and from the side. Last, the character creator's live preview. Then the game quits.
+ */
+final class AnimShots {
+    private static final Logger LOG = LoggerFactory.getLogger("beyonder-selftest");
+    private static final long DAY = 6000L;
+    private static final float WALK = 0.2158F, SPRINT = 0.2806F;
+
+    private record Step(int length, Runnable start, int[] grabs, String name) {}
+
+    private static final List<Step> STEPS = new ArrayList<>();
+    private static final List<RemotePlayer> CAST = new ArrayList<>();
+    private static Vec3 stage;
+    private static int start = -1;
+    private static int shot;
+
+    private AnimShots() {}
+
+    static void tick(Minecraft mc, IntegratedServer server, int t) {
+        if (t == 40) {
+            server.execute(() -> setUp(mc, server));
+            return;
+        }
+        if (t == 70) {
+            mc.options.hideGui = true;
+        }
+        if (t == 100 && stage != null) {
+            cast(mc);
+            plan(mc, server);
+            start = 110;
+            LOG.info("anim: {} steps", STEPS.size());
+        }
+        if (start < 0 || t < start) {
+            return;
+        }
+        int at = t - start;
+        for (Step s : STEPS) {
+            if (at < s.length()) {
+                if (at == 0) {
+                    s.start().run();
+                }
+                for (int k = 0; k < s.grabs().length; k++) {
+                    if (at == s.grabs()[k]) {
+                        String file = String.format("anim_%02d_%s%s.png", shot, s.name(), s.grabs().length > 1 ? "_" + k : "");
+                        Screenshot.grab(mc.gameDirectory, file, mc.getMainRenderTarget(), msg -> {});
+                    }
+                }
+                if (at == s.length() - 1 && s.grabs().length > 0) {
+                    shot++;
+                }
+                return;
+            }
+            at -= s.length();
+        }
+        if (at == 5) {
+            LOG.info("anim tour done");
+            mc.stop();
+        }
+    }
+
+    private static void setUp(Minecraft mc, IntegratedServer server) {
+        ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+        if (sp == null) {
+            return;
+        }
+        Characters.create(sp, new CreateCharacterPayload("Watcher", Background.HISTORY_GRADUATE.id(), Appearance.defaults()));
+        for (String c : List.of("gamemode creative @a", "gamerule doDaylightCycle false", "gamerule doMobSpawning false",
+                "weather clear", "time set " + DAY, "kill @e[type=!player]")) {
+            command(server, c);
+        }
+        int x = sp.getBlockX();
+        int z = sp.getBlockZ();
+        int y = sp.serverLevel().getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) + 2;
+        command(server, String.format("fill %d %d %d %d %d %d minecraft:polished_andesite", x - 18, y - 1, z - 24, x + 18, y - 1, z + 12));
+        command(server, String.format("fill %d %d %d %d %d %d minecraft:air", x - 18, y, z - 24, x + 18, y + 14, z + 12));
+        int sz = z - 8;
+        for (int[] o : new int[][] {{-7, -4}, {7, -4}, {-7, 4}, {7, 4}}) {
+            command(server, String.format("setblock %d %d %d minecraft:oak_fence", x + o[0], y, sz + o[1]));
+            command(server, String.format("setblock %d %d %d minecraft:lantern", x + o[0], y + 1, sz + o[1]));
+        }
+        stage = new Vec3(x + 0.5, y, sz + 0.5);
+        sp.getAbilities().flying = true;
+        sp.onUpdateAbilities();
+        LOG.info("anim: stage at {} {} {}", x, y, sz);
+    }
+
+    // ------------------------------------------------------------------ the cast
+
+    /** One stand-in per bearing, in a row facing the camera, each dressed for the part. */
+    private static void cast(Minecraft mc) {
+        double spacing = 2.0;
+        Bearing[] all = Bearing.values();
+        for (int i = 0; i < all.length; i++) {
+            RemotePlayer d = new RemotePlayer(mc.level, new GameProfile(UUID.nameUUIDFromBytes(("bearing" + i).getBytes()), all[i].name()));
+            Vec3 at = stage.add(-(all.length - 1) * spacing / 2 + i * spacing, 0, 0);
+            d.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
+            d.setYHeadRot(0.0F);
+            d.setYBodyRot(0.0F);
+            d.yBodyRotO = 0.0F;
+            d.yHeadRotO = 0.0F;
+            mc.level.addEntity(d);
+            int[] look = Appearance.defaults();
+            look[Appearance.Slot.BEARING.ordinal()] = i;
+            ClientInbox.accept(new CharacterSyncPayload(d.getId(), true, all[i].name(), Background.HISTORY_GRADUATE.id(), look));
+            CAST.add(d);
+            dress(d, i, ItemStack.EMPTY, false);
+        }
+    }
+
+    private static void dress(RemotePlayer d, int bearing, ItemStack weapon, boolean drawn) {
+        ItemStack[] outfit = switch (bearing) {
+            case 1 -> new ItemStack[] {item(BeyonderItems.TOP_HAT.get()), item(BeyonderItems.BURGUNDY_WAISTCOAT.get()),
+                    item(BeyonderItems.FROCK_COAT.get()), item(BeyonderItems.WHITE_GLOVES.get()), item(BeyonderItems.PINSTRIPE_TROUSERS.get()),
+                    item(BeyonderItems.OXFORD_SHOES.get())};
+            case 2 -> new ItemStack[] {ItemStack.EMPTY, item(BeyonderItems.BROCADE_WAISTCOAT.get()), item(BeyonderItems.OVERCOAT.get()),
+                    item(BeyonderItems.WHITE_GLOVES.get()), item(BeyonderItems.BLACK_TROUSERS.get()), item(BeyonderItems.RIDING_BOOTS.get())};
+            case 3 -> new ItemStack[] {item(BeyonderItems.FLAT_CAP.get()), ItemStack.EMPTY, ItemStack.EMPTY,
+                    item(BeyonderItems.LEATHER_GLOVES.get()), item(BeyonderItems.BLACK_TROUSERS.get()), item(BeyonderItems.RIDING_BOOTS.get())};
+            case 4 -> new ItemStack[] {ItemStack.EMPTY, item(BeyonderItems.BROCADE_WAISTCOAT.get()), item(BeyonderItems.TWEED_JACKET.get()),
+                    ItemStack.EMPTY, item(BeyonderItems.PINSTRIPE_TROUSERS.get()), item(BeyonderItems.OXFORD_SHOES.get())};
+            default -> new ItemStack[] {item(BeyonderItems.BOWLER_HAT.get()), item(BeyonderItems.BROCADE_WAISTCOAT.get()),
+                    item(BeyonderItems.TWEED_JACKET.get()), ItemStack.EMPTY, item(BeyonderItems.BLACK_TROUSERS.get()),
+                    item(BeyonderItems.OXFORD_SHOES.get())};
+        };
+        List<ItemStack> visible = new ArrayList<>();
+        visible.add(weapon.copy());
+        visible.add(ItemStack.EMPTY);
+        visible.addAll(List.of(outfit));
+        visible.addAll(List.of(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY));
+        ClientInbox.accept(new EquipStatePayload(d.getId(), drawn, false, visible));
+    }
+
+    private static ItemStack item(net.minecraft.world.item.Item item) {
+        return new ItemStack(item);
+    }
+
+    // ------------------------------------------------------------------ the scenes
+
+    private static void plan(Minecraft mc, IntegratedServer server) {
+        // standing about, then a fidget each
+        scene(mc, server, "idle", 30, new int[] {28}, (m, t) -> {});
+        STEPS.add(new Step(46, () -> {
+            for (int i = 0; i < CAST.size(); i++) {
+                Motion m = BodyMotion.of(CAST.get(i));
+                if (m != null) {
+                    m.play(Bearing.of(i).fidgets[0]);
+                }
+            }
+        }, new int[] {18, 30}, "fidget_a"));
+        STEPS.add(new Step(46, () -> {
+            for (int i = 0; i < CAST.size(); i++) {
+                Motion m = BodyMotion.of(CAST.get(i));
+                if (m != null) {
+                    m.play(Bearing.of(i).fidgets[1]);
+                }
+            }
+        }, new int[] {18, 30}, "fidget_b"));
+        scene(mc, server, "walk", 30, new int[] {20, 23, 26}, (m, t) -> stride(m, WALK, 0));
+        scene(mc, server, "run", 30, new int[] {20, 22, 24}, (m, t) -> {
+            m.sprinting = true;
+            stride(m, SPRINT, 0);
+        });
+        scene(mc, server, "sneak", 30, new int[] {20, 26}, (m, t) -> {
+            m.sneaking = true;
+            stride(m, 0.065F, 0);
+        });
+        scene(mc, server, "back", 26, new int[] {20}, (m, t) -> stride(m, -0.13F, 0));
+        scene(mc, server, "strafe", 26, new int[] {18, 22}, (m, t) -> stride(m, 0, 0.19F));
+        scene(mc, server, "jump", 26, new int[] {12, 15, 21, 23}, (m, t) -> {
+            stride(m, WALK, 0);
+            int k = t - 10;
+            if (k >= 0 && k < 11) {
+                m.onGround = false;
+                m.nudge(0.0, 0.42 - 0.08 * k, 0.0);
+            }
+        });
+        scene(mc, server, "torch_lantern", 30, new int[] {8, 24}, (m, t) -> {
+            m.rightHand = Motion.TORCH;
+            m.leftHand = Motion.LANTERN;
+            if (t > 14) {
+                stride(m, WALK, 0);
+            }
+        }, () -> hold(new ItemStack(Items.TORCH), new ItemStack(Items.LANTERN)));
+        scene(mc, server, "eat", 30, new int[] {16, 22}, (m, t) -> {
+            m.rightHand = Motion.ITEM;
+            m.use = t > 6 ? Motion.EAT : Motion.NO_USE;
+        }, () -> hold(new ItemStack(Items.BREAD), ItemStack.EMPTY));
+        scene(mc, server, "hurt", 20, new int[] {4}, (m, t) -> m.hurtTime = Math.max(0, 10 - t), () -> hold(ItemStack.EMPTY, ItemStack.EMPTY));
+        scene(mc, server, "look", 20, new int[] {16}, (m, t) -> {}, () -> CAST.forEach(d -> {
+            d.setYHeadRot(55.0F);
+            d.yHeadRotO = 55.0F;
+            d.setXRot(20.0F);
+        }));
+
+        // weapons drawn, in each bearing's manner
+        for (String[] kit : new String[][] {{"longsword", "blade"}, {"fists", "fists"}, {"revolver", "gun"}}) {
+            ItemStack weapon = switch (kit[0]) {
+                case "longsword" -> new ItemStack(BeyonderItems.LONGSWORD.get());
+                case "revolver" -> new ItemStack(BeyonderItems.REVOLVER.get());
+                default -> ItemStack.EMPTY;
+            };
+            STEPS.add(new Step(20, () -> {
+                for (int i = 0; i < CAST.size(); i++) {
+                    RemotePlayer d = CAST.get(i);
+                    BodyMotion.drive(d, null);
+                    d.setYHeadRot(0.0F);
+                    d.setXRot(0.0F);
+                    d.setItemSlot(EquipmentSlot.MAINHAND, weapon.copy());
+                    d.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+                    dress(d, i, weapon, true);
+                }
+                camera(server, mc, -28.0, 6.4);
+            }, new int[] {18}, kit[0] + "_stance_front"));
+            STEPS.add(new Step(8, () -> camera(server, mc, -75.0, 6.0), new int[] {6}, kit[0] + "_stance_side"));
+            if (!kit[0].equals("revolver")) {
+                STEPS.add(new Step(10, () -> {
+                    camera(server, mc, -28.0, 6.4);
+                    CAST.forEach(d -> CombatAnimator.guard(d, true));
+                }, new int[] {8}, kit[0] + "_guard_front"));
+                STEPS.add(new Step(8, () -> camera(server, mc, -75.0, 6.0), new int[] {6}, kit[0] + "_guard_side"));
+                STEPS.add(new Step(6, () -> {
+                    CAST.forEach(d -> CombatAnimator.guard(d, false));
+                    camera(server, mc, -28.0, 6.4);
+                }, new int[] {}, "settle"));
+                Clip clip = kit[0].equals("fists") ? Clip.JAB : Clip.SLASH_RIGHT;
+                STEPS.add(new Step(20, () -> CAST.forEach(d -> CombatAnimator.startAttack(d, clip, false, 14, 0.45F)),
+                        new int[] {4, 6, 9}, kit[0] + "_swing_front"));
+                STEPS.add(new Step(6, () -> camera(server, mc, -75.0, 6.0), new int[] {}, "settle"));
+                STEPS.add(new Step(20, () -> CAST.forEach(d -> CombatAnimator.startAttack(d, clip, false, 14, 0.45F)),
+                        new int[] {6}, kit[0] + "_swing_side"));
+            }
+        }
+        STEPS.add(new Step(6, () -> {
+            for (int i = 0; i < CAST.size(); i++) {
+                CAST.get(i).setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+                dress(CAST.get(i), i, ItemStack.EMPTY, false);
+            }
+        }, new int[] {}, "settle"));
+
+        // the creator's live preview, walking and running
+        STEPS.add(new Step(30, () -> {
+            mc.options.hideGui = false;
+            mc.setScreen(new CharacterCreatorScreen());
+            BodyMotion.previewGait(BodyMotion.WALK);
+        }, new int[] {22, 26}, "creator_walk"));
+        STEPS.add(new Step(16, () -> BodyMotion.previewGait(BodyMotion.RUN), new int[] {12}, "creator_run"));
+        STEPS.add(new Step(6, () -> {
+            mc.setScreen(null);
+            BodyMotion.previewGait(BodyMotion.STAND);
+        }, new int[] {}, "settle"));
+    }
+
+    /** A scene for the whole cast: front three-quarter, then the same again from the side. */
+    private static void scene(Minecraft mc, IntegratedServer server, String name, int length, int[] grabs, BiConsumer<Motion, Integer> what) {
+        scene(mc, server, name, length, grabs, what, () -> {});
+    }
+
+    private static void scene(Minecraft mc, IntegratedServer server, String name, int length, int[] grabs, BiConsumer<Motion, Integer> what,
+            Runnable props) {
+        for (int view = 0; view < 2; view++) {
+            double angle = view == 0 ? -28.0 : -75.0, dist = view == 0 ? 6.4 : 6.0;
+            STEPS.add(new Step(length, () -> {
+                mc.options.hideGui = true;
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                props.run();
+                camera(server, mc, angle, dist);
+                int[] clock = {0};
+                for (RemotePlayer d : CAST) {
+                    BodyMotion.drive(d, m -> what.accept(m, clock[0]));
+                }
+                // one clock for the cast: it moves on once a tick (the first stand-in's turn)
+                BodyMotion.drive(CAST.get(0), m -> {
+                    what.accept(m, clock[0]);
+                    clock[0]++;
+                });
+            }, grabs, name + (view == 0 ? "_front" : "_side")));
+        }
+    }
+
+    /** Walking on the spot: the motion is told the body moves; the stand-in itself stays put for the camera. */
+    private static void stride(Motion m, float forward, float side) {
+        double yaw = Math.toRadians(m.bodyYaw);
+        m.nudge(-Math.sin(yaw) * forward - Math.cos(yaw) * side, 0.0, Math.cos(yaw) * forward - Math.sin(yaw) * side);
+    }
+
+    private static void hold(ItemStack right, ItemStack left) {
+        for (RemotePlayer d : CAST) {
+            d.setItemSlot(EquipmentSlot.MAINHAND, right.copy());
+            d.setItemSlot(EquipmentSlot.OFFHAND, left.copy());
+        }
+    }
+
+    /** The camera 'angle' degrees round from the cast's front, looking at the middle of the row. */
+    private static void camera(IntegratedServer server, Minecraft mc, double angle, double dist) {
+        double a = Math.toRadians(angle);
+        Vec3 look = stage.add(0, 1.0, 0);
+        Vec3 eye = stage.add(Math.sin(a) * dist, 1.9, Math.cos(a) * dist);
+        server.execute(() -> {
+            ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+            if (sp == null) {
+                return;
+            }
+            Vec3 d = look.subtract(eye);
+            float yaw = (float) (Math.atan2(d.z, d.x) * 180.0 / Math.PI) - 90.0F;
+            float pitch = (float) (-Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * 180.0 / Math.PI);
+            sp.teleportTo(sp.serverLevel(), eye.x, eye.y - sp.getEyeHeight(), eye.z, yaw, pitch);
+        });
+    }
+
+    private static void command(IntegratedServer server, String cmd) {
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), cmd);
+    }
+}

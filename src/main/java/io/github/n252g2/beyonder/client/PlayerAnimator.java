@@ -1,5 +1,11 @@
 package io.github.n252g2.beyonder.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import io.github.n252g2.beyonder.anim.Bearing;
+import io.github.n252g2.beyonder.anim.Motion;
+import io.github.n252g2.beyonder.anim.Pose;
+import io.github.n252g2.beyonder.anim.Rig;
 import io.github.n252g2.beyonder.client.combat.CombatAnimator;
 import io.github.n252g2.beyonder.core.Equipment;
 import io.github.n252g2.beyonder.core.Equipment.Kind;
@@ -14,19 +20,22 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
- * Procedural body animation for players: a combat stance while weapons are drawn (the fight itself is
- * combat.CombatAnimator's), drawing and sheathing, gun handling (recoil, reload) and ability casting.
+ * Procedural body animation for players, in layers over the game's own pose each frame: the body
+ * (standing, walking, swimming and the rest, in the character's bearing: see anim.BodyAnimator), a
+ * combat stance while weapons are drawn (the fight itself is combat.CombatAnimator's), drawing and
+ * sheathing, gun handling (recoil, reload) and ability casting.
  *
- * <p>Poses are arm rotations (radians) blended over vanilla's pose after it is set up each frame,
- * so walking, sneaking and looking still come through. Other players' animations arrive from the
- * server; this player's own start locally the moment the key is pressed.</p>
+ * <p>Other players' weapon animations arrive from the server; this player's own start locally the
+ * moment the key is pressed.</p>
  */
 public final class PlayerAnimator {
     /** A running animation: what, its variant, and when it started (in the entity's tick count). */
@@ -100,12 +109,20 @@ public final class PlayerAnimator {
 
     // ------------------------------------------------------------------ posing (called from the model)
 
+    private static final float[][] PARTS = new float[6][6];
+    private static final Pose FOOTED = new Pose();
+
     public static void pose(HumanoidModel<?> model, LivingEntity entity, float limbSwing, float limbAmount, float ageInTicks) {
-        if (!(entity instanceof AbstractClientPlayer player) || ageInTicks == 0.0F) {
-            return; // 0 = the first-person arm, which poses itself
-        }
-        if (player.isVisuallySwimming() || player.isFallFlying() || player.isSleeping() || player.isPassenger()) {
+        if (!(entity instanceof AbstractClientPlayer player)) {
             return;
+        }
+        // the game puts every other part back each frame itself, but not these
+        model.head.x = 0.0F;
+        model.head.z = 0.0F;
+        model.body.x = 0.0F;
+        model.body.z = 0.0F;
+        if (ageInTicks == 0.0F) {
+            return; // 0 = the first-person arm, which poses itself
         }
         float now = ageInTicks;
         Active active = ACTIVE.get(player.getId());
@@ -116,31 +133,46 @@ public final class PlayerAnimator {
         boolean drawn = drawn(player);
         Kind kind = Kind.of(drawn ? player.getMainHandItem() : weapon(player));
         boolean using = player.isUsingItem();
+        Bearing bearing = BodyMotion.bearing(player);
+        boolean lying = player.isVisuallySwimming() || player.isFallFlying() || player.isSleeping() || player.isPassenger();
+        float stanceW = 0.0F;
+        if (drawn && !using && !lying) {
+            stanceW = player.isSprinting() ? 0.45F : 1.0F;
+            if (active != null && active.anim == PlayerAnim.DRAW) {
+                stanceW *= smooth(Mth.clamp((p - 0.55F) / 0.45F, 0.0F, 1.0F));
+            }
+        }
+
+        // 0. the body itself: how it stands, walks, breathes and everything else (anim.BodyAnimator)
+        body(model, player, kind, bearing, stanceW);
+        if (lying) {
+            model.hat.copyFrom(model.head);
+            return;
+        }
 
         // 1. the stance while drawn (arms keep a little of the walk's swing)
-        if (drawn && !using) {
-            float w = player.isSprinting() ? 0.45F : 1.0F;
-            if (active != null && active.anim == PlayerAnim.DRAW) {
-                w *= smooth(Mth.clamp((p - 0.55F) / 0.45F, 0.0F, 1.0F));
-            }
-            float sway = Mth.cos(limbSwing * 0.6662F) * 0.12F * limbAmount;
-            float[] stance = stance(kind, player.getOffhandItem());
-            stance[0] += sway;
-            stance[3] -= sway;
-            blend(model, stance, w);
+        float[] stance = stance(kind, player.getOffhandItem(), bearing);
+        if (stanceW > 0.0F) {
+            Motion.State st = BodyMotion.state(player);
+            float sway = st != null ? Mth.cos(st.phase) * 0.12F * st.walk : Mth.cos(limbSwing * 0.6662F) * 0.12F * limbAmount;
+            float[] held = stance.clone();
+            held[0] += sway;
+            held[3] -= sway;
+            held[1] += model.body.yRot; // arms turn with the torso
+            held[4] += model.body.yRot;
+            blend(model, held, stanceW);
         }
 
         // 2. the fight: guard, swings and their jolts, full body (see combat.CombatAnimator)
-        CombatAnimator.pose(model, player, now, stance(kind, player.getOffhandItem()), drawn && !using);
+        CombatAnimator.pose(model, player, now, stance, drawn && !using, bearing);
 
         // 3. the running animation on top
         if (active != null) {
             float env = envelope(active.anim, p);
+            Kind drawnKind = Kind.values()[Mth.clamp(active.variant, 0, Kind.values().length - 1)];
             float[] target = switch (active.anim) {
-                case DRAW -> draw(Kind.values()[Mth.clamp(active.variant, 0, Kind.values().length - 1)], p,
-                        stance(Kind.values()[Mth.clamp(active.variant, 0, Kind.values().length - 1)], player.getOffhandItem()));
-                case SHEATHE -> draw(Kind.values()[Mth.clamp(active.variant, 0, Kind.values().length - 1)], 1.0F - p,
-                        stance(Kind.values()[Mth.clamp(active.variant, 0, Kind.values().length - 1)], player.getOffhandItem()));
+                case DRAW -> draw(drawnKind, p, stance(drawnKind, player.getOffhandItem(), bearing), bearing);
+                case SHEATHE -> draw(drawnKind, 1.0F - p, stance(drawnKind, player.getOffhandItem(), bearing), bearing);
                 case SWAP -> keys(p, new float[][] {
                         {0.0F, -0.6F, -0.3F, 0.0F, -0.6F, 0.3F, 0.0F},
                         {0.5F, -0.7F, -0.9F, 0.0F, -0.7F, 0.9F, 0.0F},
@@ -163,20 +195,100 @@ public final class PlayerAnimator {
                 model.head.xRot = Mth.lerp(env, model.head.xRot, model.head.xRot - 0.35F);
             }
         }
+        model.hat.copyFrom(model.head);
+    }
+
+    /**
+     * Lays the body animator's pose for this frame over the game's: torso, head, legs, and each arm
+     * the game isn't busy with itself (a drawn bow, a raised shield, a swing). A drawn weapon's
+     * footing (how the bearing stands with it) settles in while standing still.
+     */
+    private static void body(HumanoidModel<?> model, AbstractClientPlayer player, Kind kind, Bearing bearing, float stanceW) {
+        Pose pose = BodyMotion.frame(player);
+        Motion.State s = BodyMotion.state(player);
+        if (pose == null || s == null) {
+            return;
+        }
+        float extraLean = 0.0F, extraTwist = model.attackTime > 0.0F ? model.body.yRot : 0.0F; // keep the game's swing of the shoulders
+        if (stanceW > 0.0F) {
+            float w = stanceW * (1.0F - s.walk) * (1.0F - s.air);
+            float[] f = bearing.footing(kind.ordinal());
+            FOOTED.copyFrom(pose);
+            FOOTED.rightLeg[0] += (f[0] - FOOTED.rightLeg[0]) * w;
+            FOOTED.leftLeg[0] += (f[1] - FOOTED.leftLeg[0]) * w;
+            FOOTED.rightLeg[2] += (f[2] - FOOTED.rightLeg[2]) * w;
+            FOOTED.leftLeg[2] += (-f[2] - FOOTED.leftLeg[2]) * w;
+            extraTwist += f[3] * w;
+            extraLean += (f[4] - bearing.lean) * w;
+            pose = FOOTED;
+        }
+        Rig.solve(pose, s.sneak, model.head.yRot, model.head.xRot, extraLean, extraTwist, PARTS);
+        put(model.head, PARTS[Rig.HEAD], true);
+        put(model.body, PARTS[Rig.BODY], true);
+        HumanoidArm swinging = null;
+        if (model.attackTime > 0.0F) {
+            swinging = player.swingingArm == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
+        }
+        put(model.rightArm, PARTS[Rig.RIGHT_ARM], !busy(model.rightArmPose) && swinging != HumanoidArm.RIGHT);
+        put(model.leftArm, PARTS[Rig.LEFT_ARM], !busy(model.leftArmPose) && swinging != HumanoidArm.LEFT);
+        if (pose.legs) {
+            put(model.rightLeg, PARTS[Rig.RIGHT_LEG], true);
+            put(model.leftLeg, PARTS[Rig.LEFT_LEG], true);
+        }
+    }
+
+    /** Whether the game is holding this arm in a pose of its own (a drawn bow, a raised shield, a spyglass). */
+    private static boolean busy(HumanoidModel.ArmPose pose) {
+        return pose != HumanoidModel.ArmPose.EMPTY && pose != HumanoidModel.ArmPose.ITEM;
+    }
+
+    private static void put(ModelPart part, float[] v, boolean turn) {
+        part.x = v[0];
+        part.y = v[1];
+        part.z = v[2];
+        if (turn) {
+            part.xRot = v[3];
+            part.yRot = v[4];
+            part.zRot = v[5];
+        }
+    }
+
+    /** The whole body's sway, bob and lean about the feet (and its turn to face a ladder), after the game has turned it. */
+    public static void root(AbstractClientPlayer player, PoseStack stack, float scale) {
+        Pose p = BodyMotion.frame(player);
+        if (p == null || player.isSleeping() || player.isFallFlying() || player.isVisuallySwimming()) {
+            return;
+        }
+        if (p.rootYaw != 0.0F) {
+            stack.mulPose(Axis.YP.rotationDegrees(-p.rootYaw));
+        }
+        stack.translate(p.rootX * scale, p.rootY * scale, -p.rootZ * scale);
+        if (p.rootPitch != 0.0F) {
+            stack.mulPose(Axis.XP.rotation(-p.rootPitch));
+        }
+        if (p.rootRoll != 0.0F) {
+            stack.mulPose(Axis.ZP.rotation(-p.rootRoll));
+        }
+    }
+
+    /** Puts both shoulders where the torso now is (after a fight has turned or leant it further). */
+    public static void placeArms(HumanoidModel<?> model) {
+        float[] at = new float[3];
+        Rig.shoulder(model.body.x, model.body.y, model.body.z, model.body.xRot, model.body.yRot, true, at);
+        model.rightArm.x = at[0];
+        model.rightArm.y = at[1];
+        model.rightArm.z = at[2];
+        Rig.shoulder(model.body.x, model.body.y, model.body.z, model.body.xRot, model.body.yRot, false, at);
+        model.leftArm.x = at[0];
+        model.leftArm.y = at[1];
+        model.leftArm.z = at[2];
     }
 
     // ------------------------------------------------------------------ poses
 
-    /** The ready stance for each weapon; a gun or blade in the off hand changes the left arm. */
-    static float[] stance(Kind kind, ItemStack offhand) {
-        float[] s = switch (kind) {
-            case BLADE -> new float[] {-0.7F, 0.05F, 0.1F, -0.35F, 0.35F, -0.1F};
-            case HEAVY -> new float[] {-0.9F, -0.5F, 0.0F, -1.05F, 0.75F, 0.0F};
-            case STAFF -> new float[] {-0.55F, -0.15F, 0.0F, -1.0F, 0.55F, 0.0F};
-            case GUN -> new float[] {-1.1F, -0.2F, 0.0F, -0.3F, 0.15F, -0.05F};
-            case BOW -> new float[] {-0.25F, 0.0F, 0.05F, -0.15F, 0.0F, -0.05F};
-            case FISTS -> new float[] {-1.25F, -0.35F, 0.0F, -1.35F, 0.45F, 0.0F};
-        };
+    /** The ready stance for each weapon in this bearing's manner; a gun or blade in the off hand changes the left arm. */
+    static float[] stance(Kind kind, ItemStack offhand, Bearing bearing) {
+        float[] s = Bearing.baseStance(kind.ordinal());
         Kind side = Kind.of(offhand);
         if (!offhand.isEmpty() && Equipment.isWeapon(offhand) && kind != Kind.HEAVY && kind != Kind.STAFF) {
             if (side == Kind.GUN) {
@@ -185,14 +297,23 @@ public final class PlayerAnimator {
                 s[3] = -0.7F; s[4] = 0.25F; s[5] = -0.05F;
             }
         }
-        return s;
+        return bearing.stance(kind.ordinal(), s, offhand.isEmpty());
     }
 
     /**
      * Drawing, from rest to the weapon's sheath to the stance (sheathing runs it backwards).
      * Blades sit on the left hip, guns in a holster on the right hip, heavy weapons and staves on the back.
      */
-    static float[] draw(Kind kind, float t, float[] stance) {
+    static float[] draw(Kind kind, float t, float[] stance, Bearing bearing) {
+        if (bearing == Bearing.GENTLEMAN && kind == Kind.BLADE) {
+            // drawn with a fencer's salute: the hilt to the lips, then the point swept down and out
+            return keys(t, new float[][] {
+                    {0.0F, 0.0F, 0.0F, 0.05F, 0.0F, 0.0F, -0.05F},
+                    {0.3F, -0.3F, -0.95F, -0.15F, stance[3], stance[4], stance[5]},
+                    {0.55F, -2.25F, -0.45F, 0.05F, stance[3], stance[4], stance[5]},
+                    {0.75F, -0.95F, 0.4F, 0.15F, stance[3], stance[4], stance[5]},
+                    {1.0F, stance[0], stance[1], stance[2], stance[3], stance[4], stance[5]}});
+        }
         return switch (kind) {
             case BLADE -> keys(t, new float[][] {
                     {0.0F, 0.0F, 0.0F, 0.05F, 0.0F, 0.0F, -0.05F},

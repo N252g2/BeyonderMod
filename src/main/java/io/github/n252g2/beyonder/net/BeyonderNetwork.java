@@ -50,6 +50,12 @@ public final class BeyonderNetwork {
                         Stamina.swingAtNothing(player);
                     }
                 }));
+        registrar.playToServer(SetBearingPayload.TYPE, SetBearingPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        Characters.setBearing(player, payload.bearing());
+                    }
+                }));
         registrar.playToServer(CombatActionPayload.TYPE, CombatActionPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {
