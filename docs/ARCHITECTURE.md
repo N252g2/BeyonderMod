@@ -46,10 +46,13 @@ src/main/java/io/github/n252g2/beyonder/
                            draws the night train over the connecting, terrain, world and saving screens
                            (tools/gen_loading.py), with tips from the evening paper
     vfx/                   VfxClient builds each effect from Beyonder's particle sprites; Fx and VfxParticle draw them
-    menu/                  the Tab menu (BeyonderMenuScreen and its pages: character, map, friends, party,
+    menu/                  the Tab menu (BeyonderMenuScreen and its pages: character, stats, map, friends, party,
                            company, players, guide); map/ has the explored-land map and the city plan loader
   social/                friends and companies (SocialData, saved with the world), parties (in memory), their
                            rules, commands and the menu's snapshot (Social)
+  stats/                 trained stats (Stat, StatsData, PlayerStats: training, bonuses as attribute modifiers,
+                           Agility's sprint-only boost), stamina (Stamina, the beyonder:max_stamina attribute in
+                           StatAttributes), /beyonder stats (StatsCommand)
   mixin/                 the few vanilla changes that need mixins
   test/                  game tests (run in CI, never in normal play)
 tools/                   Python generators for art, models, lang lines and the city
@@ -83,6 +86,7 @@ shared code must let a pathway react (a potion brewed at the bench), it offers a
 | Character (name, background, look) | `CharacterData` attachment | yes, kept on death | `CharacterSyncPayload` |
 | Character names taken | `CharacterNames` (world saved data) | yes | no |
 | Equipment slots, drawn or not | `EquipmentData` attachment | yes; emptied on death unless keepInventory | `EquipStatePayload` |
+| Stat experience, stamina, winded | `StatsData` attachment (bonuses as attribute modifiers saved with the player) | yes, kept on death | `StatsSyncPayload` to the player |
 | Acting staleness, cooldowns, pending potion outcomes | in memory, per player | no | no |
 | The city build in progress | `CityBuilder` (world saved data) | yes | no |
 | Balance numbers | `serverconfig/beyonder-server.toml` | per world | NeoForge syncs it on join |
@@ -217,6 +221,10 @@ Key families: `message`, `tooltip`, `screen`, `hud`, `command`, `ability`, `path
 - **City** (by hand): builds Tingen on a server and tours it (`client/CityShots`), screenshots to `city-screens`.
 - **VFX check** (by hand, or a push to `vfx-check`): plays every effect on a stage (`client/VfxShots`),
   plain and with Beyonder Shaders; animated strips and contact sheets to `vfx-screens-<branch>`.
+- **GUI scale check** (by hand, or a push to `gui-check`): photographs every Beyonder screen (creator,
+  HUD, each Tab menu page, inventory, wheel, brewing, title, loading, options) at six window sizes and GUI
+  scales, from a 1920 x 1080 GUI down to 320 x 240 (`client/GuiShots`); one sheet per screen to
+  `gui-screens-<branch>`. Run it after changing any screen's layout.
 - Game tests use `TestPlayers.quiet(...)`: a server player whose connection swallows packets, so
   rules that message or sync can run without a client.
 

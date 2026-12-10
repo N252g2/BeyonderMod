@@ -1,6 +1,7 @@
 package io.github.n252g2.beyonder.client;
 
 import io.github.n252g2.beyonder.core.Equipment;
+import io.github.n252g2.beyonder.net.ClientInbox;
 import java.util.Set;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.DeltaTracker;
@@ -269,7 +270,7 @@ public final class BeyonderHotbar {
      * HUD is off). Eases toward the server's value so it moves smoothly between updates.
      */
     static void staminaBar(GuiGraphics g, int x, int y, int width, LocalPlayer player) {
-        var s = io.github.n252g2.beyonder.net.ClientInbox.stats();
+        var s = ClientInbox.stats();
         float max = Math.max(1.0F, s.maxStamina());
         float target = Mth.clamp(s.stamina() / max, 0.0F, 1.0F);
         shownStamina = shownStamina < 0.0F ? target : shownStamina + (target - shownStamina) * 0.35F;

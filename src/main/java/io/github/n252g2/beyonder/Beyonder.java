@@ -38,6 +38,8 @@ import io.github.n252g2.beyonder.server.BeyonderServerEvents;
 import io.github.n252g2.beyonder.server.CrimsonNights;
 import io.github.n252g2.beyonder.server.ReplaceLootModifier;
 import io.github.n252g2.beyonder.social.Social;
+import io.github.n252g2.beyonder.stats.PlayerStats;
+import io.github.n252g2.beyonder.stats.StatAttributes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
@@ -74,7 +76,7 @@ public class Beyonder {
         TABS.register(modBus);
         BeyonderParticles.register(modBus);
         BeyonderAttachments.register(modBus);
-        io.github.n252g2.beyonder.stats.StatAttributes.register(modBus);
+        StatAttributes.register(modBus);
         ReplaceLootModifier.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, BeyonderConfig.SPEC);
 
@@ -107,7 +109,7 @@ public class Beyonder {
         CrimsonNights.register();
         Corruption.register();
         Social.register();
-        io.github.n252g2.beyonder.stats.PlayerStats.register();
+        PlayerStats.register();
         modBus.addListener(BeyonderNetwork::register);
         LOGGER.info("Beyonder loaded. The fog settles over Tingen.");
     }

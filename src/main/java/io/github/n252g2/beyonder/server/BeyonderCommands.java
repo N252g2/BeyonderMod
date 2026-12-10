@@ -12,6 +12,7 @@ import io.github.n252g2.beyonder.core.Characters;
 import io.github.n252g2.beyonder.core.Corruption;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.server.city.CityCommand;
+import io.github.n252g2.beyonder.stats.StatsCommand;
 import java.util.Collection;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -38,7 +39,7 @@ public final class BeyonderCommands {
         d.register(Commands.literal("beyonder")
                 .then(BuildCommand.node())
                 .then(CityCommand.node())
-                .then(io.github.n252g2.beyonder.stats.StatsCommand.node())
+                .then(StatsCommand.node())
                 .then(Commands.literal("status")
                         .executes(ctx -> status(ctx.getSource(), ctx.getSource().getPlayerOrException()))
                         .then(Commands.argument("player", EntityArgument.player()).requires(s -> s.hasPermission(2))

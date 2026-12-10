@@ -149,7 +149,7 @@ public final class Balance {
     }
 
     /** What one swing costs, by the kind of thing swung. */
-    public static float swingCost(io.github.n252g2.beyonder.core.Equipment.Kind kind, boolean tool, boolean weapon) {
+    public static float swingCost(Equipment.Kind kind, boolean tool, boolean weapon) {
         if (tool) {
             return (float) get(BeyonderConfig.STAMINA_TOOL);
         }

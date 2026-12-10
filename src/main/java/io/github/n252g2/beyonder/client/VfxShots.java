@@ -10,6 +10,7 @@ import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.TingenWeather;
 import io.github.n252g2.beyonder.net.CreateCharacterPayload;
 import io.github.n252g2.beyonder.social.Social;
+import io.github.n252g2.beyonder.stats.StatsTestAccess;
 import io.github.n252g2.beyonder.vfx.Vfx;
 import java.util.ArrayList;
 import java.util.List;
@@ -272,7 +273,7 @@ final class VfxShots {
                     command(server, "beyonder set @a seer 7");
                     if (sp != null) {
                         Social.companyCreate(sp, "NW", "The Night Watch");
-                        io.github.n252g2.beyonder.stats.StatsTestAccess.forScreenshots(sp);
+                        StatsTestAccess.forScreenshots(sp);
                     }
                 });
             }

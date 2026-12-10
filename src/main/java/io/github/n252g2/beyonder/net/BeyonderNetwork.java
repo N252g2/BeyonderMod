@@ -9,6 +9,7 @@ import io.github.n252g2.beyonder.core.Equipment;
 import io.github.n252g2.beyonder.core.EquipmentRules;
 import io.github.n252g2.beyonder.item.RevolverItem;
 import io.github.n252g2.beyonder.social.Social;
+import io.github.n252g2.beyonder.stats.Stamina;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -35,7 +36,7 @@ public final class BeyonderNetwork {
         registrar.playToServer(SwingPayload.TYPE, SwingPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {
-                        io.github.n252g2.beyonder.stats.Stamina.swingAtNothing(player);
+                        Stamina.swingAtNothing(player);
                     }
                 }));
         registrar.playToClient(CityInfoPayload.TYPE, CityInfoPayload.STREAM_CODEC,

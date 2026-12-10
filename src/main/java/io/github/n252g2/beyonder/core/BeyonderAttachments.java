@@ -1,6 +1,7 @@
 package io.github.n252g2.beyonder.core;
 
 import io.github.n252g2.beyonder.Beyonder;
+import io.github.n252g2.beyonder.stats.StatsData;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -35,9 +36,9 @@ public final class BeyonderAttachments {
                     .build());
 
     /** Trained stats (Strength, Stamina, Fortitude, Agility) and stamina. Survives death. */
-    public static final DeferredHolder<AttachmentType<?>, AttachmentType<io.github.n252g2.beyonder.stats.StatsData>> STATS =
-            TYPES.register("stats", () -> AttachmentType.builder(io.github.n252g2.beyonder.stats.StatsData::new)
-                    .serialize(io.github.n252g2.beyonder.stats.StatsData.CODEC)
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<StatsData>> STATS =
+            TYPES.register("stats", () -> AttachmentType.builder(StatsData::new)
+                    .serialize(StatsData.CODEC)
                     .copyOnDeath()
                     .build());
 
