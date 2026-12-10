@@ -115,10 +115,10 @@ final class CorruptedShots {
             EntityType<? extends CorruptedMob> et = type.get();
             String id = String.format("%d_%s", n++, BuiltInRegistries.ENTITY_TYPE.getKey(et).getPath());
             float h = Math.max(et.getHeight(), et.getWidth() * 1.2F) * (et == Corrupted.GORGED.get() ? 1.3F : 1.0F);
-            double dist = 2.4 + h * 1.35;
+            double dist = 2.0 + h * 1.15;
             STEPS.add(new Step(16, () -> server.execute(() -> {
                 command(server, "time set " + NIGHT);
-                command(server, "kill @e[type=!player]");
+                clear(server);
                 mobId = summon(server, et, stage, 0.0F);
                 camera(server, mc, 32.0, dist, h);
             }), () -> {}, none, "prep"));
@@ -130,13 +130,13 @@ final class CorruptedShots {
             int skill = probe == null ? 20 : probe.skillTicks();
             STEPS.add(new Step(swing + 8, () -> event(server, CorruptedMob.SWING), () -> {}, frames(swing, 0.2F, 0.42F, 0.65F), id + "_swing"));
             STEPS.add(new Step(skill + 10, () -> event(server, CorruptedMob.SKILL), () -> {}, frames(skill, 0.25F, 0.5F, 0.62F), id + "_skill"));
-            STEPS.add(new Step(8, () -> server.execute(() -> command(server, "time set " + DAY)), () -> {}, new int[] {6}, id + "_day"));
-            STEPS.add(new Step(8, () -> server.execute(() -> camera(server, mc, 200.0, dist, h)), () -> {}, new int[] {6}, id + "_back"));
+            STEPS.add(new Step(14, () -> server.execute(() -> command(server, "time set " + DAY)), () -> {}, new int[] {12}, id + "_day"));
+            STEPS.add(new Step(10, () -> server.execute(() -> camera(server, mc, 200.0, dist, h)), () -> {}, new int[] {8}, id + "_back"));
         }
         // all of them in a row
         STEPS.add(new Step(20, () -> server.execute(() -> {
             command(server, "time set " + NIGHT);
-            command(server, "kill @e[type=!player]");
+            clear(server);
             row.clear();
             double x = -9.0;
             for (Supplier<? extends EntityType<? extends CorruptedMob>> type : Corrupted.types()) {
@@ -148,7 +148,7 @@ final class CorruptedShots {
             place(server, mc, stage.add(0, 2.6, 13.5), stage.add(0, 1.7, 0));
         }), () -> {}, none, "prep_row"));
         STEPS.add(new Step(8, () -> {}, () -> {}, new int[] {6}, "9_row_night"));
-        STEPS.add(new Step(10, () -> server.execute(() -> command(server, "time set " + DAY)), () -> {}, new int[] {8}, "9_row_day"));
+        STEPS.add(new Step(14, () -> server.execute(() -> command(server, "time set " + DAY)), () -> {}, new int[] {12}, "9_row_day"));
     }
 
     /** Frames at these shares of an animation (a tick or two later, for the event to arrive). */
@@ -181,7 +181,7 @@ final class CorruptedShots {
     private static void camera(IntegratedServer server, Minecraft mc, double angle, double dist, float height) {
         double a = Math.toRadians(angle);
         Vec3 look = stage.add(0, height * 0.5, 0);
-        Vec3 eye = stage.add(Math.sin(a) * dist, Math.max(1.4, height * 0.62), Math.cos(a) * dist);
+        Vec3 eye = stage.add(Math.sin(a) * dist, Math.max(2.0, height * 0.62), Math.cos(a) * dist);
         place(server, mc, eye, look);
     }
 
@@ -210,6 +210,17 @@ final class CorruptedShots {
         if (mc.level != null && mc.level.getEntity(mobId) instanceof LivingEntity le) {
             le.walkAnimation.update(1.0F, 0.4F);
         }
+    }
+
+    /** Takes the last creatures off the stage without a death (no death puffs in the next frames). */
+    private static void clear(IntegratedServer server) {
+        List<Entity> gone = new ArrayList<>();
+        server.overworld().getAllEntities().forEach(e -> {
+            if (e instanceof CorruptedMob) {
+                gone.add(e);
+            }
+        });
+        gone.forEach(Entity::discard);
     }
 
     private static void command(IntegratedServer server, String cmd) {
