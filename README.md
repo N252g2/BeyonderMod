@@ -95,6 +95,16 @@ lanterns and pits that glow in the dark:
   most), and a burst of spores poisons and blinds anyone close.
 - **The Gorged**: a hulking glutton whose belly is a mouth. It walks only under the crimson moon, under a
   boss bar, and its two-fisted slam hurts and throws back everything around it.
+- **Carrion Kite**: crow wings, a long bare neck and a beaked skull. Flocks circle under the open sky and
+  dive on you.
+- **The Fitted**: a dressmaker's dummy on a three-legged stand, a pincushion head, scissors for a hand. It
+  never moves while anyone is looking at it, and it's quick when no one is; its cuts pin you (slowness).
+- **Cantor**: a choir singer with its eyes sewn shut and its jaw hanging to its chest. It keeps its
+  distance and screams down a straight line: damage, a shove, and the world reeling.
+- **Gloam Crawler**: a long crawling thing whose legs are human arms, found only deep underground (below
+  y 40). It climbs walls and its bite poisons.
+- **Mirror Widow**: a mourner whose face is a cracked mirror. Wound her and she may slip away, leaving
+  pale reflections of herself that shatter at a touch and fade on their own.
 
 They drop coins (the bigger ones silver and gold), and each has a spawn egg in the creative tabs.
 

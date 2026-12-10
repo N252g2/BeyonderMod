@@ -66,6 +66,13 @@ RAMPS = {
     "bruise": ramp((24, 8, 26), (52, 22, 50), (86, 42, 72), (118, 70, 88), (150, 110, 100)),
     "rust": ramp((30, 10, 6), (70, 28, 12), (120, 54, 22), (166, 88, 40), (204, 130, 66)),
     "blood": ramp((12, 1, 3), (36, 3, 7), (66, 6, 12), (98, 12, 18), (136, 24, 26), (170, 44, 38)),
+    "linen": ramp((52, 40, 34), (112, 96, 80), (170, 154, 128), (212, 198, 168), (238, 228, 204)),
+    "velvet": ramp((20, 2, 8), (60, 6, 20), (110, 14, 34), (156, 32, 50), (196, 70, 80)),
+    "silk": ramp((6, 14, 16), (20, 40, 44), (40, 70, 72), (70, 104, 100), (110, 140, 128), (150, 172, 156)),
+    "tape": ramp((60, 40, 10), (150, 110, 30), (214, 174, 60), (244, 216, 110), (255, 240, 170)),
+    "satin": ramp((3, 3, 6), (12, 11, 20), (24, 24, 38), (42, 42, 64), (70, 70, 100), (116, 114, 150)),
+    "mirror": ramp((40, 48, 60), (92, 108, 124), (150, 168, 182), (198, 214, 222), (232, 242, 246), (255, 255, 255)),
+    "silver": ramp((24, 24, 30), (70, 72, 80), (124, 126, 132), (176, 178, 182), (220, 222, 224), (248, 248, 246)),
 }
 
 # how each material is painted: centre of its ramp, pattern, dither strength, bevelled like a hard object
@@ -96,6 +103,13 @@ MATERIALS = {
     "bruise": (4.0, "smooth", 0.35, False),
     "rust": (4.0, "smooth", 0.35, False),
     "blood": (4.0, "smooth", 0.35, False),
+    "linen": (4.6, "skin", 0.3, False),
+    "velvet": (4.2, "cloth", 0.3, False),
+    "silk": (4.4, "cloth", 0.3, False),
+    "tape": (4.6, "smooth", 0.2, True),
+    "satin": (4.7, "cloth", 0.25, False),
+    "mirror": (5.0, "smooth", 0.15, True),
+    "silver": (4.6, "metal", 0.2, True),
 }
 
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0 - 0.47
@@ -432,9 +446,46 @@ def _details(f: Face):
             f.add(ci + di, cj + dj, 0.8)
 
 
+def _lace(f: Face):
+    """Small holes in a diamond pattern, placed by local position so both sides of a card agree."""
+    if not f.cube.lace or f.name not in SIDES:
+        return
+    first = 0 if f.cube.lace == "all" else int(f.h * 0.6)      # lace edging only near the hem
+    for j in range(first, f.h):
+        for i in range(f.w):
+            p = f.local[j, i]
+            a = int(math.floor((p[0] if f.name in ("front", "back") else p[2]) + 1e-3))
+            b = int(math.floor(p[1] + 1e-3))
+            if (a + b) % 4 == 0 and (a - b) % 4 == 0 or (a + b) % 4 == 2 and (a - b) % 4 == 2:
+                f.alpha[j, i] = 0
+            elif (a + b) % 2 == 0:
+                f.shade[j, i] -= 0.6
+
+
+def _fray_back(f: Face, seed):
+    """The trailing (+z) edge of a flat card: feathers. Row 0 of a top or bottom face is the z1 edge."""
+    c = f.cube
+    if not c.fray_back or f.name not in ("top", "bottom"):
+        return
+    cols = np.floor(f.local[0, :, 0] * 1.0001 + 1e-3).astype(np.int64)
+    for i, col in enumerate(cols):
+        r = _hash3(np.int64(col), np.int64(17), np.int64(c.seed), seed)
+        r2 = _hash3(np.int64(col // 2), np.int64(19), np.int64(c.seed), seed)
+        cut = int(round(c.fray_back * (0.5 * r + 0.5 * r2)))
+        for j in range(min(cut, f.h)):
+            f.alpha[j, i] = 0
+        if cut < f.h:
+            f.shade[cut, i] -= 0.6
+        for j in range(f.h):                        # feather shafts
+            if col % 2 == 0:
+                f.shade[j, i] += 0.5
+
+
 def _fray(f: Face, seed):
     """Ragged edges, cut the same way on both sides of a card (the cut follows the local position)."""
     c = f.cube
+    _lace(f)
+    _fray_back(f, seed)
     if not (c.fray or c.fray_top) or f.name not in SIDES:
         return
     horiz = f.local[0, :, 0] if f.name in ("front", "back") else f.local[0, :, 2]
@@ -707,6 +758,98 @@ def decal(f: Face, name: str):
         for i in range(w):
             if h > 1 and i % 2 == 0:
                 f.stain(i, h - 1, "void", 0.8)
+    elif name == "skull_kite":         # a small skull: deep sockets with a red glint, a nasal hollow
+        a, b = eyes_at(w)
+        ey = max(1, round(h * 0.38))
+        for c in (a, b):
+            for j in (ey, ey + 1):
+                f.stain(c, j, "void", 0.3)
+            f.add(c, ey - 1, -1.0)
+        f.set(a, ey, (255, 60, 40))
+        f.lit(a, ey, (255, 50, 30, 255))
+        f.set(b, ey, (255, 60, 40))
+        f.lit(b, ey, (255, 50, 30, 255))
+        f.stain(w // 2, ey + 2, "void", 0.6)
+    elif name == "sewn_eyes":          # eyelids stitched shut
+        a, b = eyes_at(w)
+        ey = max(1, round(h * 0.42))
+        for c in (a, b):
+            for i in (c - 1, c, c + 1):
+                f.add(i, ey - 1, -1.2)
+                f.stain(i, ey, "blood", -0.8)
+            f.stain(c, ey - 1, "rope", -0.6)
+            f.stain(c, ey + 1, "rope", -0.6)
+            f.add(c, ey + 2, 0.7)
+    elif name == "throat":             # inside the mouth: red going down to a glowing throat
+        cx, cy = (w - 1) / 2, (h - 1) / 2
+        for j in range(h):
+            for i in range(w):
+                d = math.hypot((i - cx) / max(1, w / 2), (j - cy) / max(1, h / 2))
+                if d < 0.55:
+                    f.set(i, j, (255, 120, 60) if d < 0.3 else (200, 50, 30))
+                    f.lit(i, j, (255, 90, 40, 255) if d < 0.3 else (150, 30, 14, 255))
+                else:
+                    f.stain(i, j, "meat", -1.0 - d)
+    elif name == "mirror":             # cracked glass: a sheen, a bright streak, cracks from one point
+        for j in range(h):
+            for i in range(w):
+                streak = abs((i - j * 0.6) - w * 0.25) < 0.8
+                f.shade[j, i] = 5.0 + (1.6 if streak else 0.0) - 1.6 * (j / max(1, h - 1)) ** 2 + 0.4 * (i / max(1, w - 1))
+                f.lit(i, j, (60, 80, 110, 255) if not streak else (120, 150, 190, 255))
+        ci, cj = int(w * 0.65), int(h * 0.4)
+        for di, dj in ((1, 0), (-1, -1), (0, 1), (-1, 1), (1, -1)):
+            i, j = ci, cj
+            for _ in range(max(w, h)):
+                f.stain(i, j, "satin", 0.0)
+                f.add(i + 1, j, 0.8)
+                i += di
+                j += dj
+                if not f.inside(i, j):
+                    break
+                if rng.random() < 0.3:
+                    i += rng.choice((-1, 0, 1)) if di == 0 else 0
+    elif name == "pins":               # pin heads stuck in: red, pearl, black, brass, each with a shadow
+        heads = [(200, 30, 36), (240, 236, 226), (20, 18, 22), (214, 172, 70)]
+        for _ in range(max(1, (w * h) // 32)):
+            i, j = rng.randrange(w), rng.randrange(h)
+            f.set(i, j, rng.choice(heads))
+            f.add(i + 1, j + 1, -1.2)
+    elif name == "tape_marks":         # inch marks on the measuring tape
+        long = f.h >= f.w
+        n = f.h if long else f.w
+        for k in range(n):
+            if k % 2 == 0:
+                i, j = (0, k) if long else (k, 0)
+                f.stain(i, j, "satin", 1.0)
+                if k % 6 == 0:
+                    f.stain(i + (0 if not long else 1), j + (1 if not long else 0), "blood", 1.0)
+    elif name == "crawler_face":       # a stretched face with no eyes, all mouth
+        a, b = eyes_at(w)
+        for c in (a, b):
+            f.add(c, 1, -1.6)
+            f.add(c, 2, -0.8)
+            f.add(c, 3, 0.8)
+        mt = max(3, round(h * 0.55))
+        for j in range(mt, h):
+            for i in range(0, w):
+                f.stain(i, j, "void", 0.8 if j == mt else 0.0)
+        for i in range(w):
+            if i % 2 == 0:
+                f.stain(i, mt, "ivory", 0.6)
+            if i % 2 == 1 and mt + 1 < h:
+                f.stain(i, h - 1, "ivory", 0.2)
+    elif name == "pleats":             # a pleated ruff
+        for i in range(w):
+            for j in range(h):
+                f.add(i, j, 1.0 if i % 2 == 0 else -1.0)
+    elif name == "button_eye":         # a big black button sewn on
+        for j in range(h):
+            for i in range(w):
+                f.stain(i, j, "satin", 0.5)
+        if w >= 2 and h >= 2:
+            f.stain(w // 2 - (1 if w % 2 == 0 else 0), h // 2, "void", 0)
+            f.stain(w // 2, h // 2 - (1 if h % 2 == 0 else 0), "void", 0)
+        f.lit(0, 0, (60, 60, 70, 255))
     elif name == "buckle":
         for j in range(h):
             for i in range(w):

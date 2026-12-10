@@ -1326,5 +1326,20 @@
   "item.beyonder.corrupted_egg": "The Corrupted",
   "effect.beyonder.bleeding": "Bleeding",
   "death.attack.beyonder.bleeding": "%1$s bled out",
-  "death.attack.beyonder.bleeding.player": "%1$s bled out while fighting %2$s"
+  "death.attack.beyonder.bleeding.player": "%1$s bled out while fighting %2$s",
+  "entity.beyonder.carrion_kite": "Carrion Kite",
+  "entity.beyonder.carrion_kite.lore": "They circle where something is dying, and they do not like to wait.",
+  "entity.beyonder.the_fitted": "The Fitted",
+  "entity.beyonder.the_fitted.lore": "It is only a dressmaker's dummy. Keep telling yourself that, and keep looking at it.",
+  "entity.beyonder.cantor": "Cantor",
+  "entity.beyonder.cantor.lore": "It sang the last hymn so long and so loud that its mouth never closed again.",
+  "entity.beyonder.gloam_crawler": "Gloam Crawler",
+  "entity.beyonder.gloam_crawler.lore": "Down where the light never reaches, it walks on borrowed hands.",
+  "entity.beyonder.mirror_widow": "Mirror Widow",
+  "entity.beyonder.mirror_widow.lore": "She looked into the glass to see her husband once more. Now there is more than one of her.",
+  "item.beyonder.carrion_kite_spawn_egg": "Carrion Kite Spawn Egg",
+  "item.beyonder.the_fitted_spawn_egg": "The Fitted Spawn Egg",
+  "item.beyonder.cantor_spawn_egg": "Cantor Spawn Egg",
+  "item.beyonder.gloam_crawler_spawn_egg": "Gloam Crawler Spawn Egg",
+  "item.beyonder.mirror_widow_spawn_egg": "Mirror Widow Spawn Egg"
 }

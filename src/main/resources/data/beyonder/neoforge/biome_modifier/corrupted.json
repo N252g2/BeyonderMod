@@ -31,6 +31,36 @@
       "weight": 4,
       "minCount": 1,
       "maxCount": 1
+    },
+    {
+      "type": "beyonder:carrion_kite",
+      "weight": 12,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "beyonder:the_fitted",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "beyonder:cantor",
+      "weight": 12,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "beyonder:gloam_crawler",
+      "weight": 16,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "beyonder:mirror_widow",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 1
     }
   ]
 }

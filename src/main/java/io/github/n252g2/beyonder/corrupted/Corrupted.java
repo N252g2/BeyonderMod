@@ -55,6 +55,16 @@ public final class Corrupted {
             type("broodling", Broodling::new, 0.7F, 0.5F, 0.3F);
     public static final DeferredHolder<EntityType<?>, EntityType<TheGorged>> GORGED =
             type("gorged", TheGorged::new, 2.2F, 3.0F, 2.6F);
+    public static final DeferredHolder<EntityType<?>, EntityType<CarrionKite>> CARRION_KITE =
+            type("carrion_kite", CarrionKite::new, 1.2F, 0.9F, 0.7F);
+    public static final DeferredHolder<EntityType<?>, EntityType<TheFitted>> THE_FITTED =
+            type("the_fitted", TheFitted::new, 0.9F, 2.6F, 2.2F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Cantor>> CANTOR =
+            type("cantor", Cantor::new, 0.8F, 2.7F, 2.45F);
+    public static final DeferredHolder<EntityType<?>, EntityType<GloamCrawler>> GLOAM_CRAWLER =
+            type("gloam_crawler", GloamCrawler::new, 1.3F, 0.8F, 0.5F);
+    public static final DeferredHolder<EntityType<?>, EntityType<MirrorWidow>> MIRROR_WIDOW =
+            type("mirror_widow", MirrorWidow::new, 0.9F, 2.4F, 2.0F);
 
     public static final DeferredHolder<MobEffect, BleedingEffect> BLEEDING = EFFECTS.register("bleeding", BleedingEffect::new);
 
@@ -64,15 +74,22 @@ public final class Corrupted {
     public static final DeferredItem<Egg> BROOD_MATRON_EGG = egg("brood_matron", BROOD_MATRON, 0xB88A92, 0x2A1E1A);
     public static final DeferredItem<Egg> BROODLING_EGG = egg("broodling", BROODLING, 0xA87880, 0xFF6A40);
     public static final DeferredItem<Egg> GORGED_EGG = egg("gorged", GORGED, 0xA88070, 0x8A1418);
+    public static final DeferredItem<Egg> CARRION_KITE_EGG = egg("carrion_kite", CARRION_KITE, 0x16141C, 0xD8CEB0);
+    public static final DeferredItem<Egg> THE_FITTED_EGG = egg("the_fitted", THE_FITTED, 0xD4C4A0, 0x9A1A2A);
+    public static final DeferredItem<Egg> CANTOR_EGG = egg("cantor", CANTOR, 0x1E2234, 0xE0D4B4);
+    public static final DeferredItem<Egg> GLOAM_CRAWLER_EGG = egg("gloam_crawler", GLOAM_CRAWLER, 0x8A6A66, 0xD8CEB0);
+    public static final DeferredItem<Egg> MIRROR_WIDOW_EGG = egg("mirror_widow", MIRROR_WIDOW, 0x18182A, 0xC8DCEA);
 
     /** Every kind, in the order they're listed. */
     public static List<Supplier<? extends EntityType<? extends CorruptedMob>>> types() {
-        return List.of(HOLLOW_LAMPLIGHTER, OSSUARY_HOUND, FLAYED_PENITENT, BROOD_MATRON, BROODLING, GORGED);
+        return List.of(HOLLOW_LAMPLIGHTER, OSSUARY_HOUND, FLAYED_PENITENT, BROOD_MATRON, BROODLING, GORGED,
+                CARRION_KITE, THE_FITTED, CANTOR, GLOAM_CRAWLER, MIRROR_WIDOW);
     }
 
     /** Their spawn eggs, for the creative tabs. */
     public static List<DeferredItem<Egg>> eggs() {
-        return List.of(HOLLOW_LAMPLIGHTER_EGG, OSSUARY_HOUND_EGG, FLAYED_PENITENT_EGG, BROOD_MATRON_EGG, BROODLING_EGG, GORGED_EGG);
+        return List.of(HOLLOW_LAMPLIGHTER_EGG, OSSUARY_HOUND_EGG, FLAYED_PENITENT_EGG, BROOD_MATRON_EGG, BROODLING_EGG, GORGED_EGG,
+                CARRION_KITE_EGG, THE_FITTED_EGG, CANTOR_EGG, GLOAM_CRAWLER_EGG, MIRROR_WIDOW_EGG);
     }
 
     private static <T extends CorruptedMob> DeferredHolder<EntityType<?>, EntityType<T>> type(String name, EntityType.EntityFactory<T> factory,
@@ -103,6 +120,11 @@ public final class Corrupted {
         event.put(BROOD_MATRON.get(), BroodMatron.attributes().build());
         event.put(BROODLING.get(), Broodling.attributes().build());
         event.put(GORGED.get(), TheGorged.attributes().build());
+        event.put(CARRION_KITE.get(), CarrionKite.attributes().build());
+        event.put(THE_FITTED.get(), TheFitted.attributes().build());
+        event.put(CANTOR.get(), Cantor.attributes().build());
+        event.put(GLOAM_CRAWLER.get(), GloamCrawler.attributes().build());
+        event.put(MIRROR_WIDOW.get(), MirrorWidow.attributes().build());
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -113,6 +135,20 @@ public final class Corrupted {
         ground(event, BROODLING.get());
         event.register(GORGED.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Corrupted::gorgedMayAppear, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        ground(event, THE_FITTED.get());
+        ground(event, CANTOR.get());
+        ground(event, MIRROR_WIDOW.get());
+        event.register(CARRION_KITE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> Monster.checkMonsterSpawnRules(type, level, reason, pos, random)
+                        && (reason != MobSpawnType.NATURAL || level.canSeeSky(pos)), RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(GLOAM_CRAWLER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Corrupted::crawlerMayAppear, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+    }
+
+    /** Gloam Crawlers live deep: below y 40, out of sight of the sky (spawners and eggs aside). */
+    static boolean crawlerMayAppear(EntityType<GloamCrawler> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
+        return Monster.checkMonsterSpawnRules(type, level, reason, pos, random)
+                && (reason != MobSpawnType.NATURAL && reason != MobSpawnType.CHUNK_GENERATION || pos.getY() < 40 && !level.canSeeSky(pos));
     }
 
     private static <T extends Monster> void ground(RegisterSpawnPlacementsEvent event, EntityType<T> type) {

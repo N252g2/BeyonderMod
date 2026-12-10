@@ -23,6 +23,8 @@ class Cube:
     decals: dict = field(default_factory=dict)   # face name ("front", "sides", "all", ...) -> decal name
     fray: int = 0                                # ragged bottom edge, up to this many texels
     fray_top: int = 0                            # ragged top edge (collars, fur standing up)
+    fray_back: int = 0                           # ragged back edge of a flat (x-z) card: wing and tail feathers
+    lace: object = False                         # small holes: True near the hem, "all" everywhere (a veil)
     seed: int = 0
     shade: float = 0.0                           # nudges the whole cube lighter or darker on its ramp
     face_mats: dict = field(default_factory=dict)  # a different material on some faces (a coat's lining)

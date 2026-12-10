@@ -5,6 +5,7 @@ import io.github.n252g2.beyonder.Beyonder;
 import io.github.n252g2.beyonder.corrupted.Corrupted;
 import io.github.n252g2.beyonder.corrupted.CorruptedMob;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -23,6 +24,11 @@ public final class CorruptedRenderers {
     static final ModelLayerLocation MATRON = layer("brood_matron");
     static final ModelLayerLocation BROODLING = layer("broodling");
     static final ModelLayerLocation GORGED = layer("gorged");
+    static final ModelLayerLocation KITE = layer("carrion_kite");
+    static final ModelLayerLocation FITTED = layer("the_fitted");
+    static final ModelLayerLocation CANTOR = layer("cantor");
+    static final ModelLayerLocation CRAWLER = layer("gloam_crawler");
+    static final ModelLayerLocation WIDOW = layer("mirror_widow");
 
     private static ModelLayerLocation layer(String name) {
         return new ModelLayerLocation(Beyonder.id(name), "main");
@@ -40,6 +46,11 @@ public final class CorruptedRenderers {
         event.registerLayerDefinition(MATRON, CorruptedMeshes::broodMatron);
         event.registerLayerDefinition(BROODLING, CorruptedMeshes::broodling);
         event.registerLayerDefinition(GORGED, CorruptedMeshes::gorged);
+        event.registerLayerDefinition(KITE, CorruptedMeshes::carrionKite);
+        event.registerLayerDefinition(FITTED, CorruptedMeshes::theFitted);
+        event.registerLayerDefinition(CANTOR, CorruptedMeshes::cantor);
+        event.registerLayerDefinition(CRAWLER, CorruptedMeshes::gloamCrawler);
+        event.registerLayerDefinition(WIDOW, CorruptedMeshes::mirrorWidow);
     }
 
     private static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -55,6 +66,16 @@ public final class CorruptedRenderers {
                 ctx -> new Renderer<>(ctx, new CorruptedModels.Brood(ctx.bakeLayer(BROODLING)), "broodling", 0.4F, 1.0F));
         event.registerEntityRenderer(Corrupted.GORGED.get(),
                 ctx -> new Renderer<>(ctx, new CorruptedModels.Gorged(ctx.bakeLayer(GORGED)), "gorged", 1.2F, 1.3F));
+        event.registerEntityRenderer(Corrupted.CARRION_KITE.get(),
+                ctx -> new Renderer<>(ctx, new CorruptedModels.Kite(ctx.bakeLayer(KITE)), "carrion_kite", 0.5F, 1.0F));
+        event.registerEntityRenderer(Corrupted.THE_FITTED.get(),
+                ctx -> new Renderer<>(ctx, new CorruptedModels.Fitted(ctx.bakeLayer(FITTED)), "the_fitted", 0.6F, 1.0F));
+        event.registerEntityRenderer(Corrupted.CANTOR.get(),
+                ctx -> new Renderer<>(ctx, new CorruptedModels.Singer(ctx.bakeLayer(CANTOR)), "cantor", 0.6F, 1.0F));
+        event.registerEntityRenderer(Corrupted.GLOAM_CRAWLER.get(),
+                ctx -> new Renderer<>(ctx, new CorruptedModels.Crawler(ctx.bakeLayer(CRAWLER)), "gloam_crawler", 0.9F, 1.0F));
+        event.registerEntityRenderer(Corrupted.MIRROR_WIDOW.get(),
+                ctx -> new Renderer<>(ctx, new CorruptedModels.Widow(ctx.bakeLayer(WIDOW)), "mirror_widow", 0.7F, 1.0F));
     }
 
     /** One renderer for every kind: its texture, its glow sheet, its size. */
@@ -78,6 +99,21 @@ public final class CorruptedRenderers {
         @Override
         public ResourceLocation getTextureLocation(T entity) {
             return texture;
+        }
+
+        @Override
+        public void render(T entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+            model.fade = entity.fade();
+            super.render(entity, yaw, partialTick, pose, buffers, light);
+            model.fade = 1.0F;
+        }
+
+        @Override
+        protected RenderType getRenderType(T entity, boolean visible, boolean translucent, boolean glowing) {
+            if (visible && entity.fade() < 1.0F) {
+                return RenderType.entityTranslucent(texture);
+            }
+            return super.getRenderType(entity, visible, translucent, glowing);
         }
 
         @Override

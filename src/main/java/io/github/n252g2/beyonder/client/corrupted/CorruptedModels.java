@@ -2,9 +2,14 @@ package io.github.n252g2.beyonder.client.corrupted;
 
 import io.github.n252g2.beyonder.corrupted.BroodMatron;
 import io.github.n252g2.beyonder.corrupted.Broodling;
+import io.github.n252g2.beyonder.corrupted.Cantor;
+import io.github.n252g2.beyonder.corrupted.CarrionKite;
 import io.github.n252g2.beyonder.corrupted.FlayedPenitent;
+import io.github.n252g2.beyonder.corrupted.GloamCrawler;
 import io.github.n252g2.beyonder.corrupted.HollowLamplighter;
+import io.github.n252g2.beyonder.corrupted.MirrorWidow;
 import io.github.n252g2.beyonder.corrupted.OssuaryHound;
+import io.github.n252g2.beyonder.corrupted.TheFitted;
 import io.github.n252g2.beyonder.corrupted.TheGorged;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
@@ -299,6 +304,198 @@ public final class CorruptedModels {
                 p("chest").xRot += -0.35F * up + 0.55F * down;
                 p("head").xRot += 0.3F * down;
                 p("jaw").xRot += 0.8F * up;
+            }
+        }
+    }
+
+    /** Wings beating in the air, folded along its back when it lands; a dive with everything swept back. */
+    public static final class Kite extends CorruptedModel<CarrionKite> {
+        public Kite(ModelPart root) {
+            super(root, CorruptedMeshes.carrionKiteParts(root));
+        }
+
+        @Override
+        protected void animate(CarrionKite e, float walk, float a, float age, float yaw, float pitch) {
+            boolean perched = e.onGround();
+            float k = e.skillProgress(age);
+            float dive = k >= 0.0F ? bump(Math.min(1.0F, k * 1.5F)) : (e.isDiving() ? 1.0F : 0.0F);
+            float beat = perched ? 0.0F : Mth.sin(age * 0.55F) * (1.0F - dive);
+            for (int side = 0; side < 2; side++) {
+                String n = side == 0 ? "l" : "r";
+                float sgn = side == 0 ? 1.0F : -1.0F;
+                ModelPart wing = p("wing_" + n);
+                ModelPart mid = p("wing_" + n + "_mid");
+                ModelPart tip = p("wing_" + n + "_tip");
+                wing.zRot += -sgn * (beat * 0.65F);
+                mid.zRot += -sgn * (Mth.sin(age * 0.55F - 0.6F) * 0.35F * (perched ? 0.0F : 1.0F - dive));
+                tip.zRot += -sgn * (Mth.sin(age * 0.55F - 1.2F) * 0.3F * (perched ? 0.0F : 1.0F - dive));
+                if (perched) {
+                    wing.yRot += -sgn * 1.4F;
+                    wing.zRot += sgn * 0.35F;
+                    mid.yRot += -sgn * 0.3F;
+                    tip.yRot += -sgn * 0.2F;
+                }
+                wing.yRot += -sgn * 0.9F * dive;
+                mid.yRot += -sgn * 0.5F * dive;
+                p("leg_" + n).xRot += perched ? Mth.cos(walk * 0.9F + side * PI) * 0.6F * a : 0.9F;
+            }
+            p("body").xRot += 0.55F * dive + (perched ? 0.0F : Mth.sin(age * 0.55F + 0.8F) * 0.04F);
+            p("body").y += beat * -0.6F;
+            p("neck").xRot += Mth.sin(age * 0.07F) * 0.06F - 0.3F * dive;
+            p("neck_mid").xRot += 0.2F * dive;
+            p("head").yRot += yaw * 0.6F;
+            p("head").xRot += pitch * 0.5F;
+            p("tail").xRot += -0.25F * dive + Mth.sin(age * 0.2F) * 0.05F;
+            float s = e.swingProgress(age);
+            p("jaw").xRot += 0.15F + 0.7F * bump(s) + Mth.sin(age * 0.13F) * 0.05F;
+            p("neck").xRot += 0.4F * follow(s, 0.3F) - 0.3F * windup(s, 0.3F);
+        }
+    }
+
+    /** It moves on its three legs only when unseen, its head lolling and its scissors snipping; watched, it is a dummy. */
+    public static final class Fitted extends CorruptedModel<TheFitted> {
+        public Fitted(ModelPart root) {
+            super(root, CorruptedMeshes.theFittedParts(root));
+        }
+
+        @Override
+        protected void animate(TheFitted e, float walk, float a, float age, float yaw, float pitch) {
+            boolean still = e.isWatched();
+            float t = walk * 0.9F;
+            for (int k = 0; k < 3; k++) {
+                float ph = t + k * 2.09F;
+                p("leg_" + k).xRot += Mth.sin(ph) * 0.45F * a;
+                p("leg_" + k).zRot += Mth.cos(ph) * 0.25F * a;
+                p("knee_" + k).xRot += Math.max(0.0F, Mth.sin(ph + 0.8F)) * 0.4F * a;
+            }
+            p("stand").y -= Math.abs(Mth.sin(t * 1.5F)) * 0.5F * a;
+            float s = e.swingProgress(age);
+            if (!still) {
+                p("head").zRot += Mth.sin(age * 0.05F) * 0.25F + twitch(age, e.getId()) * 2.0F;
+                p("head").xRot += pitch * 0.4F + Mth.sin(age * 0.031F) * 0.1F;
+                p("head").yRot += yaw * 0.5F;
+                p("torso").yRot += Mth.sin(t) * 0.12F * a;
+                for (int k = 0; k < 4; k++) {
+                    p("skirt_" + k).xRot += (k == 1 ? 1 : -1) * 0.12F * a;
+                }
+                p("arm_l").xRot += Mth.cos(t) * 0.4F * a;
+                p("arm_r").xRot += -Mth.cos(t) * 0.4F * a;
+                p("tape").zRot += Mth.sin(age * 0.09F) * 0.05F;
+            }
+            float snip = still ? 0.0F : Math.abs(Mth.sin(age * 0.45F)) * 0.35F;
+            if (s >= 0.0F) {
+                p("arm_l").xRot += -2.3F * windup(s, 0.3F) + 0.6F * follow(s, 0.3F);
+                p("fore_l").xRot += -0.5F * windup(s, 0.3F);
+                snip = 0.6F * windup(s, 0.3F);
+            }
+            p("blade_a").zRot += snip;
+            p("blade_b").zRot -= snip;
+        }
+    }
+
+    /** It sways as it sings; for the scream it throws its head back, breathes in, and lets go. */
+    public static final class Singer extends CorruptedModel<Cantor> {
+        public Singer(ModelPart root) {
+            super(root, CorruptedMeshes.cantorParts(root));
+        }
+
+        @Override
+        protected void animate(Cantor e, float walk, float a, float age, float yaw, float pitch) {
+            float t = walk * 0.6F;
+            p("leg_l").xRot += Mth.cos(t) * 0.5F * a;
+            p("leg_r").xRot += Mth.cos(t + PI) * 0.5F * a;
+            p("cassock_0").xRot -= 0.15F * a * Math.abs(Mth.cos(t));
+            p("cassock_1").xRot += 0.15F * a;
+            p("surplice_0").xRot -= 0.12F * a;
+            p("surplice_1").xRot += 0.12F * a + Mth.sin(age * 0.06F) * 0.03F;
+            p("hips").y -= Math.abs(Mth.sin(t)) * 0.4F * a;
+            p("torso").zRot += Mth.sin(age * 0.04F) * 0.04F;
+            p("neck").zRot += Mth.sin(age * 0.045F) * 0.08F;
+            p("head").zRot += Mth.sin(age * 0.045F - 0.5F) * 0.1F;
+            p("head").yRot += yaw * 0.5F;
+            p("jaw").xRot += Mth.sin(age * 0.08F) * 0.08F;
+            p("arm_l").xRot += -Mth.cos(t) * 0.3F * a;
+            p("arm_r").xRot += Mth.cos(t) * 0.2F * a;
+            p("hymnal").xRot += Mth.sin(age * 0.09F) * 0.12F;
+            float k = e.skillProgress(age);
+            if (k >= 0.0F) {
+                float release = 0.6F;
+                float breathe = windup(k, release);
+                float cry = follow(k, release);
+                p("neck").xRot += -0.25F * breathe + 0.35F * cry;
+                p("neck_mid").xRot += -0.2F * breathe + 0.25F * cry;
+                p("head").xRot += -0.5F * breathe + 0.7F * cry;
+                p("jaw").xRot += 0.3F * breathe + 0.5F * cry;
+                p("torso").xRot += -0.15F * breathe + 0.25F * cry;
+                p("arm_l").zRot += -0.9F * breathe - 0.5F * cry;
+                p("arm_r").zRot += 0.9F * breathe + 0.5F * cry;
+            }
+        }
+    }
+
+    /** A wave down its length as its arms walk it along; feelers that never rest; a lunging bite. */
+    public static final class Crawler extends CorruptedModel<GloamCrawler> {
+        public Crawler(ModelPart root) {
+            super(root, CorruptedMeshes.gloamCrawlerParts(root));
+        }
+
+        @Override
+        protected void animate(GloamCrawler e, float walk, float a, float age, float yaw, float pitch) {
+            float t = walk * 1.0F;
+            for (int k = 0; k < 6; k++) {
+                p("seg_" + k).yRot += Mth.sin(t - k * 0.8F) * 0.12F * a + Mth.sin(age * 0.05F - k * 0.6F) * 0.03F;
+                p("seg_" + k).xRot += Mth.sin(t * 2.0F - k * 0.9F) * 0.03F * a;
+                for (int side = 0; side < 2; side++) {
+                    String n = k + (side == 0 ? "l" : "r");
+                    float ph = t * 1.4F + k * 1.1F + side * PI;
+                    p("arm_" + n).xRot += Mth.sin(ph) * 0.5F * a;
+                    p("fore_" + n).xRot += Math.max(0.0F, Mth.cos(ph)) * 0.3F * a;
+                }
+            }
+            p("head").yRot += yaw * 0.4F;
+            p("head").xRot += pitch * 0.3F;
+            p("feeler_l").xRot += Mth.sin(age * 0.21F) * 0.25F;
+            p("feeler_r").xRot += Mth.sin(age * 0.19F + 1.3F) * 0.25F;
+            p("feeler_l_tip").xRot += Mth.sin(age * 0.3F) * 0.3F;
+            p("feeler_r_tip").xRot += Mth.sin(age * 0.27F + 0.7F) * 0.3F;
+            p("tail").yRot += Mth.sin(age * 0.1F) * 0.2F;
+            float s = e.swingProgress(age);
+            p("jaw").xRot += 0.1F + Mth.sin(age * 0.5F) * 0.06F + 0.8F * bump(s);
+            p("head").xRot += 0.35F * follow(s, 0.3F) - 0.2F * windup(s, 0.3F);
+        }
+    }
+
+    /** She glides, her veils stirring; a shard slashes from her right hand; splitting, she flings her arms wide. */
+    public static final class Widow extends CorruptedModel<MirrorWidow> {
+        public Widow(ModelPart root) {
+            super(root, CorruptedMeshes.mirrorWidowParts(root));
+        }
+
+        @Override
+        protected void animate(MirrorWidow e, float walk, float a, float age, float yaw, float pitch) {
+            float t = walk * 0.5F;
+            p("skirt").zRot += Mth.sin(t) * 0.04F * a;
+            p("skirt").y -= Mth.sin(age * 0.06F) * 0.25F;
+            p("torso").xRot += 0.08F * a + Mth.sin(age * 0.05F) * 0.02F;
+            p("head").yRot += yaw * 0.7F;
+            p("head").xRot += pitch * 0.5F;
+            p("head").zRot += Mth.sin(age * 0.04F) * 0.1F + twitch(age, e.getId());
+            p("veil_back").xRot += 0.15F * a + Mth.sin(age * 0.07F) * 0.05F;
+            p("chatelaine").zRot += Mth.sin(age * 0.08F) * 0.12F;
+            p("arm_l").xRot += -Mth.cos(t) * 0.2F * a + Mth.sin(age * 0.05F) * 0.04F;
+            p("arm_r").xRot += Mth.cos(t) * 0.2F * a - Mth.sin(age * 0.05F) * 0.04F;
+            float s = e.swingProgress(age);
+            if (s >= 0.0F) {
+                p("arm_r").xRot += -2.0F * windup(s, 0.35F) + 0.6F * follow(s, 0.35F);
+                p("arm_r").yRot += -0.5F * follow(s, 0.35F);
+                p("torso").yRot += -0.3F * windup(s, 0.35F) + 0.4F * follow(s, 0.35F);
+            }
+            float k = e.skillProgress(age);
+            if (k >= 0.0F) {
+                float b = bump(k);
+                p("arm_l").zRot -= 1.2F * b;
+                p("arm_r").zRot += 1.2F * b;
+                p("head").zRot += Mth.sin(k * 30.0F) * 0.4F * b;
             }
         }
     }

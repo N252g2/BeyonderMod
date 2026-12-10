@@ -1,5 +1,7 @@
 package io.github.n252g2.beyonder.client.corrupted;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.n252g2.beyonder.corrupted.CorruptedMob;
 import java.util.Map;
 import net.minecraft.client.model.HierarchicalModel;
@@ -14,6 +16,8 @@ public abstract class CorruptedModel<T extends CorruptedMob> extends Hierarchica
     protected static final float PI = Mth.PI;
     private final ModelPart root;
     private final Map<String, ModelPart> parts;
+    /** How solid the creature being drawn is (set by the renderer each frame; a reflection is see-through and cold). */
+    float fade = 1.0F;
 
     protected CorruptedModel(ModelPart root, Map<String, ModelPart> parts) {
         this.root = root;
@@ -32,6 +36,17 @@ public abstract class CorruptedModel<T extends CorruptedMob> extends Hierarchica
             throw new IllegalStateException("no part named " + name);
         }
         return part;
+    }
+
+    @Override
+    public void renderToBuffer(PoseStack pose, VertexConsumer buffer, int light, int overlay, int color) {
+        if (fade < 1.0F) {
+            int a = (int) (((color >>> 24) & 0xFF) * fade);
+            int r = (int) (((color >> 16) & 0xFF) * 0.8F);
+            int g = (int) (((color >> 8) & 0xFF) * 0.9F);
+            color = (a << 24) | (r << 16) | (g << 8) | (color & 0xFF);
+        }
+        super.renderToBuffer(pose, buffer, light, overlay, color);
     }
 
     @Override

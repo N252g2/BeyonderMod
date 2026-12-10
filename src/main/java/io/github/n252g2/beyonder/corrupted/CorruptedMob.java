@@ -94,8 +94,10 @@ public abstract class CorruptedMob extends Monster {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new HoldStill());
         addGoals();
-        goalSelector.addGoal(4, new MeleeAttackGoal(this, chaseSpeed(), true));
-        goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
+        if (melee()) {
+            goalSelector.addGoal(4, new MeleeAttackGoal(this, chaseSpeed(), true));
+        }
+        goalSelector.addGoal(6, wander());
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12.0F));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, CorruptedMob.class).setAlertOthers());
@@ -106,6 +108,26 @@ public abstract class CorruptedMob extends Monster {
 
     /** Extra goals of one kind (priority 2 or 3). */
     protected void addGoals() {}
+
+    /** Whether it closes in to fight hand to hand (a kind that keeps its distance says no). */
+    protected boolean melee() {
+        return true;
+    }
+
+    /** How it wanders when it has nothing to hunt. */
+    protected Goal wander() {
+        return new WaterAvoidingRandomStrollGoal(this, 0.8);
+    }
+
+    /** How solid it looks (1 is fully; a reflection is less). Read by the renderer. */
+    public float fade() {
+        return 1.0F;
+    }
+
+    /** Whether a wind-up should also freeze where it's looking (something that must not be seen to move). */
+    protected boolean frozenStill() {
+        return false;
+    }
 
     /** Speed while chasing, as a share of the creature's own. */
     protected double chaseSpeed() {
@@ -210,7 +232,7 @@ public abstract class CorruptedMob extends Monster {
         public void tick() {
             getNavigation().stop();
             LivingEntity target = getTarget();
-            if (target != null) {
+            if (target != null && !frozenStill()) {
                 getLookControl().setLookAt(target, 30.0F, 30.0F);
             }
         }

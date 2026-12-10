@@ -570,4 +570,286 @@ def gorged() -> Model:
     return m
 
 
-ALL = [lamplighter, hound, penitent, matron, broodling, gorged]
+# ------------------------------------------------------------------------------------------ Carrion Kite
+
+
+def kite() -> Model:
+    m = Model("carrion_kite", (256, 128))
+    body = m.part("body", (0, -8.4, 0))
+    body.cube((-3.5, -3, -5), (7, 6, 10), "hair", shade=0.6)
+    body.cube((-2.8, -0.5, -5.4), (5.6, 4, 4.5), "skin", shade=-0.3)
+    for k in range(4):
+        body.cube((-0.5, -3.9, -3.6 + 2.4 * k), (1, 1.1, 1.6), "bone")
+    tuft(body, "ruff", (0, -2.5, -4.4), (-25, 0, 0), 7, 4, mat="hair", depth=3, seed=1)
+    neck = body.child("neck", (0, -1, -5), (-45, 0, 0))
+    neck.cube((-1.2, -1.2, -5.4), (2.4, 2.4, 5.6), "skin")
+    neck.cube((-0.4, -1.9, -4.6), (0.8, 0.8, 4), "bone")
+    nm = neck.child("neck_mid", (0, 0, -5.2), (25, 0, 0))
+    nm.cube((-1, -1, -5), (2, 2, 5.2), "skin")
+    head = nm.child("head", (0, 0, -5), (30, 0, 0))
+    head.cube((-2.2, -2.6, -4.2), (4.4, 4.4, 4.4), "bone", decals={"front": "skull_kite"})
+    head.cube((-1.6, -3.1, -3.8), (3.2, 0.6, 3.6), "bone")
+    head.cube((-0.9, -0.6, -8.4), (1.8, 1.6, 4.4), "claw")
+    head.cube((-0.6, 0.6, -8.6), (1.2, 1.1, 0.8), "claw")
+    head.child("jaw", (0, 1.2, -3.6)).cube((-0.8, 0, -4.4), (1.6, 0.7, 4.4), "claw")
+    for side, sgn in (("l", 1), ("r", -1)):
+        x0 = (lambda n: 0.0 if sgn > 0 else -n)
+        w = body.child(f"wing_{side}", (3.3 * sgn, -2.4, -1.5), (0, 0, -8 * sgn))
+        w.cube((x0(9), -0.7, -0.7), (9, 1.4, 1.4), "bone")
+        w.plane((x0(9), 0, 0.5), (9, 0, 6), "hair", fray_back=3, seed=10 + sgn, shade=1.4)
+        mid = w.child(f"wing_{side}_mid", (9 * sgn, 0, 0), (0, -14 * sgn, 0))
+        mid.cube((x0(8), -0.5, -0.5), (8, 1, 1), "bone")
+        mid.plane((x0(8), 0, 0.4), (8, 0, 8), "hair", fray_back=4, seed=20 + sgn, shade=1.2)
+        tip = mid.child(f"wing_{side}_tip", (8 * sgn, 0, 0), (0, -18 * sgn, 0))
+        tip.cube((x0(7), -0.35, -0.35), (7, 0.7, 0.7), "bone")
+        tip.plane((x0(7.5), 0, 0.3), (7.5, 0, 10), "hair", fray_back=5, seed=30 + sgn, shade=1.0)
+        tip.cube((x0(1.2) + 6.4 * sgn if sgn > 0 else -7.6, -0.35, -0.9), (1.2, 0.7, 1.2), "claw")
+    tail = body.child("tail", (0, -1.5, 5), (-10, 0, 0))
+    tail.plane((-3, 0, 0), (6, 0, 9), "hair", fray_back=4, seed=40)
+    tail.plane((-1.5, 0.2, 0), (3, 0, 12), "hair", fray_back=3, seed=41)
+    for side, x in (("l", 1.6), ("r", -1.6)):
+        leg = body.child(f"leg_{side}", (x, 2.5, 1))
+        leg.cube((-0.55, 0, -0.55), (1.1, 5, 1.1), "skin")
+        leg.cube((-1.3, 5, -2), (2.6, 0.9, 2.4), "skin")
+        claws(leg, (-0.9, 0, 0.9), 5.2, -2, length=1.2, w=0.5, h=0.7)
+        leg.cube((-0.25, 5.2, 0.3), (0.5, 0.7, 1.2), "claw")
+    return m
+
+
+# -------------------------------------------------------------------------------------------- The Fitted
+
+
+def fitted() -> Model:
+    m = Model("the_fitted", (256, 256))
+    identity = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+    stand = m.part("stand", (0, -12.5, 0))
+    stand.cube((-1.3, -2, -1.3), (2.6, 3, 2.6), "brass")
+    stand.cube((-0.7, -9.5, -0.7), (1.4, 8, 1.4), "wood")
+    stand.cube((-1.1, -6, -1.1), (2.2, 0.9, 2.2), "brass")
+    for k, yaw in enumerate((0, 120, 240)):
+        a = math.radians(yaw)
+        rot = aim(identity, (0.8 * math.sin(a), 0.6, 0.8 * math.cos(a)))
+        leg = stand.child(f"leg_{k}", (0, 0.5, 0), rot)
+        leg.cube((-0.6, 0, -0.6), (1.2, 6, 1.2), "wood")
+        krot = aim(rotation(*rot), (0.25 * math.sin(a), 0.97, 0.25 * math.cos(a)))
+        knee = leg.child(f"knee_{k}", (0, 6, 0), krot)
+        knee.cube((-0.75, -0.4, -0.75), (1.5, 1.2, 1.5), "brass")
+        knee.cube((-0.5, 0, -0.5), (1, 8.2, 1), "wood")
+        knee.cube((-0.8, 7.6, -0.8), (1.6, 0.9, 1.6), "brass")
+    torso = stand.child("torso", (0, -9.5, 0))
+    torso.cube((-3.6, -1.2, -2.4), (7.2, 2, 4.8), "linen")
+    torso.cube((-3, -4.5, -2), (6, 3.4, 4), "linen")
+    torso.cube((-3.8, -9.5, -2.6), (7.6, 5.2, 5.2), "linen", decals={"front": "pins", "left": "pins"})
+    torso.cube((-4.4, -10.6, -2), (8.8, 1.6, 4), "linen")
+    torso.cube((-0.15, -9.5, -2.7), (0.3, 8.5, 0.2), "rope")
+    torso.cube((-1.2, -11.6, -1.2), (2.4, 1, 2.4), "brass")
+    for (x, y, z) in ((2.2, -7.5, -2.75), (-1.8, -6.0, -2.75), (1.0, -3.0, -2.2), (-2.6, -8.6, -2.75)):
+        torso.cube((x, y, z - 0.6), (0.25, 0.25, 0.8), "iron")
+    for k, (pivot, rot, origin, size, fray) in enumerate((((0, 0.6, -2.45), (-8, 0, 0), (-3.4, 0, 0), (6.8, 8.5, 0), 4),
+                                                           ((0, 0.6, 2.45), (10, 0, 0), (-3.6, 0, 0), (7.2, 10, 0), 5),
+                                                           ((3.6, 0.6, 0), (0, 0, -10), (0, 0, -2.3), (0, 9, 4.6), 4),
+                                                           ((-3.6, 0.6, 0), (0, 0, 10), (0, 0, -2.3), (0, 6.5, 4.6), 3))):
+        torso.child(f"skirt_{k}", pivot, rot).plane(origin, size, "silk", fray=fray, seed=50 + k,
+                                                     decals={"front": "pins"} if k == 0 else {})
+    tape = torso.child("tape", (0, -10.7, 0))
+    tape.cube((-2.6, -0.25, -1.7), (5.2, 0.25, 3.4), "tape")
+    tape.cube((1.7, 0, -2.75), (1.1, 9, 0.2), "tape", decals={"front": "tape_marks"})
+    tape.cube((-2.8, 0, -2.75), (1.1, 7, 0.2), "tape", decals={"front": "tape_marks"})
+    neck = torso.child("neck", (0, -11.6, 0))
+    neck.cube((-0.5, -2.4, -0.5), (1, 2.6, 1), "wood")
+    head = neck.child("head", (0, -2.4, 0), (0, 0, 8))
+    head.cube((-2.4, -0.7, -2.4), (4.8, 0.8, 4.8), "brass")
+    head.blob((0, -2.8, 0), (3, 2.3, 3), "velvet", decals={"sides": "pins", "top": "pins"})
+    head.cube((-2.2, -3.6, -3.15), (1.8, 1.8, 0.4), "satin", decals={"front": "button_eye"})
+    head.cube((0.9, -3.0, -3.05), (0.9, 0.9, 0.3), "ivory")
+    for (x, z, h_) in ((-1.4, -0.6, 2.4), (0.8, 1.2, 2.0), (1.6, -1.4, 1.8), (-0.2, 0.4, 2.8)):
+        head.cube((x, -5.2 - h_, z), (0.25, h_, 0.25), "iron")
+        head.cube((x - 0.2, -5.6 - h_, z - 0.2), (0.65, 0.65, 0.65), "blood" if x < 0 else "ivory")
+    for (y, z) in ((-2.6, -1.0), (-3.6, 1.2)):
+        head.cube((3.0, y, z), (2.2, 0.25, 0.25), "iron")
+        head.cube((-5.2, y + 0.6, -z), (2.2, 0.25, 0.25), "iron")
+    for side, x, sgn in (("l", 4.6, 1), ("r", -4.6, -1)):
+        arm = torso.child(f"arm_{side}", (x, -9.6, 0), (-10, 0, -8 * sgn))
+        arm.cube((-1.1, -1.1, -1.1), (2.2, 2.2, 2.2), "brass")
+        arm.cube((-0.6, 0.8, -0.6), (1.2, 8, 1.2), "wood")
+        fore = arm.child(f"fore_{side}", (0, 9, 0), (-25, 0, 0))
+        fore.cube((-0.9, -0.9, -0.9), (1.8, 1.8, 1.8), "brass")
+        fore.cube((-0.5, 0.6, -0.5), (1, 8, 1), "wood")
+        hand = fore.child(f"hand_{side}", (0, 8.6, 0))
+        hand.cube((-0.8, -0.2, -0.8), (1.6, 1.6, 1.6), "brass")
+    hl = m.find("hand_l")
+    for k, (z, rz) in enumerate(((0.0, 14), (0.0, -14))):
+        blade = hl.child(f"blade_{'ab'[k]}", (0, 1.2, 0), (0, 0, rz))
+        blade.cube((-0.9, -0.2, -0.9), (1.8, 1.4, 0.3), "brass")
+        blade.cube((-0.3, 1.2, -0.7), (0.6, 9, 1.4), "iron")
+        blade.cube((-0.2, 10.2, -0.4), (0.4, 1.4, 0.8), "iron", shade=1.0)
+    hr = m.find("hand_r")
+    for k in range(4):
+        needle = hr.child(f"needle_{k}", (0, 1.2, 0), (-10 + k * 7, 0, (k - 1.5) * 9))
+        needle.cube((-0.15, 0, -0.15), (0.3, 7.5 - abs(k - 1.5), 0.3), "iron", shade=0.8)
+    return m
+
+
+# ------------------------------------------------------------------------------------------------ Cantor
+
+
+def cantor() -> Model:
+    m = Model("cantor", (256, 256))
+    hips = m.part("hips", (0, -16, 0))
+    hips.cube((-3.6, -1.5, -2.4), (7.2, 3, 4.8), "cloth")
+    hips.cube((-3.8, 1, -2.6), (7.6, 14.6, 5.2), "cloth", fray=2)
+    for k, (pivot, rot, origin, size, fray) in enumerate((((0, 1, -2.7), (-6, 0, 0), (-3.9, 0, 0), (7.8, 14.6, 0), 3),
+                                                           ((0, 1, 2.7), (7, 0, 0), (-3.9, 0, 0), (7.8, 15, 0), 4),
+                                                           ((3.9, 1, 0), (0, 0, -7), (0, 0, -2.6), (0, 14.4, 5.2), 3),
+                                                           ((-3.9, 1, 0), (0, 0, 7), (0, 0, -2.6), (0, 14.4, 5.2), 3))):
+        hips.child(f"cassock_{k}", pivot, rot).plane(origin, size, "cloth", fray=fray, seed=60 + k)
+    for k, (pivot, rot, origin, size) in enumerate((((0, -1, -3.0), (-10, 0, 0), (-4.2, 0, 0), (8.4, 10, 0)),
+                                                     ((0, -1, 3.0), (12, 0, 0), (-4.2, 0, 0), (8.4, 11, 0)),
+                                                     ((4.2, -1, 0), (0, 0, -12), (0, 0, -2.9), (0, 9.5, 5.8)),
+                                                     ((-4.2, -1, 0), (0, 0, 12), (0, 0, -2.9), (0, 9.5, 5.8)))):
+        hips.child(f"surplice_{k}", pivot, rot).plane(origin, size, "linen", fray=3, lace=True, seed=70 + k)
+    for side, x in (("l", 1.6), ("r", -1.6)):
+        leg = hips.child(f"leg_{side}", (x, 1.5, 0))
+        leg.cube((-1, 0, -1), (2, 13.5, 2), "cloth")
+        leg.cube((-1.2, 13.5, -2.8), (2.4, 1, 3.6), "leather")
+    torso = hips.child("torso", (0, -1.5, 0), (6, 0, 0))
+    torso.cube((-3.2, -11, -2.2), (6.4, 11, 4.4), "cloth")
+    torso.cube((-3.6, -11.3, -2.5), (7.2, 8, 5), "linen", lace=True, fray=2)
+    ruff = torso.child("ruff", (0, -11, 0))
+    ruff.cube((-4.5, -1.2, -3.2), (9, 1.2, 6.4), "linen", decals={"sides": "pleats"})
+    ruff.cube((-4, -2.2, -2.8), (8, 1, 5.6), "linen", shade=0.4, decals={"sides": "pleats"})
+    neck = torso.child("neck", (0, -11.8, -0.2), (-10, 0, 0))
+    neck.cube((-1, -5, -1), (2, 5.4, 2), "skin")
+    nm = neck.child("neck_mid", (0, -5, 0), (-12, 0, 0))
+    nm.cube((-0.9, -5, -0.9), (1.8, 5.2, 1.8), "skin")
+    nm.cube((-0.45, -4.6, 0.7), (0.9, 4.2, 0.6), "bone")
+    head = nm.child("head", (0, -5, 0), (-38, 0, 0))
+    head.cube((-2.4, -5.4, -2.6), (4.8, 5.4, 5), "skin", decals={"front": "sewn_eyes"})
+    head.cube((-1.7, -0.2, -2.3), (3.4, 3.2, 3.2), "meat", decals={"front": "throat", "bottom": "throat"})
+    teeth(head, -1.9, 1.9, 0.0, -2.4, 6, length=1.0)
+    head.plane((-2.5, -5.2, 2.45), (5, 7, 0), "hair", fray=4, seed=80)
+    jaw = head.child("jaw", (0, 0.2, -0.4), (72, 0, 0))
+    jaw.cube((-2.1, -0.2, -6.2), (4.2, 1.3, 6.4), "skin")
+    teeth(jaw, -1.8, 1.8, -0.2, -5.8, 5, length=1.0, up=True)
+    jaw.cube((-1.6, -0.5, -5.4), (3.2, 0.4, 4.4), "meat", decals={"top": "throat"})
+    for side, x, sgn in (("l", 3.8, 1), ("r", -3.8, -1)):
+        arm = torso.child(f"arm_{side}", (x, -10, 0), (-10, 0, -6 * sgn))
+        arm.cube((-1.3, -0.6, -1.3), (2.6, 9.4, 2.6), "linen", fray=2, lace=True, seed=90 + sgn)
+        arm.cube((-0.8, -0.4, -0.8), (1.6, 8.6, 1.6), "cloth")
+        fore = arm.child(f"fore_{side}", (0, 8.8, 0), (-30, 0, 0))
+        fore.cube((-0.7, 0, -0.7), (1.4, 8, 1.4), "skin")
+        hand = fore.child(f"hand_{side}", (0, 8, 0))
+        hand.cube((-0.9, 0, -1.1), (1.8, 2, 2.2), "skin")
+        for k, fx in enumerate((-0.55, 0, 0.55)):
+            finger(hand, f"finger_{side}_{k}", (fx, 1.9, -0.6), (-25 - k * 6, 0, (k - 1) * 6), 3.2, 0.45, mat="skin", claw=0.9)
+    book = m.find("hand_r").child("hymnal", (0, 1.8, 0.6), (10, 0, 0))
+    book.cube((-0.2, 0, -0.2), (0.4, 2.8, 0.4), "iron", decals={"sides": "chain"})
+    book.cube((-1.7, 2.8, -0.7), (3.4, 4.4, 1.4), "leather")
+    book.cube((-1.5, 3.0, -0.55), (3.2, 4.0, 1.1), "linen")
+    book.cube((-0.5, 4.2, -0.8), (1, 1.6, 0.2), "brass")
+    return m
+
+
+# ---------------------------------------------------------------------------------------- Gloam Crawler
+
+
+def crawler() -> Model:
+    m = Model("gloam_crawler", (256, 128))
+    identity = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+    head = m.part("head", (0, -5.6, -12))
+    head.blob((0, -0.2, -2), (2.6, 2.2, 2.6), "skin")
+    head.cube((-2.3, -1.6, -4.7), (4.6, 3.6, 0.3), "skin", decals={"front": "crawler_face"})
+    jaw = head.child("jaw", (0, 1.6, -2.2))
+    jaw.cube((-2, 0, -2.6), (4, 1, 2.8), "skin")
+    teeth(jaw, -1.7, 1.7, 0, -2.4, 6, length=0.9, up=True)
+    for side, sgn in (("l", 1), ("r", -1)):
+        f1 = head.child(f"feeler_{side}", (1.2 * sgn, -1.8, -3.6), (-35, 0, -25 * sgn))
+        f1.cube((-0.3, -4, -0.3), (0.6, 4.2, 0.6), "skin")
+        f2 = f1.child(f"feeler_{side}_tip", (0, -4, 0), (-30, 0, 0))
+        f2.cube((-0.25, -3.6, -0.25), (0.5, 3.8, 0.5), "skin")
+        f2.cube((-0.2, -4.6, -0.3), (0.4, 1.2, 0.5), "claw")
+    prev, step = head, 0.6
+    for k in range(6):
+        w = 3.0 - k * 0.22
+        seg = prev.child(f"seg_{k}", (0, 0, step))
+        seg.cube((-w, -2.1, 0), (2 * w, 3.9, 4.6), "flesh")
+        seg.cube((-w - 0.2, -2.6, 0.5), (2 * w + 0.4, 0.8, 3.4), "bone")
+        seg.cube((-0.5, -3.4, 1.4), (1, 1, 1.6), "bone")
+        for sx in (1, -1):
+            seg.cube((w if sx > 0 else -w - 0.6, -1.8, 1.2), (0.6, 3, 0.8), "bone")
+            seg.cube((w if sx > 0 else -w - 0.6, -1.8, 2.8), (0.6, 2.6, 0.8), "bone")
+        for side, sgn in (("l", 1), ("r", -1)):
+            n = f"{k}{side}"
+            splay = (k - 2.5) * 0.12
+            rot = aim(identity, (0.75 * sgn, -0.55, splay))
+            arm = seg.child(f"arm_{n}", (w * sgn, 0.6, 2.3), rot)
+            arm.cube((-0.5, 0, -0.5), (1, 4.6, 1), "sick")
+            frot = aim(rotation(*rot), (0.25 * sgn, 0.97, splay * 0.5))
+            fore = arm.child(f"fore_{n}", (0, 4.5, 0), frot)
+            fore.cube((-0.45, 0, -0.45), (0.9, 7.2, 0.9), "sick")
+            fore.cube((-0.8, 7.0, -1.0), (1.6, 0.6, 1.8), "sick")
+            claws(fore, (-0.5, 0.0, 0.5), 7.0, -1.0, length=0.9, w=0.35, h=0.5)
+        prev, step = seg, 4.4
+    tail = prev.child("tail", (0, -0.4, 4.4), (8, 0, 0))
+    tail.cube((-1.2, -1.2, 0), (2.4, 2.4, 4), "flesh")
+    tail.child("tail_tip", (0, 0, 4), (10, 0, 0)).cube((-0.5, -0.6, 0), (1, 1.2, 5), "bone")
+    return m
+
+
+# ------------------------------------------------------------------------------------------ Mirror Widow
+
+
+def widow() -> Model:
+    m = Model("mirror_widow", (256, 256))
+    skirt = m.part("skirt", (0, -16, 0))
+    for k, (r, y, d) in enumerate(((3.6, 0, 3.0), (4.6, 4, 4.0), (5.6, 8, 5.0), (6.4, 12, 5.8))):
+        skirt.cube((-r, y, -d), (2 * r, 4, 2 * d), "satin", fray=2 if k == 3 else 0, shade=0.2 * k)
+        if k < 3:
+            skirt.cube((-r - 0.5, y + 3.2, -d - 0.5), (2 * r + 1, 1.2, 2 * d + 1), "cloth", lace="all", fray=1)
+    skirt.blob((0, 3.5, 4.6), (4, 3, 2.4), "satin", shade=0.3)
+    torso = skirt.child("torso", (0, -0.5, 0), (4, 0, 0))
+    torso.cube((-2.2, -5, -1.6), (4.4, 5.2, 3.2), "satin")
+    torso.cube((-3, -10, -2), (6, 5.2, 4), "satin")
+    torso.cube((-0.8, -8.6, -2.35), (1.6, 1.6, 0.4), "silver")
+    torso.cube((-2.4, -0.6, -1.8), (4.8, 0.7, 3.6), "silver")
+    for y in (-6.6, -5.2, -3.8, -2.4):
+        torso.cube((-0.3, y, -2.15 if y < -5 else -1.75), (0.6, 0.6, 0.3), "silver")
+    chat = torso.child("chatelaine", (1.6, -0.2, -1.8), (0, 0, -4))
+    chat.cube((-0.2, 0, -0.2), (0.4, 5, 0.4), "iron", decals={"sides": "chain"})
+    chat.cube((-0.7, 5, -0.4), (1.4, 1.8, 0.4), "silver")
+    chat.cube((-0.5, 5.2, -0.5), (1.0, 1.4, 0.2), "mirror")
+    torso.cube((-0.3, -8.1, -2.5), (0.6, 0.6, 0.2), "mirror")
+    for x in (2.2, -4.8):
+        torso.cube((x, -10.4, -1.8), (2.6, 3, 3.6), "satin", shade=0.5)
+    torso.cube((-1.6, -12, -1.6), (3.2, 2, 3.2), "linen", lace="all", fray_top=1, shade=-0.6)
+    torso.cube((-0.9, -13, -0.9), (1.8, 3.2, 1.8), "skin")
+    head = torso.child("head", (0, -13, 0))
+    head.cube((-2.8, -7, -0.6), (5.6, 7, 1.2), "silver")
+    head.cube((-2.2, -6.4, -0.75), (4.4, 5.8, 0.2), "mirror", decals={"front": "mirror"})
+    head.cube((-0.6, -8, -0.4), (1.2, 1, 0.8), "silver")
+    for x in (2.8, -3.4):
+        head.cube((x, -5, -0.3), (0.6, 2, 0.6), "silver")
+    head.cube((-2.6, -8.6, -1.4), (5.2, 1.4, 3.4), "satin")
+    head.cube((-1.6, -9.6, -0.8), (3.2, 1.0, 2.2), "satin", shade=0.4)
+    head.plane((-3.2, -8, -1.65), (6.4, 3.4, 0), "cloth", lace="all", fray=2, seed=95)
+    head.plane((3.2, -8, -1.6), (0, 8, 3.4), "cloth", lace=True, fray=3, seed=96)
+    head.plane((-3.2, -8, -1.6), (0, 8, 3.4), "cloth", lace=True, fray=3, seed=97)
+    head.child("veil_back", (0, -8, 1.9), (8, 0, 0)).plane((-3.2, 0, 0), (6.4, 15, 0), "cloth", lace=True, fray=4, seed=98)
+    for side, x, sgn in (("l", 3.6, 1), ("r", -3.6, -1)):
+        arm = torso.child(f"arm_{side}", (x, -9.4, 0), (-8, 0, -5 * sgn))
+        arm.cube((-1, -0.3, -1), (2, 9, 2), "satin")
+        fore = arm.child(f"fore_{side}", (0, 9, 0), (-20, 0, 0))
+        fore.cube((-1.1, -0.2, -1.1), (2.2, 1.2, 2.2), "linen", lace="all", shade=-0.6)
+        fore.cube((-0.8, 0, -0.8), (1.6, 8, 1.6), "satin", shade=-0.4)
+        hand = fore.child(f"hand_{side}", (0, 8, 0))
+        hand.cube((-0.9, 0, -1.1), (1.8, 1.8, 2.2), "satin", shade=-0.4)
+        for k, fx in enumerate((-0.6, -0.2, 0.2, 0.6)):
+            finger(hand, f"finger_{side}_{k}", (fx, 1.7, -0.7), (-30 - k * 4, 0, (k - 1.5) * 5), 3.6 - abs(k - 1.5) * 0.3,
+                   0.4, mat="satin", claw=0)
+        shard = hand.child(f"shard_{side}", (0, 1.4, -1.6), (-70, 0, 0))
+        shard.cube((-0.2, -1.2, -1.2), (0.4, 6.4, 2.4), "mirror", decals={"sides": "mirror"})
+        shard.cube((-0.15, 5.2, -0.6), (0.3, 1.6, 1.2), "mirror")
+    return m
+
+
+ALL = [lamplighter, hound, penitent, matron, broodling, gorged, kite, fitted, cantor, crawler, widow]
