@@ -94,7 +94,7 @@ public final class Pose {
     static final float[] RIGHT_SHOULDER = {-5, 2, 0}, LEFT_SHOULDER = {5, 2, 0};
 
     /**
-     * The arm turn (x, y; no z) that points an arm from its shoulder towards a point in the model
+     * The arm turn that points an arm from its shoulder towards a point in the model
      * (pixels: x to the model's left, y down, z backwards). Minecraft arms don't bend, so this is how a
      * hand gets to a face, a pocket or the small of the back.
      */
@@ -108,7 +108,14 @@ public final class Pose {
         dx /= len;
         dy /= len;
         dz /= len;
-        // the arm hangs along +y; turning about x then y sends it to (sin x sin y, cos x, sin x cos y)
+        if (dy > 0.3F) {
+            // below the shoulder: swing forward or back (x), then roll in or out (z), which sends the arm to
+            // (-sin z cos x, cos z cos x, sin x); the arm's faces stay square to the body
+            float x = (float) Math.asin(Math.max(-1, Math.min(1, dz)));
+            float z = (float) Math.atan2(-dx, dy);
+            return new float[] {x, 0, z};
+        }
+        // level with the shoulder or above: raise (x), then turn (y), which sends it to (sin x sin y, cos x, sin x cos y)
         float x = (float) Math.acos(Math.max(-1, Math.min(1, dy)));
         float y1 = (float) Math.atan2(dx, dz), y2 = (float) Math.atan2(-dx, -dz);
         return Math.abs(y1) <= Math.abs(y2) ? new float[] {x, y1, 0} : new float[] {-x, y2, 0};

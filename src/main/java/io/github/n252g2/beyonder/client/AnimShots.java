@@ -51,6 +51,7 @@ final class AnimShots {
     private static Vec3 stage;
     private static int start = -1;
     private static int shot;
+    private static boolean placed;
 
     private AnimShots() {}
 
@@ -249,7 +250,6 @@ final class AnimShots {
                     d.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
                     dress(d, i, weapon, true);
                 }
-                camera(server, mc);
                 face(THREE_QUARTER);
             }, new int[] {18}, kit[0] + "_stance_front"));
             STEPS.add(new Step(8, () -> face(SIDE), new int[] {6}, kit[0] + "_stance_side"));
@@ -317,7 +317,10 @@ final class AnimShots {
             STEPS.add(new Step(length, () -> {
                 mc.options.hideGui = true;
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
-                camera(server, mc);
+                if (!placed) {
+                    camera(server, mc); // once: teleporting again to the same spot leaves the view dark
+                    placed = true;
+                }
                 face(facing);
                 props.run();
                 int[] clock = {0};

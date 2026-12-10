@@ -200,13 +200,13 @@ public enum Fidget {
 
         K right(float x, float y, float z) {
             System.arraycopy(reach(true, x, y, z), 0, v, RX, 3);
-            v[RX + 2] = 0.04F; // a touch away from the body so the elbow clears the coat
+            v[RX + 2] += 0.04F; // a touch away from the body so the elbow clears the coat
             return this;
         }
 
         K left(float x, float y, float z) {
             System.arraycopy(reach(false, x, y, z), 0, v, LX, 3);
-            v[LX + 2] = -0.04F;
+            v[LX + 2] -= 0.04F;
             return this;
         }
 
