@@ -1,0 +1,68 @@
+Calculating task graph as no cached configuration is available for tasks: runClient
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Task :generateModMetadata UP-TO-DATE
+> Task :downloadAssets UP-TO-DATE
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :writeClientLegacyClasspath
+> Task :processResources UP-TO-DATE
+> Task :prepareClientRun
+
+> Task :compileJava
+/home/runner/work/BeyonderMod/BeyonderMod/src/main/java/io/github/n252g2/beyonder/test/AbilityBarGameTests.java:45: error: 'void' type not allowed here
+        h.assertTrue(AbilityBar.act(p, "clear", slot, -1, ""), "clearing a slot should work");
+                                   ^
+/home/runner/work/BeyonderMod/BeyonderMod/src/main/java/io/github/n252g2/beyonder/test/AbilityBarGameTests.java:49: error: 'void' type not allowed here
+        h.assertTrue(!AbilityBar.act(p, "set", 0, -1, "flame_jump"), "utility powers can't go on the bar");
+                                    ^
+/home/runner/work/BeyonderMod/BeyonderMod/src/main/java/io/github/n252g2/beyonder/test/AbilityBarGameTests.java:50: error: 'void' type not allowed here
+        h.assertTrue(!AbilityBar.act(p, "set", 0, -1, "cleaving_blow"), "another pathway's power can't go on the bar");
+                                    ^
+/home/runner/work/BeyonderMod/BeyonderMod/src/main/java/io/github/n252g2/beyonder/test/AbilityBarGameTests.java:51: error: 'void' type not allowed here
+        h.assertTrue(AbilityBar.act(p, "set", 4, -1, "card_throw"), "your own attack can");
+                                   ^
+/home/runner/work/BeyonderMod/BeyonderMod/src/main/java/io/github/n252g2/beyonder/test/AbilityBarGameTests.java:55: error: 'void' type not allowed here
+        h.assertTrue(AbilityBar.act(p, "set", air, -1, "card_throw"), "moving a power should work");
+                                   ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+5 errors
+
+> Task :compileJava FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796874382006.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/BeyonderMod/BeyonderMod/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  Note: Recompile with -Xlint:deprecation for details.
+  /home/runner/work/BeyonderMod/BeyonderMod/src/main/java/io/github/n252g2/beyonder/test/AbilityBarGameTests.java:45: error: 'void' type not allowed here
+          h.assertTrue(AbilityBar.act(p, "clear", slot, -1, ""), "clearing a slot should work");
+                                     ^
+  /home/runner/work/BeyonderMod/BeyonderMod/src/main/java/io/github/n252g2/beyonder/test/AbilityBarGameTests.java:49: error: 'void' type not allowed here
+          h.assertTrue(!AbilityBar.act(p, "set", 0, -1, "flame_jump"), "utility powers can't go on the bar");
+                                      ^
+  /home/runner/work/BeyonderMod/BeyonderMod/src/main/java/io/github/n252g2/beyonder/test/AbilityBarGameTests.java:50: error: 'void' type not allowed here
+          h.assertTrue(!AbilityBar.act(p, "set", 0, -1, "cleaving_blow"), "another pathway's power can't go on the bar");
+                                      ^
+  /home/runner/work/BeyonderMod/BeyonderMod/src/main/java/io/github/n252g2/beyonder/test/AbilityBarGameTests.java:51: error: 'void' type not allowed here
+          h.assertTrue(AbilityBar.act(p, "set", 4, -1, "card_throw"), "your own attack can");
+                                     ^
+  /home/runner/work/BeyonderMod/BeyonderMod/src/main/java/io/github/n252g2/beyonder/test/AbilityBarGameTests.java:55: error: 'void' type not allowed here
+          h.assertTrue(AbilityBar.act(p, "set", air, -1, "card_throw"), "moving a power should work");
+                                     ^
+  Note: Some input files use or override a deprecated API.
+  5 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+BUILD FAILED in 3s
+7 actionable tasks: 3 executed, 4 up-to-date
+Configuration cache entry stored.
