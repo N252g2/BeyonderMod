@@ -6,6 +6,7 @@ import io.github.n252g2.beyonder.core.Background;
 import io.github.n252g2.beyonder.net.CharacterSyncPayload;
 import io.github.n252g2.beyonder.net.ClientInbox;
 import io.github.n252g2.beyonder.net.CreateCharacterPayload;
+import java.util.List;
 import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -137,7 +138,7 @@ public class CharacterCreatorScreen extends Screen {
         gait = addRenderableWidget(Button.builder(gaitLabel(), b -> {
             BodyMotion.previewGait((BodyMotion.previewGait() + 1) % 3);
             b.setMessage(gaitLabel());
-        }).bounds((previewX0 + previewX1 - gaitW) / 2, viewBottom - 48, gaitW, 16).build());
+        }).bounds((previewX0 + previewX1 - gaitW) / 2, viewTop + 15, gaitW, 14).build());
         setInitialFocus(nameBox);
     }
 
@@ -258,15 +259,20 @@ public class CharacterCreatorScreen extends Screen {
         g.fill(px0, pBottom - 1, px1, pBottom, BRASS);
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
-            int size = Math.max(20, Math.min(80, Math.min((pBottom - viewTop - 34) / 2, (px1 - px0) / 2 - 4)));
-            renderPreview(g, px0, viewTop, px1, pBottom, size, mc.player);
+            // below the stand/walk/run button, above the bearing's line and the name
+            int top = viewTop + 30, bottom = pBottom - 36;
+            int size = Math.max(20, Math.min(80, Math.min((bottom - top - 8) / 2, (px1 - px0) / 2 - 4)));
+            renderPreview(g, px0, top, px1, bottom, size, mc.player);
         }
         g.drawCenteredString(font, Component.translatable("screen.beyonder.creator.drag"), (px0 + px1) / 2, viewTop + 4, 0xFF6E665A);
         Component shown = nameBox.getValue().isBlank() ? Component.translatable("screen.beyonder.creator.unnamed")
                 : Component.literal(nameBox.getValue().trim());
         g.drawCenteredString(font, shown, (px0 + px1) / 2, pBottom - 13, TEXT);
         Component manner = Component.translatable("screen.beyonder.bearing.hint." + Appearance.bearing(appearance));
-        g.drawCenteredString(font, trim(manner, px1 - px0 - 6), (px0 + px1) / 2, pBottom - 25, 0xFF8A806E);
+        List<FormattedCharSequence> lines = font.split(manner, px1 - px0 - 8);
+        for (int i = 0; i < Math.min(2, lines.size()); i++) {
+            g.drawCenteredString(font, lines.get(i), (px0 + px1) / 2, pBottom - 35 + i * 10, 0xFF8A806E);
+        }
 
         // the column: name, the look, the background and its story; scrolls when it runs long
         g.enableScissor(colX - 2, viewTop, colX + colW + 1, viewBottom);
