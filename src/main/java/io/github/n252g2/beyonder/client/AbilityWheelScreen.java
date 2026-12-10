@@ -36,6 +36,9 @@ public class AbilityWheelScreen extends Screen {
     private final List<WheelEntry> entries;
     private int hovered = -1;
 
+    /** CI screenshots only: keep the wheel open though no key is held. */
+    static boolean pinned;
+
     public AbilityWheelScreen(List<WheelEntry> entries) {
         super(Component.translatable("screen.beyonder.wheel"));
         this.entries = entries;
@@ -57,6 +60,9 @@ public class AbilityWheelScreen extends Screen {
     @Override
     public void tick() {
         // If G was released while the screen missed the key event, choose and close anyway.
+        if (pinned) {
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         int key = AbilityKeys.NEXT.getKey().getValue();
         if (AbilityKeys.NEXT.getKey().getType() == InputConstants.Type.KEYSYM

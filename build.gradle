@@ -66,6 +66,9 @@ neoForge {
                 if (System.getenv('BEYONDER_VFXTEST') != null) {
                     systemProperty 'beyonder.selftest.mode', 'vfx'
                 }
+                if (System.getenv('BEYONDER_GUITEST') != null) {
+                    systemProperty 'beyonder.selftest.mode', 'gui'
+                }
             }
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id

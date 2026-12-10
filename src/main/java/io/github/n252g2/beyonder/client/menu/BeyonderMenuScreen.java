@@ -46,6 +46,10 @@ public final class BeyonderMenuScreen extends Screen {
         return new BeyonderMenuScreen();
     }
 
+    public int pageCount() {
+        return pages.size();
+    }
+
     /** Tab opens the menu (when the setting is on); the vanilla player list never shows. */
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();

@@ -35,7 +35,7 @@ public final class SelfTest {
 
     static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (VfxShots.titleTick(mc)) {
+        if (VfxShots.titleTick(mc) || GuiShots.titleTick(mc)) {
             return;
         }
         IntegratedServer server = mc.getSingleplayerServer();
@@ -58,6 +58,10 @@ public final class SelfTest {
         }
         if (mode.equals("vfx")) {
             VfxShots.tick(mc, server, t);
+            return;
+        }
+        if (mode.equals("gui")) {
+            GuiShots.tick(mc, server, t);
             return;
         }
         if (t % 20 == 0) {
