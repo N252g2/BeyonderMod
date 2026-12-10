@@ -61,6 +61,7 @@ final class AnimShots {
         }
         if (t == 70) {
             mc.options.hideGui = true;
+            mc.options.fov().set(30); // a long lens: little perspective, the whole cast in frame
         }
         if (t == 100 && stage != null) {
             cast(mc);
@@ -126,7 +127,7 @@ final class AnimShots {
 
     /** One stand-in per bearing, in a row facing the camera, each dressed for the part. */
     private static void cast(Minecraft mc) {
-        double spacing = 2.0;
+        double spacing = 1.8;
         Bearing[] all = Bearing.values();
         for (int i = 0; i < all.length; i++) {
             RemotePlayer d = new RemotePlayer(mc.level, new GameProfile(UUID.nameUUIDFromBytes(("bearing" + i).getBytes()), all[i].name()));
@@ -225,9 +226,10 @@ final class AnimShots {
         }, () -> hold(new ItemStack(Items.BREAD), ItemStack.EMPTY));
         scene(mc, server, "hurt", 20, new int[] {4}, (m, t) -> m.hurtTime = Math.max(0, 10 - t), () -> hold(ItemStack.EMPTY, ItemStack.EMPTY));
         scene(mc, server, "look", 20, new int[] {16}, (m, t) -> {}, () -> CAST.forEach(d -> {
-            d.setYHeadRot(55.0F);
-            d.yHeadRotO = 55.0F;
+            d.setYHeadRot(d.getYRot() + 55.0F);
+            d.yHeadRotO = d.getYHeadRot();
             d.setXRot(20.0F);
+            d.xRotO = 20.0F;
         }));
 
         // weapons drawn, in each bearing's manner
@@ -247,23 +249,24 @@ final class AnimShots {
                     d.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
                     dress(d, i, weapon, true);
                 }
-                camera(server, mc, -28.0, 6.4);
+                camera(server, mc);
+                face(THREE_QUARTER);
             }, new int[] {18}, kit[0] + "_stance_front"));
-            STEPS.add(new Step(8, () -> camera(server, mc, -75.0, 6.0), new int[] {6}, kit[0] + "_stance_side"));
+            STEPS.add(new Step(8, () -> face(SIDE), new int[] {6}, kit[0] + "_stance_side"));
             if (!kit[0].equals("revolver")) {
                 STEPS.add(new Step(10, () -> {
-                    camera(server, mc, -28.0, 6.4);
+                    face(THREE_QUARTER);
                     CAST.forEach(d -> CombatAnimator.guard(d, true));
                 }, new int[] {8}, kit[0] + "_guard_front"));
-                STEPS.add(new Step(8, () -> camera(server, mc, -75.0, 6.0), new int[] {6}, kit[0] + "_guard_side"));
+                STEPS.add(new Step(8, () -> face(SIDE), new int[] {6}, kit[0] + "_guard_side"));
                 STEPS.add(new Step(6, () -> {
                     CAST.forEach(d -> CombatAnimator.guard(d, false));
-                    camera(server, mc, -28.0, 6.4);
+                    face(THREE_QUARTER);
                 }, new int[] {}, "settle"));
                 Clip clip = kit[0].equals("fists") ? Clip.JAB : Clip.SLASH_RIGHT;
                 STEPS.add(new Step(20, () -> CAST.forEach(d -> CombatAnimator.startAttack(d, clip, false, 14, 0.45F)),
                         new int[] {4, 6, 9}, kit[0] + "_swing_front"));
-                STEPS.add(new Step(6, () -> camera(server, mc, -75.0, 6.0), new int[] {}, "settle"));
+                STEPS.add(new Step(6, () -> face(SIDE), new int[] {}, "settle"));
                 STEPS.add(new Step(20, () -> CAST.forEach(d -> CombatAnimator.startAttack(d, clip, false, 14, 0.45F)),
                         new int[] {6}, kit[0] + "_swing_side"));
             }
@@ -275,14 +278,28 @@ final class AnimShots {
             }
         }, new int[] {}, "settle"));
 
-        // the creator's live preview, walking and running
+        // the creator's live preview (shown as if this character weren't made yet), standing, walking and running
+        CharacterSyncPayload[] real = new CharacterSyncPayload[1];
         STEPS.add(new Step(30, () -> {
             mc.options.hideGui = false;
-            mc.setScreen(new CharacterCreatorScreen());
-            BodyMotion.previewGait(BodyMotion.WALK);
-        }, new int[] {22, 26}, "creator_walk"));
-        STEPS.add(new Step(16, () -> BodyMotion.previewGait(BodyMotion.RUN), new int[] {12}, "creator_run"));
+            mc.options.fov().set(70);
+            real[0] = ClientInbox.character(mc.player.getId());
+            ClientInbox.accept(new CharacterSyncPayload(mc.player.getId(), false, "", "", Appearance.defaults()));
+            CharacterCreatorScreen creator = new CharacterCreatorScreen();
+            mc.setScreen(creator);
+            creator.testBearing(1);
+        }, new int[] {26}, "creator_stand"));
+        STEPS.add(new Step(16, () -> BodyMotion.previewGait(BodyMotion.WALK), new int[] {10, 13}, "creator_walk"));
+        STEPS.add(new Step(16, () -> {
+            BodyMotion.previewGait(BodyMotion.RUN);
+            if (mc.screen instanceof CharacterCreatorScreen c) {
+                c.testBearing(3);
+            }
+        }, new int[] {12}, "creator_run"));
         STEPS.add(new Step(6, () -> {
+            if (real[0] != null) {
+                ClientInbox.accept(real[0]);
+            }
             mc.setScreen(null);
             BodyMotion.previewGait(BodyMotion.STAND);
         }, new int[] {}, "settle"));
@@ -296,12 +313,13 @@ final class AnimShots {
     private static void scene(Minecraft mc, IntegratedServer server, String name, int length, int[] grabs, BiConsumer<Motion, Integer> what,
             Runnable props) {
         for (int view = 0; view < 2; view++) {
-            double angle = view == 0 ? -28.0 : -75.0, dist = view == 0 ? 6.4 : 6.0;
+            float facing = view == 0 ? THREE_QUARTER : SIDE;
             STEPS.add(new Step(length, () -> {
                 mc.options.hideGui = true;
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
+                camera(server, mc);
+                face(facing);
                 props.run();
-                camera(server, mc, angle, dist);
                 int[] clock = {0};
                 for (RemotePlayer d : CAST) {
                     BodyMotion.drive(d, m -> what.accept(m, clock[0]));
@@ -328,11 +346,24 @@ final class AnimShots {
         }
     }
 
-    /** The camera 'angle' degrees round from the cast's front, looking at the middle of the row. */
-    private static void camera(IntegratedServer server, Minecraft mc, double angle, double dist) {
-        double a = Math.toRadians(angle);
+    /** The stand-ins turned to show the camera a three-quarter view, or their profile. */
+    private static final float THREE_QUARTER = 35.0F, SIDE = 90.0F;
+
+    private static void face(float yaw) {
+        for (RemotePlayer d : CAST) {
+            d.setYRot(yaw);
+            d.yRotO = yaw;
+            d.setYBodyRot(yaw);
+            d.yBodyRotO = yaw;
+            d.setYHeadRot(yaw);
+            d.yHeadRotO = yaw;
+        }
+    }
+
+    /** The camera square in front of the row, far back with a long lens, at chest height. */
+    private static void camera(IntegratedServer server, Minecraft mc) {
         Vec3 look = stage.add(0, 1.0, 0);
-        Vec3 eye = stage.add(Math.sin(a) * dist, 1.9, Math.cos(a) * dist);
+        Vec3 eye = stage.add(0, 1.25, 11.5);
         server.execute(() -> {
             ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
             if (sp == null) {

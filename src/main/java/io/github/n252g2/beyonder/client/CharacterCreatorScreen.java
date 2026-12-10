@@ -171,6 +171,13 @@ public class CharacterCreatorScreen extends Screen {
         BodyMotion.previewBearing(Appearance.bearing(appearance));
     }
 
+    /** CI tours: tries a bearing on, as stepping its row would. */
+    void testBearing(int bearing) {
+        appearance[Slot.BEARING.ordinal()] = bearing;
+        CharacterSkins.setPreview(appearance);
+        BodyMotion.previewBearing(bearing);
+    }
+
     private void randomise() {
         int[] r = Appearance.random(RandomSource.create());
         r[Appearance.Slot.BEARING.ordinal()] = Appearance.bearing(appearance); // randomising the look keeps the chosen bearing
