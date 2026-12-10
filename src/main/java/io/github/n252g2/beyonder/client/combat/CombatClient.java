@@ -8,6 +8,7 @@ import io.github.n252g2.beyonder.combat.CombatTargets;
 import io.github.n252g2.beyonder.combat.Moveset;
 import io.github.n252g2.beyonder.combat.Movesets;
 import io.github.n252g2.beyonder.core.Balance;
+import io.github.n252g2.beyonder.core.Equipment;
 import io.github.n252g2.beyonder.mixin.ItemInHandRendererInvoker;
 import io.github.n252g2.beyonder.net.ClientInbox;
 import io.github.n252g2.beyonder.net.CombatActionPayload;
@@ -16,12 +17,16 @@ import io.github.n252g2.beyonder.net.StrikePayload;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.block.model.ItemTransform;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -31,6 +36,9 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.joml.Matrix3f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * This player's side of melee combat, Better Combat style: left click (or hold it) swings the drawn
@@ -174,13 +182,16 @@ public final class CombatClient {
         if (!event.isUseItem() || !Movesets.canGuard(player)) {
             return;
         }
+        HitResult hit = mc.hitResult;
         if (event.getHand() == InteractionHand.MAIN_HAND) {
-            HitResult hit = mc.hitResult;
             boolean fight = hit == null || hit.getType() == HitResult.Type.MISS
                     || (hit instanceof EntityHitResult e && (e.getEntity() instanceof Enemy || e.getEntity() instanceof Player));
             if (!fight && !guarding) {
                 return; // doors, chests and people first; if nothing comes of it, the off hand's turn raises the guard
             }
+        } else if (!guarding && hit != null && hit.getType() == HitResult.Type.BLOCK && !player.getOffhandItem().isEmpty()
+                && !Equipment.isWeapon(player.getOffhandItem())) {
+            return; // a torch or a block in the off hand still goes down where you look
         }
         event.setCanceled(true);
         event.setSwingHand(false);
@@ -360,6 +371,13 @@ public final class CombatClient {
         event.setCanceled(true);
         pose.pushPose();
         transform(pose, side, tf);
+        Quaternionf turn = standardHold(player, event.getItemStack(), side);
+        if (turn != null) {
+            float k = side == HumanoidArm.RIGHT ? 1.0F : -1.0F;
+            pose.translate(0.6F * k, -0.58F, -0.74F);
+            pose.mulPose(turn);
+            pose.translate(-0.6F * k, 0.58F, 0.74F);
+        }
         hands.beyonder$renderArmWithItem(player, partial, event.getInterpolatedPitch(), event.getHand(), 0.0F, event.getItemStack(),
                 event.getEquipProgress(), pose, event.getMultiBufferSource(), event.getPackedLight());
         pose.popPose();
@@ -374,6 +392,43 @@ public final class CombatClient {
         }
         hands.beyonder$renderPlayerArm(pose, event.getMultiBufferSource(), event.getPackedLight(), event.getEquipProgress(), 0.0F, side);
         pose.popPose();
+    }
+
+    /**
+     * The swings are authored for Beyonder's own weapon models, held tip up and a little towards the
+     * view, flat to the screen. A flat item drawn the vanilla way (a sword or mace sprite, held on the
+     * diagonal) is turned into that hold first, about the grip, so it swings the same. Null when the
+     * item is already held that way.
+     */
+    private static Quaternionf standardHold(LocalPlayer player, ItemStack stack, HumanoidArm side) {
+        if (stack.isEmpty()) {
+            return null;
+        }
+        BakedModel model = Minecraft.getInstance().getItemRenderer().getModel(stack, player.level(), player, 0);
+        ItemTransform held = model.getTransforms().getTransform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND);
+        Vector3f r = held.rotation;
+        if (Math.abs(r.y() - 90.0F) < 1.0F) {
+            return null;
+        }
+        float d = Mth.DEG_TO_RAD;
+        Matrix3f item = new Matrix3f().rotationXYZ(r.x() * d, r.y() * d, r.z() * d);
+        Matrix3f standard = new Matrix3f().rotationXYZ(20.0F * d, 90.0F * d, 0.0F);
+        Matrix3f from = basis(item, new Vector3f(1.0F, 1.0F, 0.0F).normalize(), new Vector3f(0.0F, 0.0F, 1.0F));
+        Matrix3f to = basis(standard, new Vector3f(0.0F, 1.0F, 0.0F), new Vector3f(0.0F, 0.0F, 1.0F));
+        Matrix3f c = to.mul(from.transpose(new Matrix3f()), new Matrix3f());
+        if (side == HumanoidArm.LEFT) {
+            Matrix3f m = new Matrix3f().scaling(-1.0F, 1.0F, 1.0F);
+            c = m.mul(c, new Matrix3f()).mul(m);
+        }
+        return c.getNormalizedRotation(new Quaternionf());
+    }
+
+    /** A frame from a held item's blade direction and the normal of its flat side. */
+    private static Matrix3f basis(Matrix3f hold, Vector3f blade, Vector3f flat) {
+        Vector3f x = hold.transform(new Vector3f(blade));
+        Vector3f y = hold.transform(new Vector3f(flat));
+        Vector3f z = x.cross(y, new Vector3f());
+        return new Matrix3f().setColumn(0, x).setColumn(1, y).setColumn(2, z);
     }
 
     /** Offsets the hand, then turns it about the grip (and rolls the weapon about its length). */

@@ -69,7 +69,8 @@ final class CombatShots {
                 new Kit("spear", new ItemStack(BeyonderItems.SPEAR.get()), ItemStack.EMPTY),
                 new Kit("staff", new ItemStack(BeyonderItems.CRESCENT_STAFF.get()), ItemStack.EMPTY),
                 new Kit("scythe", new ItemStack(BeyonderItems.SCYTHE.get()), ItemStack.EMPTY),
-                new Kit("mace", new ItemStack(Items.MACE), ItemStack.EMPTY));
+                new Kit("mace", new ItemStack(Items.MACE), ItemStack.EMPTY),
+                new Kit("iron_sword", new ItemStack(Items.IRON_SWORD), ItemStack.EMPTY));
     }
 
     static void tick(Minecraft mc, IntegratedServer server, int t) {
