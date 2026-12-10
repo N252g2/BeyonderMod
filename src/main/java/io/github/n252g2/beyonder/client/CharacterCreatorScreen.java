@@ -247,6 +247,9 @@ public class CharacterCreatorScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         placeColumn(false, mouseY);
+        if (gait != null) {
+            gait.setMessage(gaitLabel());
+        }
         super.render(g, mouseX, mouseY, partial);
 
         g.drawCenteredString(font, getTitle(), width / 2, viewTop - 20, GOLD);
