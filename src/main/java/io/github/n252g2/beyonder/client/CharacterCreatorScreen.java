@@ -69,41 +69,92 @@ public class CharacterCreatorScreen extends Screen {
     }
 
     // ------------------------------------------------------------------ layout
+    //
+    // The preview on the left, the choices in a column on the right, Randomise and Begin along the
+    // bottom. Everything is sized from the screen (so it suits any GUI scale); when the choices are
+    // taller than the room between the title and the buttons, the column scrolls.
 
-    private int panelX() {
-        return width / 2 - 10;
+    private int previewX0, previewX1, colX, colW, labelW, viewTop, viewBottom, rowH, scroll, contentHeight;
+    /** The column's widgets with their place in it (y from the column's top). */
+    private final java.util.List<net.minecraft.client.gui.components.AbstractWidget> scrolled = new java.util.ArrayList<>();
+    private final java.util.Map<net.minecraft.client.gui.components.AbstractWidget, Integer> scrolledY = new java.util.HashMap<>();
+
+    private <T extends net.minecraft.client.gui.components.AbstractWidget> T inColumn(T widget, int y) {
+        addWidget(widget);
+        scrolled.add(widget);
+        scrolledY.put(widget, y);
+        return widget;
     }
 
     @Override
     protected void init() {
-        int x = panelX();
-        int y = 34;
+        scrolled.clear();
+        scrolledY.clear();
+        int margin = width < 420 ? 6 : 12;
+        int gap = width < 420 ? 8 : 16;
+        colW = Math.min(250, Math.max(190, (width - 2 * margin - gap) * 3 / 5));
+        int previewW = Math.min(200, width - 2 * margin - gap - colW);
+        int total = previewW + gap + colW;
+        previewX0 = (width - total) / 2;
+        previewX1 = previewX0 + previewW;
+        colX = previewX1 + gap;
+        labelW = Math.min(72, colW / 3);
+        // the panels fill the screen's height up to a point; on a very tall GUI they sit in the middle
+        int boxH = Math.min(height - 64, 380);
+        viewTop = (height - boxH - 64) / 2 + 30;
+        viewBottom = viewTop + boxH;
+        rowH = height < 300 ? 16 : 18;
+
+        int y = 0;
         String keep = nameBox == null ? "" : nameBox.getValue();
-        nameBox = new EditBox(font, x, y, 170, 18, Component.translatable("screen.beyonder.creator.name"));
+        nameBox = inColumn(new EditBox(font, colX, viewTop, Math.min(170, colW), 16, Component.translatable("screen.beyonder.creator.name")), y + 10);
         nameBox.setMaxLength(24);
         nameBox.setHint(Component.translatable("screen.beyonder.creator.name_hint"));
         nameBox.setValue(keep);
-        nameBox.setResponder(s -> problem = null);
-        addRenderableWidget(nameBox);
-        y += 30;
-
+        nameBox.setResponder(t -> problem = null);
+        y += 32;
         for (Slot slot : Appearance.ORDER) {
-            final int row = y;
-            addRenderableWidget(Button.builder(Component.literal("<"), b -> step(slot, -1)).bounds(x + 70, row, 16, 16).build());
-            addRenderableWidget(Button.builder(Component.literal(">"), b -> step(slot, 1)).bounds(x + 190, row, 16, 16).build());
-            y += 18;
+            inColumn(Button.builder(Component.literal("<"), b -> step(slot, -1)).bounds(colX + labelW, 0, 16, 16).build(), y);
+            inColumn(Button.builder(Component.literal(">"), b -> step(slot, 1)).bounds(colX + colW - 16, 0, 16, 16).build(), y);
+            y += rowH;
         }
-        y += 8;
-        final int bgRow = y;
-        addRenderableWidget(Button.builder(Component.literal("<"), b -> background = Math.floorMod(background - 1, Background.values().length))
-                .bounds(x + 70, bgRow, 16, 16).build());
-        addRenderableWidget(Button.builder(Component.literal(">"), b -> background = Math.floorMod(background + 1, Background.values().length))
-                .bounds(x + 190, bgRow, 16, 16).build());
+        y += 6;
+        inColumn(Button.builder(Component.literal("<"), b -> background = Math.floorMod(background - 1, Background.values().length))
+                .bounds(colX + labelW, 0, 16, 16).build(), y);
+        inColumn(Button.builder(Component.literal(">"), b -> background = Math.floorMod(background + 1, Background.values().length))
+                .bounds(colX + colW - 16, 0, 16, 16).build(), y);
 
-        int by = height - 30;
-        addRenderableWidget(Button.builder(Component.translatable("screen.beyonder.creator.randomise"), b -> randomise()).bounds(x, by, 100, 20).build());
-        begin = addRenderableWidget(Button.builder(Component.translatable("screen.beyonder.creator.begin"), b -> submit()).bounds(x + 106, by, 120, 20).build());
+        int buttonsW = Math.min(232, width - 2 * margin);
+        int bx = (width - buttonsW) / 2;
+        int randomW = (buttonsW - 6) * 100 / 226;
+        addRenderableWidget(Button.builder(Component.translatable("screen.beyonder.creator.randomise"), b -> randomise())
+                .bounds(bx, viewBottom + 7, randomW, 20).build());
+        begin = addRenderableWidget(Button.builder(Component.translatable("screen.beyonder.creator.begin"), b -> submit())
+                .bounds(bx + randomW + 6, viewBottom + 7, buttonsW - randomW - 6, 20).build());
         setInitialFocus(nameBox);
+    }
+
+    /** Puts the column's widgets where the scroll says, and shows only those in view. */
+    private void placeColumn(boolean clickable, double mouseY) {
+        int view = viewBottom - viewTop;
+        scroll = Math.max(0, Math.min(scroll, contentHeight - view));
+        boolean mouseIn = mouseY >= viewTop && mouseY < viewBottom;
+        for (var w : scrolled) {
+            int y = viewTop + scrolledY.get(w) - scroll;
+            w.setY(y);
+            boolean seen = y + w.getHeight() > viewTop && y < viewBottom;
+            w.visible = seen && (!clickable || mouseIn);
+        }
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
+        if (mx >= colX - 4 && mx < colX + colW + 8 && my >= viewTop && my < viewBottom) {
+            scroll -= (int) Math.signum(scrollY) * 20;
+            placeColumn(false, my);
+            return true;
+        }
+        return super.mouseScrolled(mx, my, scrollX, scrollY);
     }
 
     private void step(Slot slot, int dir) {
@@ -167,61 +218,81 @@ public class CharacterCreatorScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+        placeColumn(false, mouseY);
         super.render(g, mouseX, mouseY, partial);
-        int x = panelX();
 
-        g.drawCenteredString(font, getTitle(), width / 2, 10, GOLD);
-        g.fill(width / 2 - 70, 22, width / 2 + 70, 23, BRASS);
+        g.drawCenteredString(font, getTitle(), width / 2, viewTop - 20, GOLD);
+        g.fill(width / 2 - 70, viewTop - 8, width / 2 + 70, viewTop - 7, BRASS);
 
         // the character, facing us (drag to turn)
-        int px0 = previewX0(), px1 = previewX1();
-        g.fill(px0, 30, px1, height - 40, 0x60000000);
-        g.fill(px0, 30, px1, 31, BRASS);
-        g.fill(px0, height - 41, px1, height - 40, BRASS);
+        int px0 = previewX0, px1 = previewX1, pBottom = viewBottom;
+        g.fill(px0, viewTop, px1, pBottom, 0x60000000);
+        g.fill(px0, viewTop, px1, viewTop + 1, BRASS);
+        g.fill(px0, pBottom - 1, px1, pBottom, BRASS);
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
-            int size = Math.min(80, (height - 90) / 2);
-            renderPreview(g, px0, 30, px1, height - 40, size, mc.player);
+            int size = Math.max(20, Math.min(80, Math.min((pBottom - viewTop - 34) / 2, (px1 - px0) / 2 - 4)));
+            renderPreview(g, px0, viewTop, px1, pBottom, size, mc.player);
         }
-        g.drawCenteredString(font, Component.translatable("screen.beyonder.creator.drag"), (px0 + px1) / 2, 34, 0xFF6E665A);
+        g.drawCenteredString(font, Component.translatable("screen.beyonder.creator.drag"), (px0 + px1) / 2, viewTop + 4, 0xFF6E665A);
         Component shown = nameBox.getValue().isBlank() ? Component.translatable("screen.beyonder.creator.unnamed")
                 : Component.literal(nameBox.getValue().trim());
-        g.drawCenteredString(font, shown, (px0 + px1) / 2, height - 54, TEXT);
+        g.drawCenteredString(font, shown, (px0 + px1) / 2, pBottom - 13, TEXT);
 
-        g.drawString(font, Component.translatable("screen.beyonder.creator.name"), x, 24, MUTED, false);
-        int y = 64;
+        // the column: name, the look, the background and its story; scrolls when it runs long
+        g.enableScissor(colX - 2, viewTop, colX + colW + 1, viewBottom);
+        int top = viewTop - scroll;
+        g.drawString(font, Component.translatable("screen.beyonder.creator.name"), colX, top, MUTED, false);
+        int y = top + 32;
+        int valueX = colX + labelW + 16, valueW = colW - labelW - 32;
         for (Slot slot : Appearance.ORDER) {
-            g.drawString(font, slot.label(), x, y + 4, MUTED, false);
-            Component value = slot.option(Appearance.get(appearance, slot));
-            g.drawCenteredString(font, value, x + 138, y + 4, TEXT);
-            y += 18;
+            g.drawString(font, trim(slot.label(), labelW - 4), colX, y + 4, MUTED, false);
+            g.drawCenteredString(font, trim(slot.option(Appearance.get(appearance, slot)), valueW - 4), valueX + valueW / 2, y + 4, TEXT);
+            y += rowH;
         }
-        y += 8;
+        y += 6;
         Background bg = Background.values()[background];
-        g.drawString(font, Component.translatable("screen.beyonder.creator.background"), x, y + 4, MUTED, false);
-        g.drawCenteredString(font, bg.title(), x + 138, y + 4, GOLD);
+        g.drawString(font, trim(Component.translatable("screen.beyonder.creator.background"), labelW - 4), colX, y + 4, MUTED, false);
+        g.drawCenteredString(font, trim(bg.title(), valueW - 4), valueX + valueW / 2, y + 4, GOLD);
         y += 22;
-        int wrap = Math.min(260, width - x - 10);
-        for (FormattedCharSequence line : font.split(bg.story().copy().withStyle(s -> s.withItalic(true)), wrap)) {
-            g.drawString(font, line, x, y, 0xFFB8AE9A, false);
+        for (FormattedCharSequence line : font.split(bg.story().copy().withStyle(s -> s.withItalic(true)), colW)) {
+            g.drawString(font, line, colX, y, 0xFFB8AE9A, false);
             y += 10;
         }
         y += 3;
         for (Component perk : bg.perks()) {
-            g.drawString(font, Component.literal("• ").append(perk), x, y, 0xFF9BD08C, false);
-            y += 10;
+            for (FormattedCharSequence line : font.split(Component.literal("• ").append(perk), colW)) {
+                g.drawString(font, line, colX, y, 0xFF9BD08C, false);
+                y += 10;
+            }
         }
+        contentHeight = y + scroll - viewTop + 4;
+        for (var w : scrolled) {
+            w.render(g, mouseY >= viewTop && mouseY < viewBottom ? mouseX : -1, mouseY, partial);
+        }
+        g.disableScissor();
+        int view = viewBottom - viewTop;
+        if (contentHeight > view) { // a thin brass scroll bar beside the column
+            int thumb = Math.max(12, view * view / contentHeight);
+            int ty = viewTop + (view - thumb) * scroll / Math.max(1, contentHeight - view);
+            g.fill(colX + colW + 3, viewTop, colX + colW + 4, viewBottom, 0x405A4428);
+            g.fill(colX + colW + 2, ty, colX + colW + 5, ty + thumb, BRASS);
+        }
+
         if (problem != null) {
-            g.drawString(font, problem, x, height - 44, RED, false);
+            int pw = Math.min(width - 8, font.width(problem) + 8);
+            g.fill((width - pw) / 2, viewBottom - 13, (width + pw) / 2, viewBottom - 1, 0xE0100C16);
+            g.drawCenteredString(font, problem, width / 2, viewBottom - 11, RED);
         }
     }
 
-    private int previewX0() {
-        return Math.max(10, panelX() - 190);
-    }
-
-    private int previewX1() {
-        return panelX() - 20;
+    /** A label cut to a width, ending in an ellipsis. */
+    private Component trim(Component text, int width) {
+        if (font.width(text) <= width) {
+            return text;
+        }
+        String s = font.plainSubstrByWidth(text.getString(), Math.max(0, width - font.width("…"))).stripTrailing() + "…";
+        return Component.literal(s).withStyle(text.getStyle());
     }
 
     private void renderPreview(GuiGraphics g, int x0, int y0, int x1, int y1, int size, LivingEntity e) {
@@ -230,10 +301,13 @@ public class CharacterCreatorScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (super.mouseClicked(mx, my, button)) {
+        placeColumn(true, my); // the column's buttons answer only inside the column's view
+        boolean handled = super.mouseClicked(mx, my, button);
+        placeColumn(false, my);
+        if (handled) {
             return true;
         }
-        if (button == 0 && mx >= previewX0() && mx < previewX1() && my >= 30 && my < height - 40) {
+        if (button == 0 && mx >= previewX0 && mx < previewX1 && my >= viewTop && my < viewBottom) {
             spinning = true;
             return true;
         }

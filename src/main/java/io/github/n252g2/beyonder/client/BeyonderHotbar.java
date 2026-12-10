@@ -247,13 +247,55 @@ public final class BeyonderHotbar {
             g.drawString(font, String.valueOf(food), rightX + leftW + 3, barY - 1, food <= 6 ? HEALTH_LIGHT : TEXT, true);
         }
 
-        // air, above hunger, while underwater or catching breath
+        // stamina, a slim bar above hunger: it empties with every swing and fills again after a pause;
+        // amber and pulsing while winded
+        int sy = barY - 6;
+        staminaBar(g, rightX, sy, leftW, player);
+
+        // air, above stamina, while underwater or catching breath
         int air = player.getAirSupply(), maxAir = player.getMaxAirSupply();
         if (player.isEyeInFluid(FluidTags.WATER) || air < maxAir) {
-            int ay = barY - 7;
+            int ay = sy - 6;
             g.fill(rightX, ay, rightX + leftW, ay + 3, TRACK);
             int aw = (int) (leftW * Math.max(0, air) / (float) maxAir);
             g.fill(rightX + leftW - aw, ay, rightX + leftW, ay + 3, AIR);
         }
+    }
+
+    private static float shownStamina = -1.0F;
+
+    /**
+     * The stamina bar, right to left like hunger (also drawn by the vanilla-HUD layer when the Beyonder
+     * HUD is off). Eases toward the server's value so it moves smoothly between updates.
+     */
+    static void staminaBar(GuiGraphics g, int x, int y, int width, LocalPlayer player) {
+        var s = io.github.n252g2.beyonder.net.ClientInbox.stats();
+        float max = Math.max(1.0F, s.maxStamina());
+        float target = Mth.clamp(s.stamina() / max, 0.0F, 1.0F);
+        shownStamina = shownStamina < 0.0F ? target : shownStamina + (target - shownStamina) * 0.35F;
+        int colour = 0xFF8FBF5A;
+        if (s.winded()) {
+            float pulse = 0.5F + 0.5F * Mth.sin(player.tickCount * 0.5F);
+            colour = pulse > 0.5F ? 0xFFD8A050 : 0xFF9A6A30;
+        }
+        g.fill(x - 1, y - 1, x + width + 1, y + 4, s.winded() ? 0xFF9A6A30 : 0xFF3A3020);
+        g.fill(x, y, x + width, y + 3, TRACK);
+        int fw = Math.round(width * shownStamina);
+        g.fill(x + width - fw, y, x + width, y + 3, colour);
+        g.fill(x + width - fw, y, x + width, y + 1, 0x40FFFFFF);
+    }
+
+    /** With the Beyonder HUD off: the stamina bar over vanilla's hunger row, which the rows above step over. */
+    static void renderVanillaStamina(GuiGraphics g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options.hideGui || active(mc) || mc.player == null || mc.gameMode == null || !mc.gameMode.canHurtPlayer()
+                || mc.player.getVehicle() instanceof LivingEntity) {
+            return;
+        }
+        var gui = mc.gui;
+        int x = g.guiWidth() / 2 + 91 - 81;
+        int y = g.guiHeight() - gui.rightHeight + 5;
+        staminaBar(g, x, y, 81, mc.player);
+        gui.rightHeight += 5;
     }
 }

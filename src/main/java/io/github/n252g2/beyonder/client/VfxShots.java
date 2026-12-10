@@ -264,7 +264,7 @@ final class VfxShots {
         if (i >= SHOTS.size()) {
             // the Tab menu's pages, with a Seer of Sequence 7 who founded a company
             int after = t - start - SHOTS.size() * GAP;
-            int pages = 7;
+            int pages = BeyonderMenuScreen.at(0).pageCount();
             if (after == 2) {
                 mc.options.hideGui = false;
                 server.execute(() -> {
@@ -272,6 +272,7 @@ final class VfxShots {
                     command(server, "beyonder set @a seer 7");
                     if (sp != null) {
                         Social.companyCreate(sp, "NW", "The Night Watch");
+                        io.github.n252g2.beyonder.stats.StatsTestAccess.forScreenshots(sp);
                     }
                 });
             }

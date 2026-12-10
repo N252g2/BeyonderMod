@@ -29,7 +29,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public final class BeyonderMenuScreen extends Screen {
     private static int current;
-    private final List<MenuPage> pages = List.of(new CharacterPage(), new MapPage(), new FriendsPage(), new PartyPage(),
+    private final List<MenuPage> pages = List.of(new CharacterPage(), new StatsPage(), new MapPage(), new FriendsPage(), new PartyPage(),
             new CompanyPage(), new PlayersPage(), new GuidePage());
     private int px, py, pw, ph, rail = 100;
     private int ticks, seenSocial = -1;
@@ -40,7 +40,7 @@ public final class BeyonderMenuScreen extends Screen {
 
     // ------------------------------------------------------------------------------------------ opening
 
-    /** The menu open at a page (0 character, 1 map, 2 friends, 3 party, 4 company, 5 players, 6 guide). */
+    /** The menu open at a page (0 character, 1 stats, 2 map, 3 friends, 4 party, 5 company, 6 players, 7 guide). */
     public static BeyonderMenuScreen at(int page) {
         current = page;
         return new BeyonderMenuScreen();
@@ -113,8 +113,8 @@ public final class BeyonderMenuScreen extends Screen {
 
     @Override
     protected void init() {
-        pw = Math.min(width - 16, 620);
-        ph = Math.min(height - 16, 350);
+        pw = Math.min(width - 16, 720);
+        ph = Math.min(height - 16, 400);
         px = (width - pw) / 2;
         py = (height - ph) / 2;
         // the rail is as wide as its longest name needs (narrower on small screens, so the page gets the room)
@@ -124,9 +124,10 @@ public final class BeyonderMenuScreen extends Screen {
         }
         widest = Math.max(widest, font.width(MenuStyle.menu(Component.translatable("menu.options"))) + 26);
         rail = Math.max(72, Math.min(100, widest));
+        int step = Math.max(14, Math.min(19, (ph - 64) / pages.size()));
         for (int i = 0; i < pages.size(); i++) {
             int index = i;
-            add(new RailButton(px + 8, py + 34 + i * 19, rail - 10, pages.get(i).title(), i == current, () -> select(index)));
+            add(new RailButton(px + 8, py + 34 + i * step, rail - 10, pages.get(i).title(), i == current, () -> select(index)));
         }
         add(new RailButton(px + 8, py + ph - 26, rail - 10, Component.translatable("menu.options"), false,
                 () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options))));

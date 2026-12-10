@@ -109,7 +109,15 @@ public final class CompanyPage extends ListPage {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         var s = ClientInbox.social();
         if (!s.company().isEmpty()) {
-            MenuStyle.heading(g, Component.literal(s.company() + "  [" + s.tag() + "]"), x, y + 2);
+            // the name, cut short if it would run under the Leave and Disband buttons
+            int room = w - (s.rank() == LEADER ? 112 : 56);
+            String name = s.company() + "  [" + s.tag() + "]";
+            var font = MenuStyle.font();
+            while (name.length() > 4 && font.width(MenuStyle.title(Component.literal(name))) > room) {
+                name = name.substring(0, name.length() - 2).stripTrailing() + "…";
+                name = name.replace("……", "…");
+            }
+            MenuStyle.heading(g, Component.literal(name), x, y + 2);
             MenuStyle.text(g, Component.translatable("screen.beyonder.menu.company.you", Component.translatable("screen.beyonder.menu.rank." + s.rank())),
                     x, y + 15, MenuStyle.FADED);
         }

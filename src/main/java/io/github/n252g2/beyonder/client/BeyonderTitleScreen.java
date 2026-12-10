@@ -149,7 +149,7 @@ public final class BeyonderTitleScreen extends Screen {
             splash = styled(SPLASHES.get(random.nextInt(SPLASHES.size())), FONT_ITALIC);
             splashText = splash.getString();
         }
-        int x = 30;
+        int x = margin() + 4;
         int y = logoBottom() + 34;
         int w = 150;
         long start = opened + (firstTime ? 1500L : 150L);
@@ -209,7 +209,18 @@ public final class BeyonderTitleScreen extends Screen {
     }
 
     private int logoBottom() {
-        return 26 + Math.round(logoWidth() * 210.0F / 901.0F) + 6;
+        return margin() + Math.round(logoWidth() * 210.0F / 901.0F) + 6;
+    }
+
+    /** The logo's and menu's distance from the left edge: 26, down to 10 on a narrow (4:3) screen. */
+    private int margin() {
+        return Math.round(26 - 16 * narrowness());
+    }
+
+    /** 0 on a 16:9 screen or wider, 1 on a 4:3 one: how much the scene must make room for the menu. */
+    private float narrowness() {
+        float aspect = width / (float) Math.max(1, height);
+        return Mth.clamp((16.0F / 9.0F - aspect) / (16.0F / 9.0F - 4.0F / 3.0F), 0.0F, 1.0F);
     }
 
     @Override
@@ -235,7 +246,10 @@ public final class BeyonderTitleScreen extends Screen {
         float scale = Math.max(width / (float) VIEW_W, height / (float) VIEW_H);
         g.fill(0, 0, width, height, 0xFF06060C);
         g.pose().pushPose();
-        g.pose().translate(width / 2.0F, height / 2.0F, 0.0F);
+        // on a narrower screen the scene's sides are cropped; crop less on the left, so the clock tower
+        // stands clear of the menu
+        float excess = VIEW_W * scale * zoom - width;
+        g.pose().translate(width / 2.0F + excess * 0.3F * narrowness(), height / 2.0F, 0.0F);
         g.pose().scale(scale * zoom, scale * zoom, 1.0F);
         g.pose().translate(-VIEW_W / 2.0F, -VIEW_H / 2.0F, 0.0F);
         additive(false);
@@ -624,7 +638,7 @@ public final class BeyonderTitleScreen extends Screen {
         }
         int lw = logoWidth();
         int lh = Math.round(lw * 210.0F / 901.0F);
-        int lx = 26, ly = 26 + Math.round((1.0F - appear) * 8.0F);
+        int lx = margin(), ly = margin() + Math.round((1.0F - appear) * 8.0F);
         additive(false);
         // the turning clock-sigil behind the name
         Minecraft.getInstance().getTextureManager().getTexture(tex("sigil")).setFilter(true, false);
@@ -701,6 +715,9 @@ public final class BeyonderTitleScreen extends Screen {
     private void footer(GuiGraphics g) {
         String version = ModList.get().getModContainerById(Beyonder.MODID).map(c -> c.getModInfo().getVersion().toString()).orElse("?");
         Component line = Component.translatable("title.beyonder.version", version, SharedConstants.getCurrentVersion().getName());
-        g.drawString(font, line, 4, height - 12, 0x8C8070, false);
+        // under the credits line when both won't fit side by side
+        int credits = font.width(Component.translatable("title.credits"));
+        boolean crowded = 4 + font.width(line) + 10 > width - credits - 4;
+        g.drawString(font, line, 4, height - (crowded ? 22 : 12), 0x8C8070, false);
     }
 }

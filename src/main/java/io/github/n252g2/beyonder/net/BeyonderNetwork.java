@@ -30,6 +30,14 @@ public final class BeyonderNetwork {
                         Social.act(player, payload);
                     }
                 }));
+        registrar.playToClient(StatsSyncPayload.TYPE, StatsSyncPayload.STREAM_CODEC,
+                (payload, context) -> ClientInbox.accept(payload));
+        registrar.playToServer(SwingPayload.TYPE, SwingPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        io.github.n252g2.beyonder.stats.Stamina.swingAtNothing(player);
+                    }
+                }));
         registrar.playToClient(CityInfoPayload.TYPE, CityInfoPayload.STREAM_CODEC,
                 (payload, context) -> ClientInbox.accept(payload));
         registrar.playToClient(SpiritMarkerPayload.TYPE, SpiritMarkerPayload.STREAM_CODEC,

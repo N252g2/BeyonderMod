@@ -23,6 +23,7 @@ public final class ClientInbox {
     private static volatile SocialSnapshotPayload social = SocialSnapshotPayload.empty();
     private static volatile int socialVersion;
     private static volatile CityInfoPayload city;
+    private static volatile StatsSyncPayload stats = StatsSyncPayload.empty();
 
     private ClientInbox() {}
 
@@ -50,10 +51,20 @@ public final class ClientInbox {
         return city;
     }
 
+    public static void accept(StatsSyncPayload payload) {
+        stats = payload;
+    }
+
+    /** This player's trained stats and stamina, as the server last said. */
+    public static StatsSyncPayload stats() {
+        return stats;
+    }
+
     /** Forgets what one server said before joining another. */
     public static void resetWorld() {
         social = SocialSnapshotPayload.empty();
         city = null;
+        stats = StatsSyncPayload.empty();
     }
 
     public static void accept(BeyonderSyncPayload payload) {

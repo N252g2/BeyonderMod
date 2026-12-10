@@ -6,6 +6,7 @@
   "mixins": [
     "InventoryMenuMixin",
     "InventoryMixin",
+    "LivingEntitySwingMixin",
     "PlayerMixin"
   ],
   "client": [

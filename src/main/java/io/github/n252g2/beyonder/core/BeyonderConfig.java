@@ -33,6 +33,31 @@ public final class BeyonderConfig {
     static final ModConfigSpec.DoubleValue ABILITY_COST_SCALE;
     static final ModConfigSpec.DoubleValue ABILITY_COOLDOWN_SCALE;
 
+    // Trained stats
+    static final ModConfigSpec.IntValue STAT_MAX_LEVEL;
+    static final ModConfigSpec.DoubleValue STAT_CURVE;
+    static final ModConfigSpec.DoubleValue STRENGTH_DAMAGE;
+    static final ModConfigSpec.DoubleValue STAMINA_PER_LEVEL;
+    static final ModConfigSpec.DoubleValue FORTITUDE_HEALTH;
+    static final ModConfigSpec.DoubleValue AGILITY_SPRINT;
+    static final ModConfigSpec.DoubleValue TRAIN_STRENGTH;
+    static final ModConfigSpec.DoubleValue TRAIN_STAMINA;
+    static final ModConfigSpec.DoubleValue TRAIN_FORTITUDE;
+    static final ModConfigSpec.DoubleValue TRAIN_AGILITY;
+
+    // Stamina
+    static final ModConfigSpec.DoubleValue STAMINA_FISTS;
+    static final ModConfigSpec.DoubleValue STAMINA_BLADE;
+    static final ModConfigSpec.DoubleValue STAMINA_STAFF;
+    static final ModConfigSpec.DoubleValue STAMINA_HEAVY;
+    static final ModConfigSpec.DoubleValue STAMINA_GUN;
+    static final ModConfigSpec.DoubleValue STAMINA_BOW;
+    static final ModConfigSpec.DoubleValue STAMINA_TOOL;
+    static final ModConfigSpec.IntValue STAMINA_REGEN_DELAY;
+    static final ModConfigSpec.DoubleValue STAMINA_REGEN;
+    static final ModConfigSpec.DoubleValue STAMINA_WINDED_UNTIL;
+    static final ModConfigSpec.DoubleValue STAMINA_WINDED_SPEED;
+
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
 
@@ -80,6 +105,43 @@ public final class BeyonderConfig {
                 .defineInRange("costScale", 1.0, 0.0, 100.0);
         ABILITY_COOLDOWN_SCALE = b.comment("Multiplies the cooldown of every ability.")
                 .defineInRange("cooldownScale", 1.0, 0.0, 100.0);
+        b.pop();
+
+        b.comment("Trained stats: Strength, Stamina, Fortitude and Agility grow by doing them.",
+                "Level L needs curve x L x L experience in all; experience comes from use (rates below).").push("stats");
+        STAT_MAX_LEVEL = b.comment("The highest level each stat can reach.").defineInRange("maxLevel", 50, 1, 1000);
+        STAT_CURVE = b.comment("Experience for level L is curve x L squared (24: level 10 at 2,400, level 50 at 60,000).")
+                .defineInRange("curve", 24.0, 0.01, 1_000_000.0);
+        STRENGTH_DAMAGE = b.comment("Melee damage each Strength level adds.").defineInRange("strengthDamage", 0.2, 0.0, 100.0);
+        STAMINA_PER_LEVEL = b.comment("Maximum stamina each Stamina level adds (the pool starts at 20).")
+                .defineInRange("staminaPerLevel", 0.5, 0.0, 100.0);
+        FORTITUDE_HEALTH = b.comment("Maximum health each Fortitude level adds (2 health is one heart).")
+                .defineInRange("fortitudeHealth", 0.5, 0.0, 100.0);
+        AGILITY_SPRINT = b.comment("Sprinting speed each Agility level adds, as a fraction (0.005 = half a percent). Walking is untouched.")
+                .defineInRange("agilitySprint", 0.005, 0.0, 1.0);
+        TRAIN_STRENGTH = b.comment("Strength experience per point of melee damage dealt (at most 20 damage counts per hit).")
+                .defineInRange("trainStrength", 1.0, 0.0, 1000.0);
+        TRAIN_STAMINA = b.comment("Stamina experience per point of stamina spent.").defineInRange("trainStamina", 3.0, 0.0, 1000.0);
+        TRAIN_FORTITUDE = b.comment("Fortitude experience per point of damage taken (falls count half; at most 20 per hit).")
+                .defineInRange("trainFortitude", 3.0, 0.0, 1000.0);
+        TRAIN_AGILITY = b.comment("Agility experience per block sprinted.").defineInRange("trainAgility", 0.2, 0.0, 1000.0);
+        b.pop();
+
+        b.comment("Stamina: every weapon swing spends some, by the kind of weapon; out of stamina, swings slow down.").push("stamina");
+        STAMINA_FISTS = b.comment("Cost of a swing with bare hands or a non-weapon item.").defineInRange("fists", 1.0, 0.0, 1000.0);
+        STAMINA_BLADE = b.comment("Cost of a swing with a sword or other blade.").defineInRange("blade", 2.0, 0.0, 1000.0);
+        STAMINA_STAFF = b.comment("Cost of a swing with a staff or trident.").defineInRange("staff", 2.5, 0.0, 1000.0);
+        STAMINA_HEAVY = b.comment("Cost of a swing with a heavy weapon (greatsword, axe, mace).").defineInRange("heavy", 4.0, 0.0, 1000.0);
+        STAMINA_GUN = b.comment("Cost of hitting with a gun (firing costs nothing).").defineInRange("gun", 1.5, 0.0, 1000.0);
+        STAMINA_BOW = b.comment("Cost of hitting with a bow or crossbow (shooting costs nothing).").defineInRange("bow", 1.0, 0.0, 1000.0);
+        STAMINA_TOOL = b.comment("Cost of a swing with a pickaxe, shovel or hoe.").defineInRange("tool", 1.5, 0.0, 1000.0);
+        STAMINA_REGEN_DELAY = b.comment("Ticks after the last swing before stamina starts coming back.")
+                .defineInRange("regenDelay", 20, 0, 1200);
+        STAMINA_REGEN = b.comment("Stamina regained per second, as a fraction of the maximum.").defineInRange("regen", 0.25, 0.0, 100.0);
+        STAMINA_WINDED_UNTIL = b.comment("Once out of stamina, swings stay slow until it is back to this fraction of the maximum.")
+                .defineInRange("windedUntil", 0.3, 0.0, 1.0);
+        STAMINA_WINDED_SPEED = b.comment("Attack speed while winded, as a fraction of normal (0.5 = half as fast).")
+                .defineInRange("windedSpeed", 0.5, 0.05, 1.0);
         b.pop();
 
         SPEC = b.build();

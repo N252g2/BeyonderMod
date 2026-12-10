@@ -105,4 +105,80 @@ public final class Balance {
     public static int abilityCooldown(int baseTicks) {
         return Math.max(0, Math.round(baseTicks * (float) get(BeyonderConfig.ABILITY_COOLDOWN_SCALE)));
     }
+
+    // ------------------------------------------------------------------ trained stats and stamina
+
+    public static int statMaxLevel() {
+        return get(BeyonderConfig.STAT_MAX_LEVEL);
+    }
+
+    public static float statCurve() {
+        return (float) get(BeyonderConfig.STAT_CURVE);
+    }
+
+    public static float strengthDamage() {
+        return (float) get(BeyonderConfig.STRENGTH_DAMAGE);
+    }
+
+    public static float staminaPerLevel() {
+        return (float) get(BeyonderConfig.STAMINA_PER_LEVEL);
+    }
+
+    public static float fortitudeHealth() {
+        return (float) get(BeyonderConfig.FORTITUDE_HEALTH);
+    }
+
+    public static float agilitySprint() {
+        return (float) get(BeyonderConfig.AGILITY_SPRINT);
+    }
+
+    public static float trainStrength() {
+        return (float) get(BeyonderConfig.TRAIN_STRENGTH);
+    }
+
+    public static float trainStamina() {
+        return (float) get(BeyonderConfig.TRAIN_STAMINA);
+    }
+
+    public static float trainFortitude() {
+        return (float) get(BeyonderConfig.TRAIN_FORTITUDE);
+    }
+
+    public static float trainAgility() {
+        return (float) get(BeyonderConfig.TRAIN_AGILITY);
+    }
+
+    /** What one swing costs, by the kind of thing swung. */
+    public static float swingCost(io.github.n252g2.beyonder.core.Equipment.Kind kind, boolean tool, boolean weapon) {
+        if (tool) {
+            return (float) get(BeyonderConfig.STAMINA_TOOL);
+        }
+        if (!weapon) {
+            return (float) get(BeyonderConfig.STAMINA_FISTS);
+        }
+        return (float) switch (kind) {
+            case FISTS -> get(BeyonderConfig.STAMINA_FISTS);
+            case BLADE -> get(BeyonderConfig.STAMINA_BLADE);
+            case STAFF -> get(BeyonderConfig.STAMINA_STAFF);
+            case HEAVY -> get(BeyonderConfig.STAMINA_HEAVY);
+            case GUN -> get(BeyonderConfig.STAMINA_GUN);
+            case BOW -> get(BeyonderConfig.STAMINA_BOW);
+        };
+    }
+
+    public static int staminaRegenDelay() {
+        return get(BeyonderConfig.STAMINA_REGEN_DELAY);
+    }
+
+    public static float staminaRegen() {
+        return (float) get(BeyonderConfig.STAMINA_REGEN);
+    }
+
+    public static float windedUntil() {
+        return (float) get(BeyonderConfig.STAMINA_WINDED_UNTIL);
+    }
+
+    public static float windedSpeed() {
+        return (float) get(BeyonderConfig.STAMINA_WINDED_SPEED);
+    }
 }

@@ -139,13 +139,19 @@ public class BeyonderInventoryScreen extends AbstractContainerScreen<InventoryMe
         g.drawString(font, Component.translatable("screen.beyonder.inventory.kit"), RIGHT[0] + 3, -10, GOLD, false);
         g.drawString(font, Component.translatable("screen.beyonder.inventory.arms"), 78, 54, MUTED, false);
         g.drawString(font, Component.translatable("screen.beyonder.inventory.ammo"), 128, 54, MUTED, false);
-        String keys = EquipmentClient.DRAW.getTranslatedKeyMessage().getString() + " draw  "
-                + EquipmentClient.SWAP.getTranslatedKeyMessage().getString() + " swap";
-        g.drawString(font, keys, RIGHT[0] + 2, RIGHT[3] + 4, MUTED, false);
-        String belt = EquipmentClient.BELT[0].getTranslatedKeyMessage().getString() + " "
-                + EquipmentClient.BELT[1].getTranslatedKeyMessage().getString() + " "
-                + EquipmentClient.BELT[2].getTranslatedKeyMessage().getString() + " belt";
-        g.drawString(font, belt, RIGHT[0] + 2, RIGHT[3] + 14, MUTED, false);
+        // the weapon keys under the Kit panel, one to a line, kept inside the screen's right edge
+        String[] lines = {
+            EquipmentClient.DRAW.getTranslatedKeyMessage().getString() + " draw",
+            EquipmentClient.SWAP.getTranslatedKeyMessage().getString() + " swap",
+            EquipmentClient.BELT[0].getTranslatedKeyMessage().getString() + " " + EquipmentClient.BELT[1].getTranslatedKeyMessage().getString()
+                    + " " + EquipmentClient.BELT[2].getTranslatedKeyMessage().getString() + " belt",
+        };
+        int ly = RIGHT[3] + 4;
+        for (String line : lines) {
+            int lx = Math.min(RIGHT[0] + 2, width - leftPos - 3 - font.width(line));
+            g.drawString(font, line, lx, ly, MUTED, false);
+            ly += 10;
+        }
     }
 
     private static void panel(GuiGraphics g, int x0, int y0, int x1, int y1) {

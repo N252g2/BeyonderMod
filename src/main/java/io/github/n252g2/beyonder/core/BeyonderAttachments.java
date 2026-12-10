@@ -34,6 +34,13 @@ public final class BeyonderAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** Trained stats (Strength, Stamina, Fortitude, Agility) and stamina. Survives death. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<io.github.n252g2.beyonder.stats.StatsData>> STATS =
+            TYPES.register("stats", () -> AttachmentType.builder(io.github.n252g2.beyonder.stats.StatsData::new)
+                    .serialize(io.github.n252g2.beyonder.stats.StatsData.CODEC)
+                    .copyOnDeath()
+                    .build());
+
     private BeyonderAttachments() {}
 
     public static void register(IEventBus modBus) {

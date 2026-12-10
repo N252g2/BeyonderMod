@@ -66,31 +66,47 @@ public final class CharacterPage extends MenuPage {
         if (livesUp) {
             MenuStyle.text(g, lives, x + w - font().width(lives), top + 2, livesColour);
         }
-        // Spirituality and loss of control, the bars taking what room is left
+        // Spirituality and loss of control on one line, the bars taking what room is left; on a narrow
+        // page, loss of control (and the trial life, if it didn't fit above) goes on a line of its own
         Component spiritLabel = Component.translatable("screen.beyonder.menu.spirituality");
         Component controlLabel = Component.translatable("screen.beyonder.menu.control");
         String amount = Math.round(me.spirituality()) + " / " + Math.round(me.maxSpirituality());
-        int fixed = font().width(spiritLabel) + 6 + 6 + font().width(amount) + 12 + font().width(controlLabel) + 6
-                + (livesUp ? 0 : 12 + font().width(lives));
-        int bars = Math.max(40, w - fixed);
-        int spiritBar = Math.min(90, bars * 3 / 5), controlBar = Math.min(60, bars - spiritBar);
+        int spiritFixed = font().width(spiritLabel) + 6 + 6 + font().width(amount);
+        int controlFixed = font().width(controlLabel) + 6;
+        int livesFixed = livesUp ? 0 : 12 + font().width(lives);
+        boolean oneLine = w - (spiritFixed + 12 + controlFixed + livesFixed) >= 50 + 30;
+        int spiritBar, controlBar;
+        if (oneLine) {
+            int bars = w - (spiritFixed + 12 + controlFixed + livesFixed);
+            spiritBar = Math.min(90, bars * 3 / 5);
+            controlBar = Math.min(60, bars - spiritBar);
+        } else {
+            spiritBar = Math.max(20, Math.min(90, w - spiritFixed));
+            controlBar = Math.max(20, Math.min(60, w - controlFixed - livesFixed));
+        }
         int rx = x;
         MenuStyle.text(g, spiritLabel, rx, ry, MenuStyle.FADED);
         rx += font().width(spiritLabel) + 6;
         MenuStyle.bar(g, rx, ry + 1, spiritBar, 5, me.maxSpirituality() <= 0 ? 0 : me.spirituality() / me.maxSpirituality(), 0xFF6A8CD8);
         rx += spiritBar + 6;
         MenuStyle.text(g, amount, rx, ry, MenuStyle.PARCHMENT);
-        rx += font().width(amount) + 12;
+        if (oneLine) {
+            rx += font().width(amount) + 12;
+        } else {
+            ry += 11;
+            rx = x;
+        }
         MenuStyle.text(g, controlLabel, rx, ry, MenuStyle.FADED);
         rx += font().width(controlLabel) + 6;
         MenuStyle.bar(g, rx, ry + 1, controlBar, 5, me.lossOfControl() / 100.0F, 0xFFB03838);
         if (!livesUp) {
             MenuStyle.text(g, lives, x + w - font().width(lives), ry, livesColour);
         }
+        int ladderTop = ry + 16;
 
         ladderWidth = ladderWidth(pathway);
-        ladder(g, pathway, cur, me.digestion(), top + 32, mouseX, mouseY);
-        details(g, pathway, cur, me, x + ladderWidth + 10, top + 32, w - ladderWidth - 10);
+        ladder(g, pathway, cur, me.digestion(), ladderTop, mouseX, mouseY);
+        details(g, pathway, cur, me, x + ladderWidth + 10, ladderTop, w - ladderWidth - 10);
     }
 
     static net.minecraft.client.gui.Font font() {
@@ -138,7 +154,16 @@ public final class CharacterPage extends MenuPage {
             }
             Component name = p.sequenceName(s);
             int textColour = mine ? (0xFF000000 | p.color()) : reached ? MenuStyle.PARCHMENT : inGame ? 0xFFB8A888 : 0xFF5A5048;
-            g.drawString(font(), MenuStyle.menu(Component.literal(s + "  ").append(name)), nx + 12, ny - 4, textColour, false);
+            Component label = MenuStyle.menu(Component.literal(s + "  ").append(name));
+            int room = lw - 24;
+            if (font().width(label) > room) { // cut short with an ellipsis rather than run under the details
+                String plain = s + "  " + name.getString();
+                while (plain.length() > 3 && font().width(MenuStyle.menu(Component.literal(plain + "…"))) > room) {
+                    plain = plain.substring(0, plain.length() - 1);
+                }
+                label = MenuStyle.menu(Component.literal(plain.stripTrailing() + "…"));
+            }
+            g.drawString(font(), label, nx + 12, ny - 4, textColour, false);
             if (mine) {
                 MenuStyle.bar(g, nx + 12, ny + 6, lw - 28, 2, digestion / 100.0F, colour);
             }

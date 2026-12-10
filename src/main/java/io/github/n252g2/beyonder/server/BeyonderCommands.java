@@ -28,6 +28,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /beyonder spirituality <players> <amount>       ops
  * /beyonder calm <players>                        ops: clear loss of control
  * /beyonder build <building>                      ops: place a Tingen building facing you
+ * /beyonder stats [player] | set | reset           trained stats (see StatsCommand)
  */
 public final class BeyonderCommands {
     private BeyonderCommands() {}
@@ -37,6 +38,7 @@ public final class BeyonderCommands {
         d.register(Commands.literal("beyonder")
                 .then(BuildCommand.node())
                 .then(CityCommand.node())
+                .then(io.github.n252g2.beyonder.stats.StatsCommand.node())
                 .then(Commands.literal("status")
                         .executes(ctx -> status(ctx.getSource(), ctx.getSource().getPlayerOrException()))
                         .then(Commands.argument("player", EntityArgument.player()).requires(s -> s.hasPermission(2))

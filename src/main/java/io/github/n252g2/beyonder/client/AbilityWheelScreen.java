@@ -116,6 +116,12 @@ public class AbilityWheelScreen extends Screen {
             hovered = Math.floorMod((int) Math.floor((angle + slice / 2) / slice), n);
         }
 
+        // on a short screen the wheel shrinks to stay clear of the hotbar and its bars
+        float scale = Math.min(1.0F, (height - 70) / (2.0F * (RING_OUTER + 2)));
+        g.pose().pushPose();
+        g.pose().translate(cx, cy, 0);
+        g.pose().scale(scale, scale, 1.0F);
+        g.pose().translate(-cx, -cy, 0);
         drawRing(g, cx, cy, n);
 
         // Labels around the ring.
@@ -139,6 +145,7 @@ public class AbilityWheelScreen extends Screen {
             g.drawCenteredString(font, Component.translatable("screen.beyonder.wheel.release", AbilityKeys.NEXT.getTranslatedKeyMessage()),
                     cx, cy + 3, MUTED);
         }
+        g.pose().popPose();
     }
 
     private static void drawWrapped(GuiGraphics g, Font font, String text, int x, int y, int colour) {

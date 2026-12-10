@@ -120,6 +120,7 @@ final class GuiShots {
                     server.getCommands().performPrefixedCommand(src, cmd);
                 }
                 Social.companyCreate(sp, "NW", "The Night Watch");
+                io.github.n252g2.beyonder.stats.StatsTestAccess.forScreenshots(sp);
                 sp.getInventory().setItem(0, new ItemStack(BeyonderItems.LONGSWORD.get()));
                 sp.getInventory().setItem(1, new ItemStack(Items.BREAD, 12));
                 sp.getInventory().setItem(2, new ItemStack(Items.IRON_PICKAXE));

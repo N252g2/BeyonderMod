@@ -469,8 +469,25 @@ public class BrewingScreen extends Screen {
             g.drawCenteredString(font, text, x0 + W / 2, y0 + 58, (alpha << 24) | (color & 0xFFFFFF));
         }
 
-        g.drawCenteredString(font, I18n.get("screen.beyonder.brewing.controls"),
-                x0 + W / 2, y0 + H - 14, 0xFF6E6658);
+        // the controls, kept inside the panel: as many lines as the width needs
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        String line = "";
+        for (String part : I18n.get("screen.beyonder.brewing.controls").split("·")) {
+            String bit = part.trim();
+            String joined = line.isEmpty() ? bit : line + "   ·   " + bit;
+            if (!line.isEmpty() && font.width(joined) > W - 16) {
+                lines.add(line);
+                line = bit;
+            } else {
+                line = joined;
+            }
+        }
+        lines.add(line);
+        int ly = y0 + H - 4 - lines.size() * 10;
+        for (String l : lines) {
+            g.drawCenteredString(font, l, x0 + W / 2, ly, 0xFF6E6658);
+            ly += 10;
+        }
     }
 
     private String phaseText() {
