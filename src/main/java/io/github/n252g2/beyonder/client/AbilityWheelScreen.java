@@ -109,7 +109,7 @@ public class AbilityWheelScreen extends Screen {
             if (list.size() > PER_PAGE) { // a big pathway: pages of its own
                 flush(current, currentPathways);
                 for (int i = 0; i < list.size(); i += PER_PAGE) {
-                    pages.add(new Page(List.copyOf(list.subList(i, Math.min(list.size(), i + PER_PAGE)))), List.of(g.getKey())));
+                    pages.add(new Page(List.copyOf(list.subList(i, Math.min(list.size(), i + PER_PAGE))), List.of(g.getKey())));
                 }
                 continue;
             }
