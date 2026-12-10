@@ -242,7 +242,7 @@ final class AnimShots {
             STEPS.add(new Step(20, () -> {
                 for (int i = 0; i < CAST.size(); i++) {
                     RemotePlayer d = CAST.get(i);
-                    BodyMotion.drive(d, null);
+                    BodyMotion.drive(d, m -> m.onGround = true);
                     d.setYHeadRot(0.0F);
                     d.setXRot(0.0F);
                     d.setItemSlot(EquipmentSlot.MAINHAND, weapon.copy());
@@ -321,11 +321,16 @@ final class AnimShots {
                 face(facing);
                 props.run();
                 int[] clock = {0};
+                // the stand-ins are on the stage (a client-side body never hears that it's on the ground)
                 for (RemotePlayer d : CAST) {
-                    BodyMotion.drive(d, m -> what.accept(m, clock[0]));
+                    BodyMotion.drive(d, m -> {
+                        m.onGround = true;
+                        what.accept(m, clock[0]);
+                    });
                 }
                 // one clock for the cast: it moves on once a tick (the first stand-in's turn)
                 BodyMotion.drive(CAST.get(0), m -> {
+                    m.onGround = true;
                     what.accept(m, clock[0]);
                     clock[0]++;
                 });

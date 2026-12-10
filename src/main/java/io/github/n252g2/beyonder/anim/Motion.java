@@ -103,7 +103,7 @@ public final class Motion {
     private boolean started;
     private double lx, ly, lz;
     private float lastYaw, vy, lastVy;
-    private int airTicks, idleTicks, nextFidget, fidgetAge, landAge = 99, lastMainId, equipAge = 99, lastHurt;
+    private int hover, airTicks, idleTicks, nextFidget, fidgetAge, landAge = 99, lastMainId, equipAge = 99, lastHurt;
     private float landAmount;
 
     public Motion(long seed) {
@@ -175,16 +175,20 @@ public final class Motion {
         float turnNow = wrap(bodyYaw - lastYaw);
         lastYaw = bodyYaw;
 
+        // off the ground but not moving up or down for a few ticks: standing on something after all
+        // (a client that hasn't heard, a hovering creative flyer)
+        hover = !onGround && !inWater && !climbing && Math.abs(dy) < 0.002 ? hover + 1 : 0;
+        boolean grounded = onGround || hover >= 3;
         boolean riding = vehicle != ON_FOOT;
         boolean swim = swimming && !crawling;
-        boolean climb = climbing && !onGround && !riding;
-        boolean treading = inWater && !onGround && !swimming && !crawling && !climb && !riding && water > 0.45F;
-        boolean wading = inWater && onGround && !swimming && !riding;
-        boolean airborne = !onGround && !inWater && !climb && !riding && !flying && !swimming && !sleeping;
+        boolean climb = climbing && !grounded && !riding;
+        boolean treading = inWater && !grounded && !swimming && !crawling && !climb && !riding && water > 0.45F;
+        boolean wading = inWater && grounded && !swimming && !riding;
+        boolean airborne = !grounded && !inWater && !climb && !riding && !flying && !swimming && !sleeping;
 
         // ---------------------------------------------------------------- the stride
-        s.speed = ease(s.speed, onGround || wading ? flat : 0.0F, 0.45F);
-        float walkTarget = (onGround || wading) && !riding && !sleeping ? clamp(s.speed / 0.11F) : 0.0F;
+        s.speed = ease(s.speed, grounded || wading ? flat : 0.0F, 0.45F);
+        float walkTarget = (grounded || wading) && !riding && !sleeping ? clamp(s.speed / 0.11F) : 0.0F;
         s.walk = ease(s.walk, walkTarget, walkTarget > s.walk ? 0.35F : 0.25F);
         float runTarget = sprinting ? 1.0F : clamp((s.speed - 0.24F) / 0.06F);
         s.run = ease(s.run, sneaking ? 0.0F : runTarget, 0.2F);
@@ -221,7 +225,7 @@ public final class Motion {
 
         // turning on the spot shuffles the feet
         s.turn = ease(s.turn, clamp(turnNow, -25.0F, 25.0F), 0.4F);
-        if (Math.abs(turnNow) > 1.5F && s.walk < 0.3F && onGround) {
+        if (Math.abs(turnNow) > 1.5F && s.walk < 0.3F && grounded) {
             s.turnPhase += Math.min(Math.abs(turnNow), 25.0F) * 0.035F;
         } else if (Math.abs(s.turn) < 1.0F) {
             float rest = Math.round(s.turnPhase / (float) Math.PI) * (float) Math.PI;
@@ -237,7 +241,7 @@ public final class Motion {
             }
             airTicks++;
         } else {
-            if (airTicks > 4 && (onGround || wading)) {
+            if (airTicks > 4 && (grounded || wading)) {
                 landAge = 0;
                 landAmount = clamp(-lastVy / 0.75F) * 0.8F + 0.2F;
             }
@@ -310,7 +314,7 @@ public final class Motion {
         s.drawn = drawn;
 
         // ---------------------------------------------------------------- standing about
-        boolean still = onGround && flat < 0.01F && Math.abs(turnNow) < 2.0F && !riding && !inWater && !sleeping
+        boolean still = grounded && flat < 0.01F && Math.abs(turnNow) < 2.0F && !riding && !inWater && !sleeping
                 && use == NO_USE && hurtTime == 0 && !sneaking;
         idleTicks = still ? idleTicks + 1 : 0;
         s.idle = ease(s.idle, still ? 1.0F : 0.0F, 0.1F);
