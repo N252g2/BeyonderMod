@@ -20,6 +20,8 @@ src/main/java/io/github/n252g2/beyonder/
     Beyonders              Spirituality, Spirit Vision, potions, loss of control, the per-second tick
     Acting, Act            digestion by acting out your Sequence
     Ability, Abilities     active powers: the base class, the registry and the rules for using one
+    AbilityKind            attack, defence, healing or utility, by power id (the first three go on the bar)
+    AbilityBar, ...Data    the ability bar's nine slots (keys 1 to 9): rules, filling, syncing
     PathwayPowers          a pathway's hooks: every second, on reaching a Sequence, its traits, its regen
     Traits                 attribute bonuses a pathway gives (kept in place once a second)
     Timed                  short-lived marks on entities (a flag, a link to another entity, charges) for powers
@@ -86,6 +88,7 @@ shared code must let a pathway react (a potion brewed at the bench), it offers a
 | Character (name, background, look) | `CharacterData` attachment | yes, kept on death | `CharacterSyncPayload` |
 | Character names taken | `CharacterNames` (world saved data) | yes | no |
 | Equipment slots, drawn or not | `EquipmentData` attachment | yes; emptied on death unless keepInventory | `EquipStatePayload` |
+| Ability bar (nine power ids) and the powers already offered to it | `AbilityBarData` attachment | yes, kept on death | `AbilityBarPayload` to the player |
 | Stat experience, stamina, winded | `StatsData` attachment (bonuses as attribute modifiers saved with the player) | yes, kept on death | `StatsSyncPayload` to the player |
 | Acting staleness, cooldowns, pending potion outcomes | in memory, per player | no | no |
 | The city build in progress | `CityBuilder` (world saved data) | yes | no |
@@ -152,7 +155,9 @@ Every number above can be tuned in `serverconfig/beyonder-server.toml` without a
 2. `perform(player, data)`: check what it needs (a target, a flame), `spend(player)` once it will go
    off, do it, and `Acting.perform(player, SOME_ACT)` if it is part of the role. Return true if it went off.
 3. Register it in the pathway class, where its position decides its place on the wheel.
-4. Lang: `ability.beyonder.<id>`. A new casting pose needs a `PlayerAnim.CAST_*` value and a pose in `client/PlayerAnimator`.
+4. Give it a kind in `AbilityKind` (attack, defence or healing put it on the ability bar; unlisted means
+   utility, on the wheel). Players who have it get it in their first empty bar slot.
+5. Lang: `ability.beyonder.<id>`. A new casting pose needs a `PlayerAnim.CAST_*` value and a pose in `client/PlayerAnimator`.
 
 ### Add an act (a way to digest)
 

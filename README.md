@@ -32,7 +32,14 @@ stays for good, even as a human. Trial lives come back only when an admin sends 
 - Magician: Air Bullet, Flame Jump; a paper figurine takes heavy blows for you.
 - The other 21 pathways: a power at Sequence 9 and another at Sequence 8 each (Door Opening and Flash
   Trick, Pilfer and Silver Tongue, Ground Smash, Jurisdiction, Tame Beast, Bloodlust and the rest).
-- Ability wheel: hold **G**, point, release; **R** uses the chosen ability.
+- **Ability bar** (survival and adventure): there is no item hotbar. The number keys **1 to 9** fire the
+  attack, defence and healing powers in the bar's nine slots, arranged by dragging on the Tab menu's
+  *Powers* page; a new power drops into the first empty slot. What's in your hand comes from the
+  **pouch** (the old hotbar row in the inventory) with the **mouse wheel**, shown in the hands panel left
+  of the bar. Creative keeps the normal hotbar for building.
+- **Ability wheel** for utility powers (moving, sensing, divining, stealing...): hold **G**, point,
+  release (or press 1 to 8); **R** uses the chosen one. More than eight are spread over pages grouped by
+  pathway: scroll or press the arrow keys to turn them.
 
 **Potions are brewed.** Formulas come from monsters that fit each pathway and from old places (strongholds,
 temples, fortresses, bastions, trial vaults); ingredients from the wild, from monsters and from archaeology.
