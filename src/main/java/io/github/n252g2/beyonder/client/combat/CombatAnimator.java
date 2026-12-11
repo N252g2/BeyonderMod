@@ -159,12 +159,6 @@ public final class CombatAnimator {
         return p >= 0.0F && p < 1.0F ? p : -1.0F;
     }
 
-    /** Whether this body's guard is up. */
-    public static boolean guarding(Entity e) {
-        Guard g = GUARDS.get(e.getId());
-        return g != null && g.up;
-    }
-
     private static float weight(Guard g, float now) {
         float t = Mth.clamp((now - g.changedAt) / RAISE, 0.0F, 1.0F);
         return smooth(g.up ? t : 1.0F - t);
