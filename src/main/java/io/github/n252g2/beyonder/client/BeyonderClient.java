@@ -80,6 +80,7 @@ public class BeyonderClient {
         NeoForge.EVENT_BUS.addListener(EquipmentClient::onRenderHand);
         NeoForge.EVENT_BUS.addListener(PlayerAnimator::onClientTick);
         NeoForge.EVENT_BUS.addListener(BodyMotion::onClientTick);
+        NeoForge.EVENT_BUS.addListener(Faces::onChat);
         NeoForge.EVENT_BUS.addListener(BodyMotion::onRenderFrame);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, RenderLivingEvent.Pre.class, BodyMotion::onRenderLiving);
         NeoForge.EVENT_BUS.addListener(CombatClient::onClientTickPre);

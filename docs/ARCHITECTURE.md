@@ -38,6 +38,7 @@ src/main/java/io/github/n252g2/beyonder/
     BodyAnimator           Motion + Bearing -> Pose, for every state a player can be in
     Fidget                 idle gestures, keyframed by where the hands reach on the body
     Pose, Rig              the pose (limbs, root sway, first-person hand sway) and placing the model's parts for it
+    Face, FacePainter      the face from tick to tick (blinks, gaze, talking, expressions) and painting it on a skin
   combat/                melee combat (Better Combat style), common to both sides
     Moveset, Movesets      each weapon kind's combo (hitbox, arc, timing, damage), reach, guard; who fights how
     Clip                   the names of the swing animations (the poses are client/combat/CombatClips)
@@ -265,7 +266,12 @@ into their `Motion` every tick and works out the frame's pose before they're dra
 lays it under the weapon layers, and `mixin/PlayerRendererMixin` applies the root sway and lean.
 `tools/anim/AnimHarness.java` runs the same code on scripted scenarios (walk, sprint, jump, swim, climb,
 ride, weapons...) for every bearing and `tools/anim/render.py` draws them as GIFs and sheets, without
-starting the game (see the file's header for the two commands). A new bearing is a `Bearing` constant,
+starting the game (see the file's header for the two commands). Faces: `anim/Face` works out a small code each tick (eyes, gaze, brows,
+mouth, flush, glow) from the body's state and what `client/Faces` tells it (fight, cast, Spirit Vision,
+water, health, chat, voice levels from `voice/BeyonderVoicePlugin`, which Simple Voice Chat loads by its
+annotation); `CharacterSkins` keeps each built skin with a map of which part drew each pixel and paints
+the code's face on a copy (`anim/FacePainter`), caching the variants. `tools/anim/faces.py` draws every
+face on sample characters without the game. A new bearing is a `Bearing` constant,
 a `Slot.BEARING` option in `core/Appearance` (options are stored by index: add at the end) and its lang
 lines (`appearance.beyonder.bearing.N`, `screen.beyonder.bearing.hint.N`). The Animation check (below)
 photographs them in the game.

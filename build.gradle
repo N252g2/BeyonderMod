@@ -26,7 +26,11 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Add here additional repositories if required by some of the dependencies below.
+    // Simple Voice Chat's API, to move characters' mouths as they talk (compile only; the pack ships the mod)
+    maven {
+        url = 'https://maven.maxhenkel.de/repository/public'
+        content { includeGroup 'de.maxhenkel.voicechat' }
+    }
 }
 
 base {
@@ -146,6 +150,8 @@ configurations {
 }
 
 dependencies {
+    compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.5.0'
+
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"

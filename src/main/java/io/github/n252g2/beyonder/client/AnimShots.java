@@ -2,6 +2,7 @@ package io.github.n252g2.beyonder.client;
 
 import com.mojang.authlib.GameProfile;
 import io.github.n252g2.beyonder.anim.Bearing;
+import io.github.n252g2.beyonder.anim.Face;
 import io.github.n252g2.beyonder.anim.Motion;
 import io.github.n252g2.beyonder.client.combat.CombatAnimator;
 import io.github.n252g2.beyonder.combat.Clip;
@@ -277,6 +278,33 @@ final class AnimShots {
                 dress(CAST.get(i), i, ItemStack.EMPTY, false);
             }
         }, new int[] {}, "settle"));
+
+        // faces, close: the cast square on, each face held a moment
+        String[] names = {"plain", "blink", "look_right", "smile", "talk", "fight", "pain", "surprise", "yawn", "spirit_vision"};
+        int[] codes = {0, Face.code(Face.CLOSED, Face.AHEAD, 0, 0, false, false), Face.code(Face.OPEN, Face.RIGHT, 0, 0, false, false),
+                Face.code(Face.HAPPY, Face.AHEAD, Face.BROWS_RAISED, Face.SMILE, false, false),
+                Face.code(Face.OPEN, Face.AHEAD, 0, Face.MOUTH_OPEN, false, false),
+                Face.code(Face.ANGRY, Face.AHEAD, Face.BROWS_ANGRY, Face.TEETH, false, false),
+                Face.code(Face.SQUEEZE, Face.AHEAD, Face.BROWS_SAD, Face.TEETH, false, false),
+                Face.code(Face.WIDE, Face.AHEAD, Face.BROWS_RAISED, Face.MOUTH_WIDE, false, false),
+                Face.code(Face.CLOSED, Face.AHEAD, Face.BROWS_RAISED, Face.MOUTH_WIDE, false, false),
+                Face.code(Face.OPEN, Face.AHEAD, 0, 0, false, true)};
+        STEPS.add(new Step(12, () -> {
+            face(0.0F);
+            CAST.forEach(d -> BodyMotion.drive(d, m -> m.onGround = true));
+            Vec3 eye = stage.add(0, 1.62, 8.0);
+            server.execute(() -> {
+                ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+                if (sp != null) {
+                    sp.teleportTo(sp.serverLevel(), eye.x, eye.y - sp.getEyeHeight(), eye.z, 180.0F, 0.0F);
+                }
+            });
+        }, new int[] {}, "settle"));
+        for (int k = 0; k < names.length; k++) {
+            int code = codes[k];
+            STEPS.add(new Step(6, () -> CAST.forEach(d -> Faces.force(d, code)), new int[] {4}, "face_" + names[k]));
+        }
+        STEPS.add(new Step(4, () -> CAST.forEach(d -> Faces.force(d, null)), new int[] {}, "settle"));
 
         // the creator's live preview (shown as if this character weren't made yet), standing, walking and running
         CharacterSyncPayload[] real = new CharacterSyncPayload[1];

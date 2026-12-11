@@ -1018,6 +1018,8 @@
   "beyonder.configuration.lossOfControlDistortion": "Loss-of-control distortion",
   "beyonder.configuration.playerAnimations": "Player animations",
   "beyonder.configuration.playerAnimations.tooltip": "Beyonder's own animations for players: walking, running, swimming, climbing and the rest, breathing and idle fidgets, all in each character's bearing. Turn off for vanilla's.",
+  "beyonder.configuration.facialExpressions": "Facial expressions",
+  "beyonder.configuration.facialExpressions.tooltip": "Characters' faces move: blinking, glancing about and at whoever is near, mouths moving with chat and voice chat, and expressions for what they're doing (wincing, gritting teeth in a fight, yawning, chewing, sleeping).",
   "message.beyonder.madness.0": "...it's in the walls...",
   "message.beyonder.madness.1": "...let it out...",
   "message.beyonder.madness.2": "...your skin is too small...",

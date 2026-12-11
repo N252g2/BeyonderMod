@@ -110,6 +110,17 @@ heavy with his free fist up, the Scholar keeps a tight, high, wary guard; stance
 first-person swings all change with it. The animations are original code (the FA Player Extension
 resource pack was a reference for feel only). *Mods > Beyonder > Config* has a switch back to vanilla's.
 
+**Faces.** Characters' faces move, redrawn pixel by pixel on their own skins: they blink (now and then
+twice), glance about, look with their eyes at whoever comes near and lead a turn with them, and their
+mouths move as they chat and, with Simple Voice Chat, as they talk, wider when they're loud. Faces follow
+what the body does: a wince and gritted teeth when hit, a scream on a long fall, a squint on a hard
+landing, chewing, eyes shut to drink, a yawn in a stretch, panting and flushed cheeks after a long sprint,
+holding a breath under water, worried brows when badly hurt, a fight face (the Gentleman stays composed,
+the Dockhand roars, the Scholar looks out of his depth), eyes that light up while casting or with Spirit
+Vision, and sleep. Each bearing has its own resting look (a half smirk, a smile, lips pressed, tired eyes)
+and fidgets have theirs. Monsters stare and bare their teeth. The idea came from VividMotion; nothing of
+it is used. Switch: *Facial expressions* in the client config.
+
 **The Tab menu.** Tab opens Beyonder's menu in place of the player list: your **character** (the pathway's
 ten Sequences as a skill tree, with digestion, each Sequence's powers, how to act out your own, and the
 corruption track), your **stats** (each one's level, progress, bonus and how to train it), the **map** (Tingen's inked city plan with its streets, rivers, districts and landmarks

@@ -2,6 +2,7 @@ package io.github.n252g2.beyonder.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import io.github.n252g2.beyonder.Beyonder;
+import io.github.n252g2.beyonder.anim.FacePainter;
 import io.github.n252g2.beyonder.core.Appearance;
 import io.github.n252g2.beyonder.core.Appearance.Slot;
 import io.github.n252g2.beyonder.net.BeyonderSyncPayload;
@@ -10,6 +11,7 @@ import io.github.n252g2.beyonder.net.ClientInbox;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -45,7 +47,14 @@ public final class CharacterSkins {
             SILK, new int[] {52, 44, 60});
 
     private static final Map<String, int[]> PARTS = new HashMap<>();      // part name -> 64*64 (mat << 8 | shade), -1 = empty
-    private static final Map<String, ResourceLocation> TEXTURES = new HashMap<>();
+
+    /** A built skin: its pixels (0xAARRGGBB), what drew each (FacePainter's layers), its face colours and its texture. */
+    private record Built(int[] argb, int[] layer, FacePainter.Colors colors, ResourceLocation texture) {}
+
+    private static final Map<String, Built> BUILT = new HashMap<>();
+    /** The same skins with another face painted on (anim.Face codes), the least recently drawn let go first. */
+    private static final LinkedHashMap<String, ResourceLocation> FACES = new LinkedHashMap<>(64, 0.75F, true);
+    private static final int MAX_FACES = 384;
     private static int[] preview;                                         // the creator's live choices for the local player
 
     private CharacterSkins() {}
@@ -71,7 +80,7 @@ public final class CharacterSkins {
             return null;
         }
         BeyonderSyncPayload b = ClientInbox.get(player.getId());
-        ResourceLocation texture = texture(appearance, b != null && b.corrupted());
+        ResourceLocation texture = texture(appearance, b != null && b.corrupted(), Faces.code(player));
         if (texture == null) {
             return null;
         }
@@ -82,28 +91,72 @@ public final class CharacterSkins {
     /** Forget built textures and parts (after a resource reload). */
     public static void reset() {
         Minecraft mc = Minecraft.getInstance();
-        for (ResourceLocation id : TEXTURES.values()) {
+        for (Built b : BUILT.values()) {
+            mc.getTextureManager().release(b.texture());
+        }
+        for (ResourceLocation id : FACES.values()) {
             mc.getTextureManager().release(id);
         }
-        TEXTURES.clear();
+        BUILT.clear();
+        FACES.clear();
         PARTS.clear();
     }
 
-    private static ResourceLocation texture(int[] appearance, boolean corrupted) {
+    private static ResourceLocation texture(int[] appearance, boolean corrupted, int face) {
         int[] a = Appearance.sanitize(appearance);
         String key = Appearance.key(a) + (corrupted ? ":corrupted" : "");
-        ResourceLocation cached = TEXTURES.get(key);
-        if (cached != null) {
-            return cached;
+        Built built = BUILT.get(key);
+        if (built == null) {
+            built = compose(a, corrupted, key);
+            if (built == null) {
+                return null;
+            }
+            BUILT.put(key, built);
         }
-        NativeImage image = compose(a, corrupted);
-        if (image == null) {
-            return null;
+        if (face == 0) {
+            return built.texture();
         }
-        ResourceLocation id = Beyonder.id("dynamic/character/" + Integer.toHexString(key.hashCode()));
-        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));
-        TEXTURES.put(key, id);
+        String faceKey = key + "#" + face;
+        ResourceLocation id = FACES.get(faceKey);
+        if (id != null) {
+            return id;
+        }
+        int[] argb = built.argb().clone();
+        FacePainter.paint(argb, built.layer(), built.colors(), face);
+        id = Beyonder.id("dynamic/character/" + Integer.toHexString(key.hashCode()) + "_" + Integer.toHexString(face));
+        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image(argb)));
+        FACES.put(faceKey, id);
+        if (FACES.size() > MAX_FACES) {
+            var eldest = FACES.entrySet().iterator();
+            Map.Entry<String, ResourceLocation> e = eldest.next();
+            Minecraft.getInstance().getTextureManager().release(e.getValue());
+            eldest.remove();
+        }
         return id;
+    }
+
+    private static NativeImage image(int[] argb) {
+        NativeImage image = new NativeImage(64, 64, true);
+        for (int i = 0; i < argb.length; i++) {
+            int c = argb[i];
+            // NativeImage stores ABGR
+            image.setPixelRGBA(i % 64, i / 64, (c & 0xFF000000) | (c & 0xFF) << 16 | (c & 0xFF00) | (c >> 16) & 0xFF);
+        }
+        return image;
+    }
+
+    /** Which FacePainter layer a part draws on. */
+    private static int kind(String part) {
+        if (part.startsWith("face_")) {
+            return FacePainter.EYES;
+        }
+        if (part.startsWith("brows_")) {
+            return FacePainter.BROWS;
+        }
+        if (part.startsWith("facial_")) {
+            return FacePainter.FACIAL;
+        }
+        return part.startsWith("hair_") ? FacePainter.HAIR : FacePainter.BASE;
     }
 
     /**
@@ -111,7 +164,7 @@ public final class CharacterSkins {
      * cracked with dark veins, black where the whites of the eyes were, eyes burning red, and hair and
      * clothes gone dark and filthy.
      */
-    private static NativeImage compose(int[] a, boolean corrupted) {
+    private static Built compose(int[] a, boolean corrupted, String key) {
         boolean slim = Appearance.slim(a);
         List<String> parts = new ArrayList<>();
         parts.add(slim ? "base_slim" : "base_wide");
@@ -133,13 +186,15 @@ public final class CharacterSkins {
             pal.put(IRIS, ramp(new int[] {236, 44, 40}, 20.0));
             pal.put(LIP, ramp(new int[] {70, 22, 34}, 340.0));
         }
-        NativeImage image = new NativeImage(64, 64, true);
-        image.fillRect(0, 0, 64, 64, 0);
+        int[] argb = new int[64 * 64];
+        int[] layer = new int[64 * 64];
+        java.util.Arrays.fill(layer, -1);
         for (String name : parts) {
             int[] part = part(name);
             if (part == null) {
                 continue;
             }
+            int kind = kind(name);
             for (int i = 0; i < part.length; i++) {
                 int v = part[i];
                 if (v < 0) {
@@ -158,11 +213,21 @@ public final class CharacterSkins {
                         c = new int[] {c[0] * 55 / 100, c[1] / 2, c[2] * 55 / 100}; // hair and clothes gone dark and filthy
                     }
                 }
-                // NativeImage stores ABGR
-                image.setPixelRGBA(i % 64, i / 64, 0xFF000000 | (c[2] << 16) | (c[1] << 8) | c[0]);
+                argb[i] = 0xFF000000 | (c[0] << 16) | (c[1] << 8) | c[2];
+                layer[i] = kind << 16 | v;
             }
         }
-        return image;
+        int[][] skin = pal.get(SKIN), lip = pal.get(LIP), iris = pal.get(IRIS);
+        FacePainter.Colors colors = new FacePainter.Colors(rgb(skin[3]), rgb(skin[4]), rgb(skin[2]), rgb(pal.get(LASH)[1]),
+                rgb(pal.get(WHITE)[4]), rgb(lip[3]), rgb(lip[1]), corrupted ? 0xFF1A0608 : 0xFF3A161E,
+                corrupted ? 0xFFC4B878 : 0xFFE8E2D2, 0xFFD65C5C, FacePainter.mix(rgb(iris[5]), 0xFFFFF4D8, 0.35F));
+        ResourceLocation id = Beyonder.id("dynamic/character/" + Integer.toHexString(key.hashCode()));
+        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image(argb)));
+        return new Built(argb, layer, colors, id);
+    }
+
+    private static int rgb(int[] c) {
+        return 0xFF000000 | c[0] << 16 | c[1] << 8 | c[2];
     }
 
     /** Dark veins across a monster's skin: thin wandering lines, the same on every monster. */

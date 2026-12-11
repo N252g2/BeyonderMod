@@ -116,8 +116,10 @@ public final class BodyMotion {
                 driver.accept(m);
             }
             m.tick(bearing(player));
+            Faces.tick(mc, player, m);
         }
         MOTIONS.keySet().removeIf(id -> mc.level.getEntity(id) == null);
+        Faces.forget(id -> !MOTIONS.containsKey(id));
         DRIVERS.keySet().removeIf(id -> !MOTIONS.containsKey(id));
         FRAMES.keySet().removeIf(id -> !MOTIONS.containsKey(id));
         STATES.keySet().removeIf(id -> !MOTIONS.containsKey(id));

@@ -149,6 +149,22 @@ public final class CombatAnimator {
         TURNS.clear();
     }
 
+    /** How far through a swing this body is (0-1), or -1 when it isn't swinging (for its face). */
+    public static float swingProgress(Entity e) {
+        Attack a = ATTACKS.get(e.getId());
+        if (a == null) {
+            return -1.0F;
+        }
+        float p = a.progress(e.tickCount);
+        return p >= 0.0F && p < 1.0F ? p : -1.0F;
+    }
+
+    /** Whether this body's guard is up. */
+    public static boolean guarding(Entity e) {
+        Guard g = GUARDS.get(e.getId());
+        return g != null && g.up;
+    }
+
     private static float weight(Guard g, float now) {
         float t = Mth.clamp((now - g.changedAt) / RAISE, 0.0F, 1.0F);
         return smooth(g.up ? t : 1.0F - t);

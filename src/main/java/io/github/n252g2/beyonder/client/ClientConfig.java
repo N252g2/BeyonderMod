@@ -74,6 +74,10 @@ public final class ClientConfig {
             .comment("Beyonder's own animations for players' bodies: walking, running, swimming, climbing and the rest, and idle life (breathing, fidgets) in each character's bearing. Turn off for vanilla's.")
             .define("playerAnimations", true);
 
+    public static final ModConfigSpec.BooleanValue FACIAL_EXPRESSIONS = BUILDER
+            .comment("Characters' faces move: blinking, glancing about and at whoever is near, mouths moving with chat and voice chat, and expressions for what they're doing (wincing, gritting teeth in a fight, yawning, chewing, sleeping).")
+            .define("facialExpressions", true);
+
     static {
         BUILDER.pop();
     }
