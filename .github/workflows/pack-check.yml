@@ -58,7 +58,7 @@ jobs:
           pkill -f "net.neoforged" || true; sleep 3
           grep -nE -A12 "Crash Report|Mixin apply failed|ModLoadingException|Exception|mandatory dependencies|blocks.png-atlas" client.log | grep -v "Narrator\|flite\|OpenAL\|SoundEngine" | head -60
           echo "--- LOD and adapter mods ---"
-          grep -niE "voxy|roxy|seedgen|lod.server|lodserver|forgified" client.log | head -60 || true
+          grep -niE "voxy|roxy|seedgen|lod.server|lodserver|forgified|voicechat.*plugin|plugin.*beyonder" client.log | head -60 || true
           test $ok = 1 && ! grep -qE "Crash Report|Mixin apply failed|ModLoadingException" client.log
 
   server:
