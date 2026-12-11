@@ -282,8 +282,8 @@ public final class CombatAnimator {
                 right = aim;
             }
         }
-        float[] r = Blade.turnBetween(Blade.REST, right), l = Blade.turnBetween(Blade.REST, left);
-        TURNS.put(id, new float[] {r[0], r[1], r[2], r[3], l[0], l[1], l[2], l[3]});
+        float[] qr = Blade.turnBetween(Blade.REST, right), ql = Blade.turnBetween(Blade.REST, left);
+        TURNS.put(id, new float[] {qr[0], qr[1], qr[2], qr[3], ql[0], ql[1], ql[2], ql[3]});
     }
 
     /** Which way the striking arm points for a moment of a clip (13 channels), in the model. */
