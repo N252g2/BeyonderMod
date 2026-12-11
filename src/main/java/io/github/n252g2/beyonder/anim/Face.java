@@ -4,10 +4,10 @@ import java.util.Random;
 
 /**
  * A character's face from moment to moment: blinking, the eyes glancing about and towards whoever is
- * near, the mouth moving with chat and voice, and the expressions of what the body is doing (wincing
- * when hit, gritting the teeth in a fight, a yawn in a stretch, chewing, sleep) and of who they are
- * (a gentleman's half smirk, a lady's smile, a scholar's tired eyes). Worked out once a tick into a
- * small code that {@link FacePainter} turns into pixels on the skin.
+ * near, the eyes and brows of what the body is doing (a squeeze when hit, a glare in a fight, shut eyes
+ * in a stretch or to drink, sleep) and of who they are (a lady's or a scholar's heavy lids). The mouth
+ * moves only to talk, with chat and voice; otherwise it stays shut. Worked out once a tick into a small
+ * code that {@link FacePainter} turns into pixels on the skin.
  *
  * <p>Plain Java, like the rest of this package, so tools/anim can show it outside the game.</p>
  */
@@ -20,7 +20,7 @@ public final class Face {
     public static final int AHEAD = 0, RIGHT = 1, LEFT = 2;
     /** Brows. */
     public static final int BROWS_NEUTRAL = 0, BROWS_RAISED = 1, BROWS_ANGRY = 2, BROWS_SAD = 3;
-    /** Mouth. */
+    /** Mouth. Only talking moves it (SHUT, MOUTH_OPEN, MOUTH_WIDE); the other shapes stay paintable. */
     public static final int SHUT = 0, SMILE = 1, SMIRK = 2, MOUTH_OPEN = 3, MOUTH_WIDE = 4, TEETH = 5, TIGHT = 6;
 
     /** 0 is the plain face (eyes open and ahead, brows at rest, mouth shut). */
@@ -99,36 +99,23 @@ public final class Face {
             mood = restMood(b);
             moodUntil = ticks + 80 + random.nextInt(160);
         }
-        switch (mood) {
-            case 1 -> mouth = SMILE;
-            case 2 -> mouth = SMIRK;
-            case 3 -> mouth = TIGHT;
-            case 4 -> eyes = HALF;
-            case 5 -> {
-                eyes = HALF;
-                mouth = TIGHT;
-            }
-            default -> {}
+        if (mood == 1) {
+            eyes = HALF;
         }
         if (corrupted) {
             eyes = WIDE;
             brows = BROWS_ANGRY;
-            mouth = (ticks / 50) % 3 == 0 ? SHUT : TEETH;
         }
         if (health < 0.3F && !corrupted) {
             eyes = SAD;
             brows = BROWS_SAD;
-            mouth = TIGHT;
         }
 
         // ---------------------------------------------------------------- breathing hard after a long run
         sprinting = s.run > 0.6F ? sprinting + 1 : Math.max(0, sprinting - 2);
         flushed = sprinting > 160 || winded ? Math.min(flushed + 1, 200) : Math.max(0, flushed - 1);
-        if (winded || sprinting > 60) {
-            mouth = (ticks / 4) % 2 == 0 ? MOUTH_OPEN : (winded ? MOUTH_WIDE : SHUT);
-            if (winded) {
-                eyes = HALF;
-            }
+        if (winded) {
+            eyes = HALF;
         }
 
         // ---------------------------------------------------------------- a fidget's own face
@@ -138,48 +125,39 @@ public final class Face {
                 if (f[0] >= 0) eyes = f[0];
                 if (f[1] >= 0) gaze = f[1];
                 if (f[2] >= 0) brows = f[2];
-                if (f[3] >= 0) mouth = f[3];
             }
         }
 
         // ---------------------------------------------------------------- the body's doings
         if (underwater) {
             eyes = HALF;
-            mouth = TIGHT;
         }
         if (s.eat > 0.5F) {
-            mouth = Math.sin(s.chew * 1.3F) > 0.2 ? MOUTH_OPEN : SHUT;
             eyes = (ticks / 30) % 3 == 0 ? HAPPY : OPEN;
         }
         if (s.drink > 0.5F) {
             eyes = CLOSED;
-            mouth = MOUTH_OPEN;
         }
         if (guarding) {
             boolean nervous = b == Bearing.SCHOLAR;
             eyes = nervous ? WIDE : ANGRY;
             brows = nervous ? BROWS_SAD : BROWS_ANGRY;
-            mouth = TIGHT;
         }
         if (swing >= 0.0F) {
             int[] f = fightFace(b, swing);
             eyes = f[0];
             brows = f[1];
-            mouth = f[2];
         }
         if (casting) {
             eyes = WIDE;
             brows = BROWS_RAISED;
-            mouth = MOUTH_OPEN;
         }
         if (s.land > 0.45F) {
             eyes = SQUEEZE;
-            mouth = TIGHT;
         }
         if (s.flail > 0.5F) {
             eyes = WIDE;
             brows = BROWS_RAISED;
-            mouth = MOUTH_WIDE;
         }
 
         // ---------------------------------------------------------------- talking (chat or voice)
@@ -187,7 +165,7 @@ public final class Face {
             talk--;
         }
         boolean speaking = talk > 0 || voice > 0.06F;
-        if (speaking && s.eat < 0.5F && s.drink < 0.5F) {
+        if (speaking) {
             if (ticks >= syllableUntil) {
                 if (voice > 0.06F) {
                     syllable = voice > 0.45F ? MOUTH_WIDE : voice > 0.15F ? MOUTH_OPEN : random.nextInt(3) == 0 ? SHUT : MOUTH_OPEN;
@@ -206,12 +184,10 @@ public final class Face {
         if (s.hurt > 0.3F) {
             eyes = SQUEEZE;
             brows = BROWS_SAD;
-            mouth = TEETH;
         }
         if (s.sleep > 0.5F) {
             eyes = CLOSED;
             brows = BROWS_NEUTRAL;
-            mouth = (ticks / 70) % 2 == 0 ? SHUT : MOUTH_OPEN;
         }
 
         // ---------------------------------------------------------------- blinking (half, shut, half; now and then twice)
@@ -253,51 +229,47 @@ public final class Face {
         current = code(eyes, gaze, brows, mouth, flushed > 60, spiritVision || casting);
     }
 
-    /** A bearing's resting look: 0 plain, 1 a smile, 2 a half smirk, 3 lips pressed, 4 heavy-lidded, 5 tired. */
+    /** A bearing's resting look: 0 plain, 1 heavy-lidded (a lady's languor, a scholar's tired eyes). */
     private int restMood(Bearing b) {
         int r = random.nextInt(10);
         return switch (b) {
-            case GENTLEMAN -> r < 4 ? 2 : r < 5 ? 1 : 0;
-            case LADY -> r < 5 ? 1 : r < 6 ? 4 : 0;
-            case DOCKHAND -> r < 2 ? 3 : r < 3 ? 2 : 0;
-            case SCHOLAR -> r < 3 ? 5 : r < 5 ? 3 : 0;
-            default -> r < 2 ? 1 : 0;
+            case LADY -> r < 1 ? 1 : 0;
+            case SCHOLAR -> r < 3 ? 1 : 0;
+            default -> 0;
         };
     }
 
-    /** The face in a swing, in the bearing's manner: eyes, brows, mouth. */
+    /** The face in a swing, in the bearing's manner: eyes, brows. */
     private static int[] fightFace(Bearing b, float p) {
         boolean blow = p > 0.35F && p < 0.75F;
         return switch (b) {
-            case GENTLEMAN -> new int[] {ANGRY, BROWS_NEUTRAL, TIGHT};                     // composed
-            case LADY -> new int[] {ANGRY, BROWS_ANGRY, blow ? MOUTH_OPEN : TIGHT};
-            case DOCKHAND -> new int[] {ANGRY, BROWS_ANGRY, blow ? MOUTH_WIDE : TEETH};      // a roar on the blow
-            case SCHOLAR -> new int[] {WIDE, BROWS_SAD, TEETH};                            // out of his depth
-            default -> new int[] {ANGRY, BROWS_ANGRY, blow ? TEETH : TIGHT};
+            case GENTLEMAN -> new int[] {ANGRY, BROWS_NEUTRAL};                  // composed
+            case DOCKHAND -> new int[] {blow ? SQUEEZE : ANGRY, BROWS_ANGRY};    // screwed up on the blow
+            case SCHOLAR -> new int[] {WIDE, BROWS_SAD};                         // out of his depth
+            default -> new int[] {ANGRY, BROWS_ANGRY};
         };
     }
 
-    /** What the face does during a fidget (eyes, gaze, brows, mouth; -1 leaves one be), or null. */
+    /** What the face does during a fidget (eyes, gaze, brows; -1 leaves one be), or null. */
     private static int[] fidgetFace(Fidget f, float t) {
         boolean mid = t > 0.25F && t < 0.8F;
         return switch (f) {
-            case LOOK_AROUND -> new int[] {-1, t < 0.12F || t > 0.92F ? AHEAD : t < 0.55F ? RIGHT : LEFT, -1, -1};
-            case GLANCE_OVER_SHOULDER -> new int[] {-1, t > 0.15F && t < 0.75F ? RIGHT : AHEAD, t > 0.2F && t < 0.6F ? BROWS_RAISED : -1, -1};
-            case STRETCH -> mid ? new int[] {CLOSED, AHEAD, BROWS_RAISED, MOUTH_WIDE} : null;  // a yawn
-            case ROLL_SHOULDERS -> mid ? new int[] {CLOSED, AHEAD, -1, SHUT} : null;
-            case CHECK_HANDS -> mid ? new int[] {HALF, AHEAD, -1, -1} : null;
-            case POCKET_WATCH -> t > 0.3F && t < 0.75F ? new int[] {HALF, AHEAD, -1, SHUT}
-                    : t >= 0.75F && t < 0.92F ? new int[] {-1, -1, -1, SMIRK} : null;
-            case TIP_HAT -> t > 0.35F && t < 0.75F ? new int[] {HAPPY, AHEAD, -1, SMILE} : null;
-            case STRAIGHTEN_LAPELS -> t > 0.45F && t < 0.85F ? new int[] {HALF, AHEAD, BROWS_RAISED, SMIRK} : null;
-            case TUCK_HAIR -> mid ? new int[] {HALF, LEFT, -1, SMILE} : null;
-            case SMOOTH_SKIRT -> mid ? new int[] {HALF, AHEAD, -1, -1} : null;
-            case CRACK_KNUCKLES -> mid ? new int[] {ANGRY, AHEAD, BROWS_ANGRY, TEETH} : null;
-            case STRETCH_BACK -> mid ? new int[] {CLOSED, AHEAD, BROWS_SAD, MOUTH_WIDE} : null;
-            case WIPE_BROW -> t > 0.25F && t < 0.7F ? new int[] {CLOSED, AHEAD, -1, MOUTH_OPEN} : null;
-            case CHIN_RUB -> mid ? new int[] {-1, LEFT, BROWS_SAD, TIGHT} : null;
-            case ADJUST_SPECTACLES -> t > 0.3F && t < 0.65F ? new int[] {HALF, AHEAD, -1, TIGHT} : null;
-            case PONDER -> t > 0.2F && t < 0.85F ? new int[] {-1, RIGHT, BROWS_RAISED, TIGHT} : null;
+            case LOOK_AROUND -> new int[] {-1, t < 0.12F || t > 0.92F ? AHEAD : t < 0.55F ? RIGHT : LEFT, -1};
+            case GLANCE_OVER_SHOULDER -> new int[] {-1, t > 0.15F && t < 0.75F ? RIGHT : AHEAD, t > 0.2F && t < 0.6F ? BROWS_RAISED : -1};
+            case STRETCH -> mid ? new int[] {CLOSED, AHEAD, BROWS_RAISED} : null;
+            case ROLL_SHOULDERS -> mid ? new int[] {CLOSED, AHEAD, -1} : null;
+            case CHECK_HANDS -> mid ? new int[] {HALF, AHEAD, -1} : null;
+            case POCKET_WATCH -> t > 0.3F && t < 0.75F ? new int[] {HALF, AHEAD, -1} : null;
+            case TIP_HAT -> t > 0.35F && t < 0.75F ? new int[] {HAPPY, AHEAD, -1} : null;
+            case STRAIGHTEN_LAPELS -> t > 0.45F && t < 0.85F ? new int[] {HALF, AHEAD, BROWS_RAISED} : null;
+            case TUCK_HAIR -> mid ? new int[] {HALF, LEFT, -1} : null;
+            case SMOOTH_SKIRT -> mid ? new int[] {HALF, AHEAD, -1} : null;
+            case CRACK_KNUCKLES -> mid ? new int[] {ANGRY, AHEAD, BROWS_ANGRY} : null;
+            case STRETCH_BACK -> mid ? new int[] {CLOSED, AHEAD, BROWS_SAD} : null;
+            case WIPE_BROW -> t > 0.25F && t < 0.7F ? new int[] {CLOSED, AHEAD, -1} : null;
+            case CHIN_RUB -> mid ? new int[] {-1, LEFT, BROWS_SAD} : null;
+            case ADJUST_SPECTACLES -> t > 0.3F && t < 0.65F ? new int[] {HALF, AHEAD, -1} : null;
+            case PONDER -> t > 0.2F && t < 0.85F ? new int[] {-1, RIGHT, BROWS_RAISED} : null;
         };
     }
 }

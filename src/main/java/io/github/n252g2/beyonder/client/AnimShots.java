@@ -280,14 +280,14 @@ final class AnimShots {
         }, new int[] {}, "settle"));
 
         // faces, close: the cast square on, each face held a moment
-        String[] names = {"plain", "blink", "look_right", "smile", "talk", "fight", "pain", "surprise", "yawn", "spirit_vision"};
+        String[] names = {"plain", "blink", "look_right", "tip_hat", "talk", "talk_loud", "fight", "pain", "surprise", "spirit_vision"};
         int[] codes = {0, Face.code(Face.CLOSED, Face.AHEAD, 0, 0, false, false), Face.code(Face.OPEN, Face.RIGHT, 0, 0, false, false),
-                Face.code(Face.HAPPY, Face.AHEAD, Face.BROWS_RAISED, Face.SMILE, false, false),
+                Face.code(Face.HAPPY, Face.AHEAD, 0, 0, false, false),
                 Face.code(Face.OPEN, Face.AHEAD, 0, Face.MOUTH_OPEN, false, false),
-                Face.code(Face.ANGRY, Face.AHEAD, Face.BROWS_ANGRY, Face.TEETH, false, false),
-                Face.code(Face.SQUEEZE, Face.AHEAD, Face.BROWS_SAD, Face.TEETH, false, false),
-                Face.code(Face.WIDE, Face.AHEAD, Face.BROWS_RAISED, Face.MOUTH_WIDE, false, false),
-                Face.code(Face.CLOSED, Face.AHEAD, Face.BROWS_RAISED, Face.MOUTH_WIDE, false, false),
+                Face.code(Face.OPEN, Face.AHEAD, Face.BROWS_RAISED, Face.MOUTH_WIDE, false, false),
+                Face.code(Face.ANGRY, Face.AHEAD, Face.BROWS_ANGRY, 0, false, false),
+                Face.code(Face.SQUEEZE, Face.AHEAD, Face.BROWS_SAD, 0, false, false),
+                Face.code(Face.WIDE, Face.AHEAD, Face.BROWS_RAISED, 0, false, false),
                 Face.code(Face.OPEN, Face.AHEAD, 0, 0, false, true)};
         STEPS.add(new Step(12, () -> {
             face(0.0F);
