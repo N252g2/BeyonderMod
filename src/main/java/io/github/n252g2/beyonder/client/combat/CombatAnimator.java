@@ -3,6 +3,7 @@ package io.github.n252g2.beyonder.client.combat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.n252g2.beyonder.anim.Bearing;
+import io.github.n252g2.beyonder.anim.Blade;
 import io.github.n252g2.beyonder.client.BodyMotion;
 import io.github.n252g2.beyonder.client.PlayerAnimator;
 import io.github.n252g2.beyonder.client.combat.CombatClips.Style;
@@ -212,11 +213,24 @@ public final class CombatAnimator {
         }
 
         Attack a = ATTACKS.get(id);
+        float[] strike = null;
+        float clipTime = 0.0F;
+        boolean strikeLeft = false;
         if (a != null) {
             float p = a.progress(now);
             if (p >= 0.0F && p < 1.0F) {
-                float[] pose = sample(CombatClips.get(a.clip).body(), remap(p, a.upswing), a.mirrored, stance);
-                bearing.swing(pose, stance, freeHand && style == Style.ONE_HAND ? (a.mirrored ? 0 : 3) : -1);
+                int free = freeHand && style == Style.ONE_HAND ? (a.mirrored ? 0 : 3) : -1;
+                float[][] keys = CombatClips.get(a.clip).body();
+                clipTime = remap(p, a.upswing);
+                float[] pose = sample(keys, clipTime, a.mirrored, stance);
+                bearing.swing(pose, stance, free);
+                // which way the hand travels through the blow (start of the blow to its end), for the blade's lie
+                strikeLeft = a.mirrored;
+                float[] from = sample(keys, 0.5F, a.mirrored, stance), to = sample(keys, 0.85F, a.mirrored, stance);
+                bearing.swing(from, stance, free);
+                bearing.swing(to, stance, free);
+                float[] d0 = strikeDir(from, strikeLeft, torso), d1 = strikeDir(to, strikeLeft, torso);
+                strike = new float[] {d1[0] - d0[0], d1[1] - d0[1], d1[2] - d0[2]};
                 float env = smooth(Mth.clamp(p / 0.08F, 0.0F, 1.0F)) * (1.0F - smooth(Mth.clamp((p - 0.88F) / 0.12F, 0.0F, 1.0F)));
                 blend(acc, pose, env, false);
                 touched = true;
@@ -257,7 +271,25 @@ public final class CombatAnimator {
             model.leftLeg.y -= drop;
         }
         PlayerAnimator.placeArms(model);
-        TURNS.put(id, new float[] {acc[RITEM], acc[LITEM]});
+        // each weapon's lie in the hand: through a swing, worked out from the swing; otherwise as the clip keys it
+        float[] right = Blade.keyed(acc[RITEM]), left = Blade.keyed(acc[LITEM]);
+        if (strike != null) {
+            ModelPart arm = strikeLeft ? model.leftArm : model.rightArm;
+            float[] aim = Blade.aim(new float[] {arm.xRot, arm.yRot, arm.zRot}, strike, clipTime, strikeLeft ? acc[LITEM] : acc[RITEM]);
+            if (strikeLeft) {
+                left = aim;
+            } else {
+                right = aim;
+            }
+        }
+        float[] r = Blade.turnBetween(Blade.REST, right), l = Blade.turnBetween(Blade.REST, left);
+        TURNS.put(id, new float[] {r[0], r[1], r[2], r[3], l[0], l[1], l[2], l[3]});
+    }
+
+    /** Which way the striking arm points for a moment of a clip (13 channels), in the model. */
+    private static float[] strikeDir(float[] pose, boolean left, float torso) {
+        float twist = torso + pose[TWIST];
+        return left ? Blade.armDir(pose[LX], pose[LY] + twist, pose[LZ]) : Blade.armDir(pose[RX], pose[RY] + twist, pose[RZ]);
     }
 
     /** Blends a pose in: arms and legs move towards it, the rest (twist, lean, turns) grows from nothing. */
@@ -302,13 +334,14 @@ public final class CombatAnimator {
         }
     }
 
-    /** How far this player's weapon turns towards the line of the arm right now (radians). */
-    public static float itemTurn(LivingEntity entity, HumanoidArm arm) {
+    /** How this player's weapon turns in the hand right now (a quaternion x, y, z, w about the fist), or null for not at all. */
+    public static float[] itemTurn(LivingEntity entity, HumanoidArm arm) {
         float[] t = TURNS.get(entity.getId());
         if (t == null) {
-            return 0.0F;
+            return null;
         }
-        return arm == HumanoidArm.RIGHT ? t[0] : t[1];
+        int o = arm == HumanoidArm.RIGHT ? 0 : 4;
+        return t[o + 3] > 0.99999F ? null : new float[] {t[o], t[o + 1], t[o + 2], t[o + 3]};
     }
 
     /** A whole-body turn for spinning attacks. */

@@ -11,8 +11,8 @@ public enum Bearing {
     /** Relaxed and unremarkable: arms loose at the sides, an easy stride, a stretch now and then. */
     NATURAL(0.0F, 0.0F, 0.0F,
             new float[] {-0.02F, 0.0F, 0.07F, -0.02F, 0.0F, -0.07F}, 0.025F, 0.0F,
-            new Gait(0.62F, 0.55F, 0.030F, 0.02F, 0.05F, 1.00F, 0.02F, 0.0F, 0.0F, 0.0F),
-            new Gait(0.95F, 0.95F, 0.065F, 0.02F, 0.08F, 1.00F, 0.20F, -0.25F, 0.04F, 0.0F),
+            new Gait(0.62F, 0.55F, 0.030F, 0.01F, 0.05F, 1.00F, 0.02F, 0.0F, 0.0F, 0.0F),
+            new Gait(0.95F, 0.95F, 0.065F, 0.012F, 0.08F, 1.00F, 0.20F, -0.25F, 0.04F, 0.0F),
             new Fidget[] {Fidget.LOOK_AROUND, Fidget.STRETCH, Fidget.ROLL_SHOULDERS, Fidget.CHECK_HANDS},
             1.0F, 1.0F, 1.0F, 1.0F, 0.0F),
     /** Upright and measured: chin up, chest out, the left hand behind the back; checks a pocket watch, tips a hat. */
@@ -25,22 +25,22 @@ public enum Bearing {
     /** Poised and light: hands folded in front, a short gliding step, a tilt of the head. */
     LADY(-0.02F, -0.02F, 0.06F,
             arms(Pose.reach(true, -0.8F, 9.5F, -3.6F), Pose.reach(false, 0.8F, 9.5F, -3.6F), 0.06F, -0.06F), -0.02F, 0.75F,
-            new Gait(0.42F, 0.25F, 0.012F, 0.035F, 0.07F, 1.15F, -0.01F, 0.0F, -0.02F, 0.05F),
-            new Gait(0.75F, 0.6F, 0.045F, 0.02F, 0.08F, 1.10F, 0.12F, -0.15F, -0.02F, 0.03F),
+            new Gait(0.42F, 0.25F, 0.012F, 0.015F, 0.07F, 1.15F, -0.01F, 0.0F, -0.02F, 0.02F),
+            new Gait(0.75F, 0.6F, 0.045F, 0.012F, 0.08F, 1.10F, 0.12F, -0.15F, -0.02F, 0.01F),
             new Fidget[] {Fidget.TUCK_HAIR, Fidget.SMOOTH_SKIRT, Fidget.GLANCE_OVER_SHOULDER, Fidget.LOOK_AROUND},
             0.9F, 1.2F, 0.7F, 0.8F, 0.4F),
     /** A working man's swagger: shoulders forward, hands in pockets, a heavy rolling gait. */
     DOCKHAND(0.06F, 0.03F, 0.0F,
             new float[] {-0.1F, 0.1F, 0.13F, -0.1F, -0.1F, -0.13F}, 0.07F, 0.35F,
-            new Gait(0.7F, 0.7F, 0.03F, 0.07F, 0.1F, 0.88F, 0.06F, 0.0F, 0.12F, -0.03F),
-            new Gait(1.0F, 1.05F, 0.075F, 0.05F, 0.12F, 0.95F, 0.24F, -0.3F, 0.1F, 0.0F),
+            new Gait(0.7F, 0.7F, 0.03F, 0.03F, 0.1F, 0.88F, 0.06F, 0.0F, 0.12F, 0.0F),
+            new Gait(1.0F, 1.05F, 0.075F, 0.025F, 0.12F, 0.95F, 0.24F, -0.3F, 0.1F, 0.0F),
             new Fidget[] {Fidget.CRACK_KNUCKLES, Fidget.STRETCH_BACK, Fidget.WIPE_BROW, Fidget.ROLL_SHOULDERS},
             1.15F, 1.35F, 1.3F, 1.1F, 0.0F),
     /** Stooped and watchful: hands clasped behind, slow careful steps, a glance over the shoulder. */
     SCHOLAR(0.14F, 0.09F, 0.0F,
             arms(Pose.reach(true, -0.6F, 10.5F, 3.8F), Pose.reach(false, 0.6F, 10.5F, 3.8F), 0.08F, -0.08F), 0.01F, 0.95F,
-            new Gait(0.45F, 0.06F, 0.016F, 0.015F, 0.03F, 0.95F, 0.0F, 0.0F, 0.0F, 0.0F),
-            new Gait(0.85F, 0.85F, 0.06F, 0.03F, 0.07F, 1.05F, 0.12F, -0.2F, 0.15F, 0.0F),
+            new Gait(0.45F, 0.06F, 0.016F, 0.008F, 0.03F, 0.95F, 0.0F, 0.0F, 0.0F, 0.0F),
+            new Gait(0.85F, 0.85F, 0.06F, 0.015F, 0.07F, 1.05F, 0.12F, -0.2F, 0.15F, 0.0F),
             new Fidget[] {Fidget.CHIN_RUB, Fidget.ADJUST_SPECTACLES, Fidget.GLANCE_OVER_SHOULDER, Fidget.PONDER},
             0.8F, 0.8F, 0.9F, 0.7F, 0.6F);
 

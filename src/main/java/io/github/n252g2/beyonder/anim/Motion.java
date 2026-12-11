@@ -198,8 +198,11 @@ public final class Motion {
             float a = (float) Math.atan2(side, fwd);              // 0 straight ahead, + to the right
             boolean backwards = Math.abs(a) > Math.PI / 2 + 0.2F;
             float plane = backwards ? a - (float) Math.copySign(Math.PI, a) : a;
-            s.legYaw = ease(s.legYaw, clamp(plane, -0.8F, 0.8F), 0.3F);
-            s.side = ease(s.side, (float) Math.sin(plane), 0.3F);
+            // the game turns the body after the camera: while it's still catching up, the way it walks isn't a
+            // sidestep, so the legs keep to the body's own line (a steady body walking crabwise does sidestep)
+            float steady = clamp(1.0F - (Math.abs(turnNow) - 1.0F) / 3.0F);
+            s.legYaw = ease(s.legYaw, clamp(plane * 0.6F, -0.35F, 0.35F) * steady, 0.3F);
+            s.side = ease(s.side, (float) Math.sin(plane) * steady, 0.3F);
             s.back = ease(s.back, backwards ? 1.0F : 0.0F, 0.3F);
             float cycle = lerp(clamp(s.speed / 0.21F), 1.7F, 2.7F);   // blocks per two steps
             cycle = lerp(s.run, cycle, 3.5F) / lerp(s.run, bearing.walk.cadence(), bearing.run.cadence());

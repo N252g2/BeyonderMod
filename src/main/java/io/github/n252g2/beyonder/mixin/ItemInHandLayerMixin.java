@@ -9,6 +9,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -16,7 +17,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Sheathed sidearms stay on the body, and hands are empty while reaching for a sheath. In a fight the
- * weapon also turns in the hand (a thrust points the blade along the arm), around the fist.
+ * weapon also turns in the hand around the fist: along the arm for a thrust, and through a swing
+ * cocked back, then out along the arm, then ahead (anim.Blade).
  */
 @Mixin(ItemInHandLayer.class)
 public abstract class ItemInHandLayerMixin {
@@ -33,10 +35,10 @@ public abstract class ItemInHandLayerMixin {
             shift = At.Shift.AFTER))
     private void beyonder$turnInHand(LivingEntity entity, ItemStack stack, ItemDisplayContext context, HumanoidArm arm,
             PoseStack pose, MultiBufferSource buffers, int light, CallbackInfo ci) {
-        float turn = CombatAnimator.itemTurn(entity, arm);
-        if (turn != 0.0F) {
+        float[] q = CombatAnimator.itemTurn(entity, arm);
+        if (q != null) {
             pose.translate(0.0F, 0.625F, -0.0625F);
-            pose.mulPose(com.mojang.math.Axis.XP.rotation(turn));
+            pose.mulPose(new Quaternionf(q[0], q[1], q[2], q[3]));
             pose.translate(0.0F, -0.625F, 0.0625F);
         }
     }

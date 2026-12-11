@@ -60,14 +60,19 @@ public final class BodyAnimator {
         float slow = 0.5F + 0.5F * Motion.clamp(s.speed / 0.2F);
         float stride = g.stride() * slow * (1.0F - 0.3F * s.back) * (1.0F - 0.3F * s.sneak) * (1.0F - 0.3F * s.wade);
         float c = cos(s.phase), sn = sin(s.phase);
+        // walking, the feet come in under the body: no turned-out toes (a turned leg would swing its foot sideways) and less spread
+        p.rightLeg[1] *= 1.0F - w;
+        p.leftLeg[1] *= 1.0F - w;
+        p.rightLeg[2] *= 1.0F - 0.7F * w;
+        p.leftLeg[2] *= 1.0F - 0.7F * w;
         // straight sideways the feet shuffle (one steps out, the other closes up); otherwise they swing along the way they're going
-        float shuffle = Motion.clamp((Math.abs(s.side) - 0.75F) / 0.2F);
+        float shuffle = Motion.clamp((Math.abs(s.side) - 0.9F) / 0.08F);
         float along = 1.0F - shuffle;
         p.rightLeg[0] += stride * c * w * along;
         p.leftLeg[0] -= stride * c * w * along;
         p.rightLeg[1] += s.legYaw * w * along;
         p.leftLeg[1] += s.legYaw * w * along;
-        float dir = Math.signum(s.side) * (s.back > 0.5F ? -1.0F : 1.0F), step = 0.32F * slow * w * shuffle;
+        float dir = Math.signum(s.side) * (s.back > 0.5F ? -1.0F : 1.0F), step = 0.2F * slow * w * shuffle;
         p.rightLeg[2] += dir * step * (0.5F + 0.5F * sn);
         p.leftLeg[2] += dir * step * (0.5F - 0.5F * sn);
         p.rightLeg[2] -= g.narrow() * w * along;
@@ -77,7 +82,7 @@ public final class BodyAnimator {
         p.leftLift += lift * Math.max(0.0F, -(along * sn + shuffle * c));
         p.body[1] -= g.twist() * c * w;
         p.rootRoll -= g.sway() * sn * w;
-        p.rootRoll += s.legYaw * 0.08F * w;
+        p.rootRoll += s.legYaw * 0.04F * w;
         p.rootY += g.bounce() * (Math.abs(sn) - 0.6F) * w;
         p.rootPitch += (g.lean() - 0.06F * s.back) * w + s.lean * (1.0F - s.air);
 

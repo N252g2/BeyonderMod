@@ -1,4 +1,5 @@
 import io.github.n252g2.beyonder.anim.Bearing;
+import io.github.n252g2.beyonder.anim.Blade;
 import io.github.n252g2.beyonder.anim.BodyAnimator;
 import io.github.n252g2.beyonder.anim.Fidget;
 import io.github.n252g2.beyonder.anim.Motion;
@@ -89,6 +90,7 @@ public final class AnimHarness {
             out.append(",\"right\":\"").append(item(sc, m.rightHand)).append("\",\"left\":\"").append(m.leftHand == Motion.TORCH ? "torch"
                     : m.leftHand == Motion.LANTERN ? "lantern" : "").append("\"");
             out.append(",\"turn\":").append(String.format(Locale.ROOT, "%.3f", turn));
+            out.append(",\"blade\":").append(arr(sc.weapon >= 0 ? lastBlade : new float[] {0, 0, 0, 1}));
             out.append(",\"y\":").append(String.format(Locale.ROOT, "%.3f", (float) m.y));
             out.append(",\"swim\":").append(String.format(Locale.ROOT, "%.3f", Math.max(s.swim, s.crawl)));
             out.append(",\"fly\":").append(String.format(Locale.ROOT, "%.3f", s.fly));
@@ -140,13 +142,22 @@ public final class AnimHarness {
                 acc[c] += (g[c] - acc[c]) * gw;
             }
         }
-        if (sc.name.startsWith("swing")) {
-            Clip clip = style == 2 ? Clip.JAB : Clip.SLASH_RIGHT;
+        float[] strike = null;
+        float clipTime = 0.0F;
+        if (sc.name.startsWith("swing") || sc.name.startsWith("chop") || sc.name.startsWith("thrust")) {
+            Clip clip = style == 2 ? Clip.JAB : sc.name.startsWith("chop") ? Clip.CHOP : sc.name.startsWith("thrust") ? Clip.STAB : Clip.SLASH_RIGHT;
             int len = 12;
             float p = (t % (len + 6)) / (float) len;
             if (p < 1.0F) {
-                float[] pose = sample(CombatClips.get(clip).body(), remap(p, 0.45F), stance);
+                float[][] keys = CombatClips.get(clip).body();
+                clipTime = remap(p, 0.45F);
+                float[] pose = sample(keys, clipTime, stance);
                 b.swing(pose, stance, style == 2 ? -1 : 3);
+                float[] from = sample(keys, 0.5F, stance), to = sample(keys, 0.85F, stance);
+                b.swing(from, stance, 3);
+                b.swing(to, stance, 3);
+                float[] d0 = Blade.armDir(from[0], from[1] + from[6], from[2]), d1 = Blade.armDir(to[0], to[1] + to[6], to[2]);
+                strike = new float[] {d1[0] - d0[0], d1[1] - d0[1], d1[2] - d0[2]};
                 float env = BodyAnimator.smooth(p / 0.08F) * (1.0F - BodyAnimator.smooth((p - 0.88F) / 0.12F));
                 for (int c = 0; c < 13; c++) {
                     if (c == 12) {
@@ -175,8 +186,12 @@ public final class AnimHarness {
             parts[2 + side][2] = sh[2];
             parts[2 + side][4] += parts[1][4];
         }
+        float[] aim = strike != null ? Blade.aim(new float[] {parts[2][3], parts[2][4], parts[2][5]}, strike, clipTime, acc[10]) : Blade.keyed(acc[10]);
+        lastBlade = Blade.turnBetween(Blade.REST, aim);
         return acc[10];
     }
+
+    static float[] lastBlade = {0, 0, 0, 1};
 
     private static void setArms(float[][] parts, float[] s, float w) {
         for (int i = 0; i < 3; i++) {
@@ -279,6 +294,25 @@ public final class AnimHarness {
             }
         }));
         l.add(new Scenario("turn", 50, -1, (m, t) -> m.bodyYaw += t > 5 && t < 35 ? 6.0F : 0.0F));
+        // walking while steering with the mouse: the way flips round and the body catches up a moment later, as the game turns it
+        l.add(new Scenario("steer", 60, -1, new BiConsumer<>() {
+            float way;
+
+            @Override
+            public void accept(Motion m, Integer t) {
+                way += t % 30 < 15 ? 7.0F : -7.0F;
+                double r = Math.toRadians(way);
+                m.x += -Math.sin(r) * WALK;
+                m.z += Math.cos(r) * WALK;
+                float lag = way - m.bodyYaw;
+                m.bodyYaw += Math.max(-75.0F, Math.min(75.0F, lag)) * 0.3F;
+                if (way - m.bodyYaw > 75.0F) {
+                    m.bodyYaw = way - 75.0F;
+                } else if (way - m.bodyYaw < -75.0F) {
+                    m.bodyYaw = way + 75.0F;
+                }
+            }
+        }));
         l.add(new Scenario("wade", 60, -1, (m, t) -> {
             m.inWater = true;
             m.water = 0.6F;
@@ -352,6 +386,8 @@ public final class AnimHarness {
         l.add(new Scenario("stance_blade", 40, Bearing.BLADE, (m, t) -> m.drawn = true));
         l.add(new Scenario("guard_blade", 30, Bearing.BLADE, (m, t) -> m.drawn = true));
         l.add(new Scenario("swing_blade", 36, Bearing.BLADE, (m, t) -> m.drawn = true));
+        l.add(new Scenario("chop_blade", 36, Bearing.BLADE, (m, t) -> m.drawn = true));
+        l.add(new Scenario("thrust_blade", 36, Bearing.BLADE, (m, t) -> m.drawn = true));
         l.add(new Scenario("walk_blade", 40, Bearing.BLADE, (m, t) -> {
             m.drawn = true;
             forward(m, WALK, 0);

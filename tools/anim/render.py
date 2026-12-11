@@ -133,16 +133,24 @@ def build(frame, bearing, scenario):
             scene.box(frm, size, col, to_world, rot)
         if i in (2, 3):
             side = frame["right"] if i == 2 else frame["left"]
-            item(scene, side, R, pos, root, flat, base_rot @ flipm, frame["turn"] if i == 2 else 0.0, i == 2)
+            item(scene, side, R, pos, root, flat, base_rot @ flipm, frame.get("blade") if i == 2 else None, i == 2)
     props(scene, frame, scenario)
     return scene
 
 
-def item(scene, kind, R, pos, root, flat, rot0, turn, right):
+def quat(q):
+    x, y, z, w = q
+    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                     [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                     [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+
+
+def item(scene, kind, R, pos, root, flat, rot0, blade, right):
     if not kind:
         return
     hand = np.array([-1.0 if right else 1.0, 9.5, 0.0])
-    T = R @ rx(turn)
+    # held items point forward from the fist and 10 degrees down the arm (anim.Blade.REST), turned by the blade's lie
+    T = R @ quat(blade or [0, 0, 0, 1]) @ rx(math.radians(10))
     to_world = lambda pts: model_to_frame(pts @ T.T + (R @ hand) + pos, root, flat)
     rot = rot0 @ T
     if kind == "sword":
