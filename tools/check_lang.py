@@ -22,7 +22,7 @@ JAVA = os.path.join(ROOT, "src", "main", "java")
 LANG = os.path.join(ROOT, "src", "main", "resources", "assets", "beyonder", "lang", "en_us.json")
 
 PREFIXES = ("message", "tooltip", "screen", "hud", "command", "ability", "pathway", "acting", "quality",
-            "slot", "appearance", "background", "vision", "marker", "direction", "distance", "key")
+            "slot", "appearance", "background", "vision", "marker", "direction", "distance", "key", "townsfolk")
 
 
 def java_sources():
@@ -60,6 +60,13 @@ def built_keys(src):
             for seq in range(int(lowest), 10):
                 keys.add(f"acting.beyonder.{pid}.{seq}")
     keys.add("pathway.beyonder.mortal")
+    # townsfolk: what a passer-by says when stopped (static final int DAY_LINES = 16, NIGHT_LINES = 8;)
+    m = re.search(r'DAY_LINES\s*=\s*(\d+),\s*NIGHT_LINES\s*=\s*(\d+)', every)
+    if m:
+        for i in range(int(m.group(1))):
+            keys.add(f"townsfolk.beyonder.day.{i}")
+        for i in range(int(m.group(2))):
+            keys.add(f"townsfolk.beyonder.night.{i}")
     for q in ("rough", "ordinary", "fine", "perfect"):
         keys.add(f"quality.beyonder.{q}")
     for d in ("east", "south_east", "south", "south_west", "west", "north_west", "north", "north_east"):

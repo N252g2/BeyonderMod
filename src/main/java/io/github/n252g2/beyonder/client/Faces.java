@@ -6,6 +6,7 @@ import io.github.n252g2.beyonder.client.combat.CombatAnimator;
 import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.net.BeyonderSyncPayload;
 import io.github.n252g2.beyonder.net.ClientInbox;
+import io.github.n252g2.beyonder.npc.Townsfolk;
 import io.github.n252g2.beyonder.voice.VoiceLevels;
 import java.util.HashMap;
 import java.util.Map;
@@ -14,6 +15,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
@@ -38,7 +40,7 @@ public final class Faces {
     }
 
     /** The face to draw on this player now (0 is the plain one). */
-    public static int code(Player player) {
+    public static int code(LivingEntity player) {
         if (!enabled()) {
             return 0;
         }
@@ -60,7 +62,7 @@ public final class Faces {
     }
 
     /** After the bodies have moved on a tick (BodyMotion): each face. */
-    static void tick(Minecraft mc, Player player, Motion motion) {
+    static void tick(Minecraft mc, LivingEntity player, Motion motion) {
         Face f = FACES.computeIfAbsent(player.getId(), id -> new Face(id * 17L + 3));
         f.swing = CombatAnimator.swingProgress(player);
         f.guarding = CombatAnimator.guarding(player);
@@ -71,7 +73,8 @@ public final class Faces {
         f.spiritVision = b != null && b.spiritVision();
         f.winded = player == mc.player && ClientInbox.stats().winded();
         f.health = player.getMaxHealth() > 0 ? Mth.clamp(player.getHealth() / player.getMaxHealth(), 0.0F, 1.0F) : 1.0F;
-        f.voice = VoiceLevels.level(player == mc.player ? VoiceLevels.SELF : player.getUUID());
+        f.voice = player instanceof Townsfolk t ? (t.speaking() ? 0.08F + mc.level.random.nextFloat() * 0.5F : 0.0F)
+                : VoiceLevels.level(player == mc.player ? VoiceLevels.SELF : player.getUUID());
         f.lookAt = lookAt(mc, player);
         f.tick(motion.current(), BodyMotion.bearing(player));
     }
@@ -82,7 +85,7 @@ public final class Faces {
     }
 
     /** The nearest other player in front within ten blocks: -1 off to the left, 1 to the right, 0 none. */
-    private static float lookAt(Minecraft mc, Player player) {
+    private static float lookAt(Minecraft mc, LivingEntity player) {
         Player best = null;
         double bestDist = 100.0;
         for (Player other : mc.level.players()) {

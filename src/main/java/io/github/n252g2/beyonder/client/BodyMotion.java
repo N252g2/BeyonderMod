@@ -7,6 +7,7 @@ import io.github.n252g2.beyonder.anim.Pose;
 import io.github.n252g2.beyonder.core.Appearance;
 import io.github.n252g2.beyonder.net.CharacterSyncPayload;
 import io.github.n252g2.beyonder.net.ClientInbox;
+import io.github.n252g2.beyonder.npc.Townsfolk;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -18,6 +19,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
@@ -67,8 +69,14 @@ public final class BodyMotion {
         }
     }
 
-    /** What a player's body says about how they carry themselves (the creator's choice while it's open). */
-    public static Bearing bearing(Player player) {
+    /** What a body says about how it carries itself (the creator's choice while it's open; a passer-by's own). */
+    public static Bearing bearing(LivingEntity entity) {
+        if (entity instanceof Townsfolk t) {
+            return Bearing.of(t.bearing());
+        }
+        if (!(entity instanceof Player player)) {
+            return Bearing.NATURAL;
+        }
         Minecraft mc = Minecraft.getInstance();
         if (player == mc.player && previewBearing >= 0) {
             return Bearing.of(previewBearing);
@@ -118,6 +126,15 @@ public final class BodyMotion {
             m.tick(bearing(player));
             Faces.tick(mc, player, m);
         }
+        // passers-by in the streets move just the same
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (e instanceof Townsfolk t) {
+                Motion m = MOTIONS.computeIfAbsent(t.getId(), id -> new Motion(id * 31L + 7));
+                read(m, t);
+                m.tick(bearing(t));
+                Faces.tick(mc, t, m);
+            }
+        }
         MOTIONS.keySet().removeIf(id -> mc.level.getEntity(id) == null);
         Faces.forget(id -> !MOTIONS.containsKey(id));
         DRIVERS.keySet().removeIf(id -> !MOTIONS.containsKey(id));
@@ -151,7 +168,7 @@ public final class BodyMotion {
     }
 
     /** The motion that drives this player now (the creator's stand-in while it's drawn). */
-    public static Motion of(Player player) {
+    public static Motion of(LivingEntity player) {
         if (drawingPreview && player == Minecraft.getInstance().player) {
             return PREVIEW;
         }
@@ -160,7 +177,8 @@ public final class BodyMotion {
 
     /** Ahead of drawing a player: their pose for this frame. */
     static void onRenderLiving(RenderLivingEvent.Pre<?, ?> event) {
-        if (!(event.getEntity() instanceof AbstractClientPlayer player)) {
+        LivingEntity player = event.getEntity();
+        if (!(player instanceof AbstractClientPlayer) && !(player instanceof Townsfolk)) {
             return;
         }
         if (!enabled()) {
@@ -181,12 +199,12 @@ public final class BodyMotion {
     }
 
     /** This frame's pose for a player, or null to leave them to the game. */
-    public static Pose frame(Player player) {
+    public static Pose frame(LivingEntity player) {
         return enabled() ? FRAMES.get(player.getId()) : null;
     }
 
     /** The state behind {@link #frame}. */
-    public static Motion.State state(Player player) {
+    public static Motion.State state(LivingEntity player) {
         return STATES.get(player.getId());
     }
 
@@ -218,7 +236,7 @@ public final class BodyMotion {
 
     // ------------------------------------------------------------------ reading a player
 
-    private static void read(Motion m, Player player) {
+    private static void read(Motion m, LivingEntity player) {
         m.x = player.getX();
         m.y = player.getY();
         m.z = player.getZ();
@@ -258,7 +276,8 @@ public final class BodyMotion {
         boolean rightMain = player.getMainArm() == HumanoidArm.RIGHT;
         m.rightHand = hand(rightMain ? main : off);
         m.leftHand = hand(rightMain ? off : main);
-        m.mainId = main.isEmpty() ? 0 : main.getItem().hashCode() * 31 + (player == Minecraft.getInstance().player ? player.getInventory().selected : 0);
+        m.mainId = main.isEmpty() ? 0 : main.getItem().hashCode() * 31
+                + (player == Minecraft.getInstance().player ? Minecraft.getInstance().player.getInventory().selected : 0);
         m.ladderTurn = Float.NaN;
         if (m.climbing) {
             BlockPos at = player.blockPosition();
@@ -268,7 +287,7 @@ public final class BodyMotion {
                 m.ladderTurn = Mth.clamp(Mth.wrapDegrees(face - player.yBodyRot), -100.0F, 100.0F);
             }
         }
-        m.drawn = PlayerAnimator.drawn(player);
+        m.drawn = player instanceof Player p && PlayerAnimator.drawn(p);
     }
 
     /** The stand-in: the local player's hands and hurts, but standing on even ground. */

@@ -229,4 +229,18 @@ public final class Balance {
     public static int corruptedCityCap() {
         return get(BeyonderConfig.CORRUPTED_CITY_CAP);
     }
+
+    // ------------------------------------------------------------------ townsfolk
+
+    public static boolean townsfolkEnabled() {
+        return get(BeyonderConfig.TOWNSFOLK_ENABLED);
+    }
+
+    public static int townsfolkByDay() {
+        return get(BeyonderConfig.TOWNSFOLK_BY_DAY);
+    }
+
+    public static int townsfolkAtNight() {
+        return get(BeyonderConfig.TOWNSFOLK_AT_NIGHT);
+    }
 }

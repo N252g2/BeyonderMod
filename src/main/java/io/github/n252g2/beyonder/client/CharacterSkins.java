@@ -88,6 +88,11 @@ public final class CharacterSkins {
                 Appearance.slim(appearance) ? PlayerSkin.Model.SLIM : PlayerSkin.Model.WIDE, true);
     }
 
+    /** The skin texture for a look, as a passer-by wears it (null if the parts aren't loaded). */
+    public static ResourceLocation texture(int[] appearance, int face) {
+        return texture(appearance, false, face);
+    }
+
     /** Forget built textures and parts (after a resource reload). */
     public static void reset() {
         Minecraft mc = Minecraft.getInstance();

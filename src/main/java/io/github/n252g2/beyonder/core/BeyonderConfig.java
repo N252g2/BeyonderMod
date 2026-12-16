@@ -60,6 +60,10 @@ public final class BeyonderConfig {
     static final ModConfigSpec.DoubleValue COMBAT_EXTRA_TARGETS;
     static final ModConfigSpec.DoubleValue CORRUPTED_CITY_CHANCE;
     static final ModConfigSpec.IntValue CORRUPTED_CITY_CAP;
+    // townsfolk
+    static final ModConfigSpec.BooleanValue TOWNSFOLK_ENABLED;
+    static final ModConfigSpec.IntValue TOWNSFOLK_BY_DAY;
+    static final ModConfigSpec.IntValue TOWNSFOLK_AT_NIGHT;
     static final ModConfigSpec.DoubleValue COMBAT_GUARD_COST;
     static final ModConfigSpec.DoubleValue COMBAT_PARRY_SCALE;
     static final ModConfigSpec.IntValue COMBAT_PARRY_LOCKOUT;
@@ -178,6 +182,15 @@ public final class BeyonderConfig {
                 .defineInRange("cityChance", 0.35, 0.0, 1.0);
         CORRUPTED_CITY_CAP = b.comment("On a crimson night, no more come while this many are already within 48 blocks.")
                 .defineInRange("cityCap", 10, 0, 200);
+        b.pop();
+
+        b.comment("Townsfolk: passers-by who walk Tingen's streets to fill them. They come only into the finished city, around",
+                "players in it, are never saved and can't be hurt by players; none come on a crimson night.").push("townsfolk");
+        TOWNSFOLK_ENABLED = b.comment("Whether passers-by walk the city at all.").define("enabled", true);
+        TOWNSFOLK_BY_DAY = b.comment("By day, passers-by kept within 40 blocks of each player in the city (half at dawn and dusk).")
+                .defineInRange("byDay", 14, 0, 60);
+        TOWNSFOLK_AT_NIGHT = b.comment("At night, passers-by kept within 40 blocks of each player in the city.")
+                .defineInRange("atNight", 4, 0, 60);
         b.pop();
 
         SPEC = b.build();

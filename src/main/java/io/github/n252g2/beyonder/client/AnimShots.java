@@ -14,6 +14,7 @@ import io.github.n252g2.beyonder.net.CharacterSyncPayload;
 import io.github.n252g2.beyonder.net.ClientInbox;
 import io.github.n252g2.beyonder.net.CreateCharacterPayload;
 import io.github.n252g2.beyonder.net.EquipStatePayload;
+import io.github.n252g2.beyonder.npc.Townsfolk;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -24,10 +25,12 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -305,6 +308,23 @@ final class AnimShots {
             STEPS.add(new Step(6, () -> CAST.forEach(d -> Faces.force(d, code)), new int[] {4}, "face_" + names[k]));
         }
         STEPS.add(new Step(4, () -> CAST.forEach(d -> Faces.force(d, null)), new int[] {}, "settle"));
+
+        // passers-by: a little crowd of townsfolk off to one side of the stage, strolling (and maybe chatting)
+        Vec3 street = stage.add(26, 0, 0);
+        STEPS.add(new Step(46, () -> server.execute(() -> {
+            RandomSource r = RandomSource.create(99L);
+            for (int i = 0; i < 7; i++) {
+                Vec3 at = street.add(-4.0 + (i % 4) * 2.6, 0, -1.0 - (i / 4) * 3.0);
+                Townsfolk.spawn(server.overworld(), at, Townsfolk.randomLook(r), r.nextFloat() * 360.0F);
+            }
+            ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+            if (sp != null) {
+                sp.teleportTo(sp.serverLevel(), street.x, street.y, street.z + 10.0, 180.0F, 0.0F);
+            }
+        }), new int[] {24, 34, 45}, "townsfolk"));
+        STEPS.add(new Step(4, () -> server.execute(() -> server.overworld()
+                .getEntitiesOfClass(Townsfolk.class, new AABB(street, street).inflate(48.0)).forEach(Townsfolk::discard)),
+                new int[] {}, "settle"));
 
         // the creator's live preview (shown as if this character weren't made yet), standing, walking and running
         CharacterSyncPayload[] real = new CharacterSyncPayload[1];

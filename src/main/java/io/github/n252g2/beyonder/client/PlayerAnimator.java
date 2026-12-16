@@ -13,6 +13,7 @@ import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.net.ClientInbox;
 import io.github.n252g2.beyonder.net.EquipStatePayload;
 import io.github.n252g2.beyonder.net.PlayerAnimPayload;
+import io.github.n252g2.beyonder.npc.Townsfolk;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -113,6 +114,10 @@ public final class PlayerAnimator {
     private static final Pose FOOTED = new Pose();
 
     public static void pose(HumanoidModel<?> model, LivingEntity entity, float limbSwing, float limbAmount, float ageInTicks) {
+        if (entity instanceof Townsfolk townsfolk) {
+            passerBy(model, townsfolk, ageInTicks);
+            return;
+        }
         if (!(entity instanceof AbstractClientPlayer player)) {
             return;
         }
@@ -203,7 +208,20 @@ public final class PlayerAnimator {
      * the game isn't busy with itself (a drawn bow, a raised shield, a swing). A drawn weapon's
      * footing (how the bearing stands with it) settles in while standing still.
      */
-    private static void body(HumanoidModel<?> model, AbstractClientPlayer player, Kind kind, Bearing bearing, float stanceW) {
+    /** A passer-by in the streets: the body layer alone, in their bearing's manner (they carry no weapons). */
+    private static void passerBy(HumanoidModel<?> model, Townsfolk townsfolk, float ageInTicks) {
+        model.head.x = 0.0F;
+        model.head.z = 0.0F;
+        model.body.x = 0.0F;
+        model.body.z = 0.0F;
+        if (ageInTicks == 0.0F) {
+            return;
+        }
+        body(model, townsfolk, Kind.of(ItemStack.EMPTY), BodyMotion.bearing(townsfolk), 0.0F);
+        model.hat.copyFrom(model.head);
+    }
+
+    private static void body(HumanoidModel<?> model, LivingEntity player, Kind kind, Bearing bearing, float stanceW) {
         Pose pose = BodyMotion.frame(player);
         Motion.State s = BodyMotion.state(player);
         if (pose == null || s == null) {
@@ -254,7 +272,7 @@ public final class PlayerAnimator {
     }
 
     /** The whole body's sway, bob and lean about the feet (and its turn to face a ladder), after the game has turned it. */
-    public static void root(AbstractClientPlayer player, PoseStack stack, float scale) {
+    public static void root(LivingEntity player, PoseStack stack, float scale) {
         Pose p = BodyMotion.frame(player);
         if (p == null || player.isSleeping() || player.isFallFlying() || player.isVisuallySwimming()) {
             return;
