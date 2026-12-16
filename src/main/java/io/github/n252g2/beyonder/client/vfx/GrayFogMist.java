@@ -49,7 +49,7 @@ public final class GrayFogMist {
     static final float HALL_SIZE_MIN = 1.0F, HALL_SIZE_MAX = 2.4F, HALL_ALPHA = 0.14F;
     // red embers drifting in the air: mostly specks, some brighter, a few near and large and soft
     static final int EMBER_COLOR = 0xFF2A2A, EMBER_HOT = 0xFF6A3A, EMBER_LIFE = 320;
-    static final float EMBERS_PER_TICK = 1.6F, EMBER_ALPHA = 0.9F, EMBER_PULSE = 0.45F;
+    static final float EMBERS_PER_TICK = 2.2F, EMBER_ALPHA = 0.95F, EMBER_PULSE = 0.45F;
     static final double EMBER_RADIUS = 48, EMBER_LOW = 74, EMBER_HIGH = 104;
     // the veil around each figure (The Fool's dark and dense), with glimmers in it
     static final int VEIL_COLOR = 0x7FD2DE, FOOL_VEIL_COLOR = 0x0C232B, GLIMMER = 0xC8F6FF, FOOL_GLIMMER = 0xFF3A3A;
@@ -181,12 +181,12 @@ public final class GrayFogMist {
         }
         // embers: specks drifting all round; now and then a brighter one, and rarely a big soft one close by
         for (int i = 0, n = count(EMBERS_PER_TICK, Math.max(0.5F, density), r); i < n; i++) {
-            double a = r.nextDouble() * Math.PI * 2, d = 3 + r.nextDouble() * EMBER_RADIUS;
+            double a = r.nextDouble() * Math.PI * 2, d = 3 + Math.pow(r.nextDouble(), 1.4) * EMBER_RADIUS;
             Vec3 at = new Vec3(cam.x + Math.cos(a) * d, EMBER_LOW + r.nextDouble() * (EMBER_HIGH - EMBER_LOW), cam.z + Math.sin(a) * d);
             float roll = r.nextFloat();
-            float size = roll < 0.75F ? between(r, 0.04F, 0.12F) : roll < 0.95F ? between(r, 0.16F, 0.32F) : between(r, 0.5F, 1.1F);
+            float size = roll < 0.65F ? between(r, 0.1F, 0.22F) : roll < 0.9F ? between(r, 0.3F, 0.55F) : between(r, 0.8F, 1.6F);
             Vec3 drift = new Vec3((r.nextDouble() - 0.5) * 0.01, 0.003 + r.nextDouble() * 0.004, (r.nextDouble() - 0.5) * 0.01).add(wind.scale(0.4));
-            light(mc, at, drift, r.nextInt(6) == 0 ? EMBER_HOT : EMBER_COLOR, roll < 0.95F ? EMBER_ALPHA : EMBER_ALPHA * 0.5F, size,
+            light(mc, at, drift, r.nextInt(6) == 0 ? EMBER_HOT : EMBER_COLOR, roll < 0.9F ? EMBER_ALPHA : EMBER_ALPHA * 0.55F, size,
                     EMBER_LIFE + r.nextInt(160), EMBER_PULSE, true);
         }
     }
