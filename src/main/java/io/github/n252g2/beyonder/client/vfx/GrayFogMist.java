@@ -185,6 +185,9 @@ public final class GrayFogMist {
             Vec3 at = new Vec3(cam.x + Math.cos(a) * d, EMBER_LOW + r.nextDouble() * (EMBER_HIGH - EMBER_LOW), cam.z + Math.sin(a) * d);
             float roll = r.nextFloat();
             float size = roll < 0.65F ? between(r, 0.1F, 0.22F) : roll < 0.9F ? between(r, 0.3F, 0.55F) : between(r, 0.8F, 1.6F);
+            if (roll >= 0.65F && Math.abs(at.x) < FogPalace.HALF_W + 2 && Math.abs(at.z) < FogPalace.HALF_L + 2 && at.y < FogPalace.FLOOR + 5) {
+                at = new Vec3(at.x, FogPalace.FLOOR + 5 + r.nextDouble() * 8, at.z); // big ones float clear of the table and its names
+            }
             Vec3 drift = new Vec3((r.nextDouble() - 0.5) * 0.01, 0.003 + r.nextDouble() * 0.004, (r.nextDouble() - 0.5) * 0.01).add(wind.scale(0.4));
             light(mc, at, drift, r.nextInt(6) == 0 ? EMBER_HOT : EMBER_COLOR, roll < 0.9F ? EMBER_ALPHA : EMBER_ALPHA * 0.55F, size,
                     EMBER_LIFE + r.nextInt(160), EMBER_PULSE, true);
