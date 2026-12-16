@@ -40,6 +40,13 @@ public final class SelfTest {
         }
         IntegratedServer server = mc.getSingleplayerServer();
         if (mc.player == null || mc.level == null || server == null) {
+            if (mc.screen instanceof net.minecraft.client.gui.screens.BackupConfirmScreen backup) {
+                // the experimental-settings question, should it still come: open the world without a backup
+                backup.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.Button b
+                                && b.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
+                                && tc.getKey().equals("selectWorld.backupJoinSkipButton"))
+                        .findFirst().ifPresent(c -> ((net.minecraft.client.gui.components.Button) c).onPress());
+            }
             if (++idle % 200 == 0) {
                 org.slf4j.LoggerFactory.getLogger("beyonder-selftest").info("waiting for the world (screen: {})",
                         mc.screen == null ? "none" : mc.screen.getClass().getSimpleName());

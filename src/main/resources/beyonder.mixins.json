@@ -20,7 +20,8 @@
     "ItemInHandLayerMixin",
     "ItemInHandRendererInvoker",
     "PlayerRendererMixin",
-    "ScreenMixin"
+    "ScreenMixin",
+    "WorldOpenFlowsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
