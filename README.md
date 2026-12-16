@@ -131,14 +131,18 @@ monsters. Stop one with a right click and they'll say a word. Nobody can hurt th
 saved: they appear out of sight and slip away once nobody's near. Numbers in the server config
 ('townsfolk'); a spawn egg for builders.
 
-**Tarot and dreams (Seer).** A Tarot Deck (three paper, an ink sac and a gold nugget) lays a three-card
-spread: yourself (how far your potion has settled, a spent spirit, slipping control), your road (the
-Corrupted or other danger nearby and which way, or company), and what comes (tonight's crimson moon, one
-in a day or two, smog, or a turn of fortune that brings Luck for three minutes). The cards turn over one
-by one on screen; reversed cards lie upside down, and at Sequence 9 a quarter of them come clouded (fewer
-lower down). A Seer who sleeps the night through wakes with a dream: tonight's crimson moon, today's smog,
-or a place worth finding (a shipwreck, a stronghold, a woodland mansion, trial chambers, buried treasure,
-a ruined portal or a village) with a spirit marker toward it. Both count as Seer acting.
+**Tarot and dreams (Seer).** Nobody can see how far their potion has settled: there is no digestion bar,
+percentage or notice anywhere (ops can still check with `/beyonder status`). To find out, find a Seer. A
+Seer uses a Tarot Deck (three paper, an ink sac and a gold nugget) on another player, who accepts with a
+click in chat; the Seer must stay close. The first card gives a rough sense of how far the potion has
+settled (barely begun, taking root, about halfway, mostly settled, almost, complete), truer at lower
+Sequences and always true once it's complete; the other two cards each bring a random gift (strength,
+speed, resistance, haste, night vision, luck, a ward, regeneration, water breathing, extra hearts or fire
+resistance) for 6, 8 or 10 minutes by the Seer's Sequence. Each player can have one reading a Minecraft
+day, the cards never speak of the one who holds them (so Seers need each other), and a reading costs the
+Seer Spirituality and counts as acting. A Seer who sleeps the night through wakes with a dream: tonight's
+crimson moon, today's smog, or a place worth finding (a shipwreck, a stronghold, a woodland mansion, trial
+chambers, buried treasure, a ruined portal or a village) with a spirit marker toward it.
 
 **Above the gray fog.** Ops give players tarot cards (`/beyonder fog assign <player> <card>`, e.g. `fool`,
 `justice`, `hanged_man`); one player per card, and The Fool is the host. A card holder rises by crouching and
