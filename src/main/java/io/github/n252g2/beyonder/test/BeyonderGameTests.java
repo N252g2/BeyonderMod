@@ -14,6 +14,7 @@ import io.github.n252g2.beyonder.core.Beyonders.Drink;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.core.TingenWeather;
 import io.github.n252g2.beyonder.item.BeyonderPotionItem;
+import io.github.n252g2.beyonder.pathway.seer.Divination;
 import io.github.n252g2.beyonder.pathway.seer.SeerPathway;
 import io.github.n252g2.beyonder.server.BuildCommand;
 import io.github.n252g2.beyonder.server.CrimsonNights;
@@ -279,6 +280,23 @@ public final class BeyonderGameTests {
         h.assertTrue(zombie.getHealth() == zombie.getMaxHealth(), "and starts at full health");
         CrimsonNights.empower(zombie);
         h.assertTrue(zombie.getMaxHealth() == health * 1.5F, "only once");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void tarotAndDreamsReadTheTruth(GameTestHelper h) {
+        h.assertTrue(Divination.daysToCrimson(0L) == 0, "the first night of a world isn't crimson");
+        h.assertTrue(Divination.daysToCrimson(24000L) == 7, "the day after a crimson night isn't a week from the next");
+        h.assertTrue(Divination.daysToCrimson(24000L * 6 + 1000L) == 2, "two days out from the crimson night counted wrongly");
+        h.assertTrue(Divination.clouded(9) > Divination.clouded(8) && Divination.clouded(8) > Divination.clouded(7),
+                "lower Sequences don't read the cards more clearly");
+        ServerPlayer seer = TestPlayers.quiet(h);
+        Beyonders.get(seer).become(Pathway.SEER, 7);
+        var spread = Divination.tarot(seer, Beyonders.get(seer), net.minecraft.util.RandomSource.create(5L));
+        h.assertTrue(spread.size() == 3, "a spread isn't three cards");
+        for (Divination.Card c : spread) {
+            h.assertTrue(c.arcana() >= 0 && c.arcana() < Divination.ARCANA.length, "a card outside the deck");
+        }
         h.succeed();
     }
 }

@@ -3,6 +3,7 @@ package io.github.n252g2.beyonder.test;
 import io.github.n252g2.beyonder.Beyonder;
 import io.github.n252g2.beyonder.combat.Clip;
 import io.github.n252g2.beyonder.combat.Combat;
+import io.github.n252g2.beyonder.combat.CombatHints;
 import io.github.n252g2.beyonder.combat.CombatRegistry;
 import io.github.n252g2.beyonder.combat.CombatTargets;
 import io.github.n252g2.beyonder.combat.Moveset;
@@ -231,6 +232,21 @@ public final class CombatGameTests {
         h.assertTrue(Movesets.of(new ItemStack(BeyonderItems.REVOLVER.get())) == null, "guns shoot instead");
         h.assertTrue(Movesets.of(new ItemStack(net.minecraft.world.item.Items.IRON_SWORD)) == Movesets.SWORD, "vanilla swords are swords");
         h.assertTrue(Equipment.Kind.of(new ItemStack(BeyonderItems.SPEAR.get())) == Equipment.Kind.STAFF, "a spear is carried like a staff");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void combatHintsAreShownOnceLearnt(GameTestHelper h) {
+        ServerPlayer player = TestPlayers.quiet(h);
+        h.assertTrue(CombatHints.seen(player) == 0, "a new player has already had hints");
+        CombatHints.onParry(player);
+        int afterParry = CombatHints.seen(player);
+        CombatHints.onParry(player);
+        h.assertTrue(afterParry != 0 && CombatHints.seen(player) == afterParry, "the first-parry hint isn't kept, or comes again");
+        CombatHints.onGuardBroken(player);
+        int afterBreak = CombatHints.seen(player);
+        CombatHints.onGuardBroken(player);
+        h.assertTrue(afterBreak != afterParry && CombatHints.seen(player) == afterBreak, "the broken-guard hint isn't kept, or comes again");
         h.succeed();
     }
 }

@@ -382,6 +382,9 @@ public final class Combat {
         if (event.getEntity() instanceof ServerPlayer player) {
             float amount = event.getAmount();
             float left = guarded(player, src, amount);
+            if (left == amount && amount > 0.0F) {
+                CombatHints.onUnguardedHit(player, src);
+            }
             if (left < 0.0F) {
                 event.setCanceled(true);
             } else if (left != amount) {
@@ -421,6 +424,7 @@ public final class Combat {
     }
 
     static void parry(ServerPlayer player, State s, DamageSource src) {
+        CombatHints.onParry(player);
         long now = player.level().getGameTime();
         s.riposteUntil = now + Balance.riposteTicks();
         Stamina.restore(player, Balance.parryRefund());
@@ -470,6 +474,7 @@ public final class Combat {
             return amount - absorbed;
         }
         // not enough left to hold: the guard gives
+        CombatHints.onGuardBroken(player);
         float held = cost > 0.0F ? have / cost : 1.0F;
         Stamina.spend(player, cost, true);
         s.guarding = false;

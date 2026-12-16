@@ -30,6 +30,10 @@ public final class SeerPathway implements PathwayPowers {
     public static final Act DIVINE_PENDULUM = Act.of("pendulum", Pathway.SEER, 9, 6.0F);
     /** Seer: flipping a coin for an answer. */
     public static final Act DIVINE_COIN = Act.of("coin", Pathway.SEER, 9, 3.0F);
+    /** Laying a tarot spread. */
+    public static final Act DIVINE_TAROT = Act.of("tarot", Pathway.SEER, 9, 5.0F);
+    /** Waking from a dream divination. */
+    public static final Act DIVINE_DREAM = Act.of("dream", Pathway.SEER, 9, 8.0F);
     /** Seer: watching living things with Spirit Vision open, per second. */
     public static final Act OBSERVE = Act.steady("spirit_vision", Pathway.SEER, 9, 0.15F);
     /** Clown: defeating a hostile creature with a thrown card. */
@@ -53,6 +57,7 @@ public final class SeerPathway implements PathwayPowers {
     public static void init() {
         Beyonders.registerPowers(Pathway.SEER, new SeerPathway());
         SeerPassives.register();
+        Divination.register();
     }
 
     @Override

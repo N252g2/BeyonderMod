@@ -17,6 +17,7 @@ import io.github.n252g2.beyonder.item.PendulumItem;
 import io.github.n252g2.beyonder.item.RevolverItem;
 import io.github.n252g2.beyonder.item.StaffItem;
 import io.github.n252g2.beyonder.item.SwordCaneItem;
+import io.github.n252g2.beyonder.item.TarotDeckItem;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.item.Item;
@@ -86,6 +87,8 @@ public final class BeyonderItems {
     public static final DeferredItem<BeyonderPotionItem> SHERIFF_POTION = potion("sheriff_potion", Pathway.ARBITER, 8, Rarity.UNCOMMON);
     public static final DeferredItem<PendulumItem> PENDULUM = Beyonder.ITEMS.registerItem("spirit_pendulum",
             PendulumItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<TarotDeckItem> TAROT_DECK = Beyonder.ITEMS.registerItem("tarot_deck",
+            TarotDeckItem::new, new Item.Properties().stacksTo(1));
 
     // ------------------------------------------------------------------ ingredients (declared before the formulas, which list them)
 
@@ -270,7 +273,7 @@ public final class BeyonderItems {
     }
 
     public static List<DeferredItem<? extends Item>> tabItems() {
-        List<DeferredItem<? extends Item>> all = new ArrayList<>(List.of(SEER_POTION, CLOWN_POTION, MAGICIAN_POTION, PENDULUM,
+        List<DeferredItem<? extends Item>> all = new ArrayList<>(List.of(SEER_POTION, CLOWN_POTION, MAGICIAN_POTION, PENDULUM, TAROT_DECK,
                 SEER_FORMULA, CLOWN_FORMULA, MAGICIAN_FORMULA,
                 STARLIT_LAVENDER, DREAM_MOSS, WRAITH_ASH, SHADOW_SILK, PHANTOM_EYE, MIRROR_SHARD, CRIMSON_SPORE));
         all.addAll(List.of(

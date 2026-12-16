@@ -1,5 +1,6 @@
 package io.github.n252g2.beyonder.core;
 
+import com.mojang.serialization.Codec;
 import io.github.n252g2.beyonder.Beyonder;
 import io.github.n252g2.beyonder.stats.StatsData;
 import net.neoforged.bus.api.IEventBus;
@@ -46,6 +47,13 @@ public final class BeyonderAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<AbilityBarData>> ABILITY_BAR =
             TYPES.register("ability_bar", () -> AttachmentType.builder(AbilityBarData::new)
                     .serialize(AbilityBarData.CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    /** Which tutorial hints a player has had (see combat.CombatHints). Survives death. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> HINTS =
+            TYPES.register("hints", () -> AttachmentType.builder(() -> 0)
+                    .serialize(Codec.INT)
                     .copyOnDeath()
                     .build());
 

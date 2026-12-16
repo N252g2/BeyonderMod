@@ -14,7 +14,9 @@ import io.github.n252g2.beyonder.net.CharacterSyncPayload;
 import io.github.n252g2.beyonder.net.ClientInbox;
 import io.github.n252g2.beyonder.net.CreateCharacterPayload;
 import io.github.n252g2.beyonder.net.EquipStatePayload;
+import io.github.n252g2.beyonder.net.TarotPayload;
 import io.github.n252g2.beyonder.npc.Townsfolk;
+import io.github.n252g2.beyonder.pathway.seer.Divination;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -24,6 +26,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -325,6 +328,20 @@ final class AnimShots {
         STEPS.add(new Step(4, () -> server.execute(() -> server.overworld()
                 .getEntitiesOfClass(Townsfolk.class, new AABB(street, street).inflate(48.0)).forEach(Townsfolk::discard)),
                 new int[] {}, "settle"));
+
+        // a tarot spread laid out (the cards turn over one by one)
+        STEPS.add(new Step(90, () -> {
+            mc.options.hideGui = false;
+            mc.setScreen(new TarotScreen(new TarotPayload(List.of(
+                    new Divination.Card(21, false, Component.translatable("tarot.beyonder.reading.ready")),
+                    new Divination.Card(16, false, Component.translatable("tarot.beyonder.reading.danger",
+                            Component.translatable("direction.beyonder.north_east"), Component.translatable("distance.beyonder.nearby"))),
+                    new Divination.Card(18, true, Component.translatable("tarot.beyonder.reading.clouded"))))));
+        }, new int[] {20, 89}, "tarot"));
+        STEPS.add(new Step(4, () -> {
+            mc.setScreen(null);
+            mc.options.hideGui = true;
+        }, new int[] {}, "settle"));
 
         // the creator's live preview (shown as if this character weren't made yet), standing, walking and running
         CharacterSyncPayload[] real = new CharacterSyncPayload[1];

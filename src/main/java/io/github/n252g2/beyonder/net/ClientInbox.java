@@ -146,6 +146,17 @@ public final class ClientInbox {
         BREWS.add(payload);
     }
 
+    private static final java.util.concurrent.ConcurrentLinkedQueue<TarotPayload> TAROT = new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    public static void accept(TarotPayload payload) {
+        TAROT.add(payload);
+    }
+
+    /** The newest tarot spread to lay out, if one came. */
+    public static TarotPayload pollTarot() {
+        return TAROT.poll();
+    }
+
     public static BrewStartPayload pollBrew() {
         return BREWS.poll();
     }

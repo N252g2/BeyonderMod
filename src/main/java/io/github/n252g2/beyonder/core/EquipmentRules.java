@@ -1,5 +1,6 @@
 package io.github.n252g2.beyonder.core;
 
+import io.github.n252g2.beyonder.combat.CombatHints;
 import io.github.n252g2.beyonder.net.EquipActionPayload;
 import io.github.n252g2.beyonder.net.EquipStatePayload;
 import io.github.n252g2.beyonder.net.PlayerAnimPayload;
@@ -91,6 +92,7 @@ public final class EquipmentRules {
         sound(player, kind, true);
         anim(player, PlayerAnim.DRAW, kind.ordinal(), false); // the drawing client already plays it
         sync(player);
+        CombatHints.onDraw(player);
     }
 
     public static void sheathe(ServerPlayer player) {

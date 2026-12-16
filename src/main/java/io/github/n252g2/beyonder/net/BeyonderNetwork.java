@@ -86,6 +86,8 @@ public final class BeyonderNetwork {
                 }));
         registrar.playToClient(BrewStartPayload.TYPE, BrewStartPayload.STREAM_CODEC,
                 (payload, context) -> ClientInbox.accept(payload));
+        registrar.playToClient(TarotPayload.TYPE, TarotPayload.STREAM_CODEC,
+                (payload, context) -> ClientInbox.accept(payload));
         registrar.playToServer(BrewResultPayload.TYPE, BrewResultPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {

@@ -22,7 +22,7 @@ JAVA = os.path.join(ROOT, "src", "main", "java")
 LANG = os.path.join(ROOT, "src", "main", "resources", "assets", "beyonder", "lang", "en_us.json")
 
 PREFIXES = ("message", "tooltip", "screen", "hud", "command", "ability", "pathway", "acting", "quality",
-            "slot", "appearance", "background", "vision", "marker", "direction", "distance", "key", "townsfolk")
+            "slot", "appearance", "background", "vision", "marker", "direction", "distance", "key", "townsfolk", "hint", "tarot", "dream")
 
 
 def java_sources():
@@ -60,6 +60,13 @@ def built_keys(src):
             for seq in range(int(lowest), 10):
                 keys.add(f"acting.beyonder.{pid}.{seq}")
     keys.add("pathway.beyonder.mortal")
+    # tarot cards by arcana id (Divination.ARCANA) and dream places ("dream.beyonder.place." + key)
+    m = re.search(r'ARCANA\s*=\s*\{([^}]*)\}', every)
+    if m:
+        for card in re.findall(r'"([a-z_]+)"', m.group(1)):
+            keys.add(f"tarot.beyonder.card.{card}")
+    for place in re.findall(r'new Place\(StructureTags\.[A-Z_]+,\s*"([a-z_]+)"\)', every):
+        keys.add(f"dream.beyonder.place.{place}")
     # townsfolk: what a passer-by says when stopped (static final int DAY_LINES = 16, NIGHT_LINES = 8;)
     m = re.search(r'DAY_LINES\s*=\s*(\d+),\s*NIGHT_LINES\s*=\s*(\d+)', every)
     if m:
