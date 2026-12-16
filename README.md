@@ -140,6 +140,20 @@ lower down). A Seer who sleeps the night through wakes with a dream: tonight's c
 or a place worth finding (a shipwreck, a stronghold, a woodland mansion, trial chambers, buried treasure,
 a ruined portal or a village) with a spirit marker toward it. Both count as Seer acting.
 
+**Above the gray fog.** Ops give players tarot cards (`/beyonder fog assign <player> <card>`, e.g. `fool`,
+`justice`, `hanged_man`); one player per card, and The Fool is the host. A card holder rises by crouching and
+walking four steps in a tight circle, counterclockwise: mist swirls up around them, the world greys and
+narrows until it closes over their eyes, then parts to show a palace adrift on an endless sea of mist,
+with a long bronze table and a high-backed chair for every card (The Fool's on a dais at the head, under a
+great round window). Only the mind goes: the body stays where it stood, eyes closed, head bowed, and a
+blow to it tears the mind straight back with a red jolt (and the blow lands). Up there everyone is a
+veiled figure of mist and light (The Fool's darker), named only by their card; what is said there is
+heard only there; nothing can be hurt or broken. Walk the circle clockwise (or `/beyonder fog leave`) to
+wake back in your body. The Fool (or an op) can `/beyonder fog convene` every card holder at once (the
+mist rises crimson-tinged for a summons) and `/beyonder fog dismiss` them. The mist is all particles
+(`client/vfx/GrayFogMist`, every number in one block at the top); *Gray Fog mist* in the client config
+thins or thickens it. `/beyonder fog list` shows the cards (who holds them, for ops).
+
 **The Tab menu.** Tab opens Beyonder's menu in place of the player list: your **character** (the pathway's
 ten Sequences as a skill tree, with digestion, each Sequence's powers, how to act out your own, and the
 corruption track), your **stats** (each one's level, progress, bonus and how to train it), the **map** (Tingen's inked city plan with its streets, rivers, districts and landmarks

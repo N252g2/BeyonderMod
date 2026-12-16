@@ -72,6 +72,14 @@ src/main/java/io/github/n252g2/beyonder/
                            effect, attributes and spawn rules; CorruptedMob is their base (goals, swing and
                            skill animation events, wind-ups, voices, no friendly fire); one class per kind
                            holds its skills. Spawns: data/beyonder/neoforge/biome_modifier/corrupted.json
+  fog/                   the space above the gray fog: GrayFog (the dimension beyonder:gray_fog, the ritual
+                           (crouched four-step circle), rising, leaving, being torn back, convening, the rules up
+                           there, chat by card), FogRoles (who holds which card, saved), MindTrip (where a body was
+                           left), FogPalace (builds the palace once; seats), Vessel (the body left behind), FogSeat
+                           and HighChairBlock (sitting), BronzeTableBlock, FogCommand. Client: GrayFogClient (the
+                           dimension's look, the journey's fades, veils, card names over the table) and
+                           client/vfx/GrayFogMist (all the mist, as particles). Data: dimension, dimension_type and
+                           worldgen/biome gray_fog.json
   npc/                   townsfolk: Townsfolk (passers-by: random looks suited to a bearing, street strolling,
                            chatting in pairs, fleeing monsters, unhurtable, never saved) and TownsfolkSpawner
                            (their type and egg, and bringing them in around players in the city by time of day).
