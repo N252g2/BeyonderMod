@@ -22,7 +22,7 @@ public final class GrayFogMist {
     static final float WIND = 0.014F, WIND_TURN = 0.0004F;
     // the sea of mist below the palace
     static final int SEA_PER_TICK = 4, SEA_LIFE = 240, SEA_COLOR = 0xD2D4DA;
-    static final double SEA_INNER = 6, SEA_RADIUS = 110, SEA_LOW = 56, SEA_HIGH = 77;
+    static final double SEA_INNER = 6, SEA_RADIUS = 110, SEA_LOW = 54, SEA_HIGH = 74;
     static final float SEA_SIZE_MIN = 3.5F, SEA_SIZE_MAX = 7.5F, SEA_ALPHA = 0.55F;
     // the veil rolling overhead
     static final int HIGH_PER_TICK = 1, HIGH_LIFE = 300, HIGH_COLOR = 0xC6C8CE;
