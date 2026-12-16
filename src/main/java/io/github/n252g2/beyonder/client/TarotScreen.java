@@ -69,14 +69,16 @@ public class TarotScreen extends Screen {
         int gap = Math.min(40, Math.max(12, (width - n * CARD_W) / (n + 1)));
         int columnW = CARD_W + gap;
         int left = (width - (n * CARD_W + (n - 1) * gap)) / 2;
-        int top = Math.max(24, height / 2 - CARD_H / 2 - 40);
-        MenuStyle.heading(g, title, (width - font.width(MenuStyle.title(title))) / 2, top - 20);
+        int top = Math.max(34, height / 2 - CARD_H / 2 - 44);
+        int panelW = n * CARD_W + (n - 1) * gap + 48, panelBottom = Math.min(height - 28, top + CARD_H + 94);
+        MenuStyle.panel(g, (width - panelW) / 2, top - 32, panelW, panelBottom - (top - 32));
+        MenuStyle.heading(g, title, (width - font.width(MenuStyle.title(title))) / 2, top - 26);
         float t = age + partial;
         for (int i = 0; i < n; i++) {
             Divination.Card card = spread.cards().get(i);
             int x = left + i * columnW;
             Component position = Component.translatable("screen.beyonder.tarot." + POSITIONS[Math.min(i, POSITIONS.length - 1)]);
-            MenuStyle.text(g, position, x + (CARD_W - font.width(position)) / 2, top - 8, MenuStyle.FADED);
+            g.drawString(font, position, x + (CARD_W - font.width(position)) / 2, top - 12, MenuStyle.BRASS, false);
             float turn = Mth.clamp((t - 8 - i * 20) / 10.0F, 0.0F, 1.0F); // 0 face down .. 1 face up
             float squash = Math.abs(Mth.cos(turn * Mth.PI));
             boolean faceUp = turn > 0.5F;
@@ -106,7 +108,7 @@ public class TarotScreen extends Screen {
         }
         if (t > 20 * n + 10) {
             Component hint = Component.translatable("screen.beyonder.tarot.close");
-            MenuStyle.text(g, hint, (width - font.width(hint)) / 2, height - 16, MenuStyle.FADED);
+            MenuStyle.text(g, hint, (width - font.width(hint)) / 2, panelBottom - 12, MenuStyle.FADED);
         }
     }
 
