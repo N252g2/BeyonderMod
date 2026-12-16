@@ -78,7 +78,7 @@ public final class GrayFogClient {
             "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI"};
     /** How near a card's name must be to show, and how big it is. */
     static final double PLACARD_RANGE = 22.0;
-    static final float PLACARD_SCALE = 0.012F;
+    static final float PLACARD_SCALE = 0.01F;
 
     /** Each card's numeral and name, floating over the table in front of its seat, facing whoever looks. */
     private static void onRenderLevel(RenderLevelStageEvent event) {
@@ -93,8 +93,8 @@ public final class GrayFogClient {
         for (int a = 0; a < NUMERALS.length; a++) {
             Vec3 at = FogPalace.placard(a);
             double d = at.distanceTo(cam);
-            if (d > PLACARD_RANGE) {
-                continue;
+            if (d > PLACARD_RANGE || d < 1.7) {
+                continue; // too far to read, or right under the sitter's nose
             }
             int alpha = Math.max(8, (int) (Mth.clamp((PLACARD_RANGE - d) / 6.0, 0.0, 1.0) * 255.0));
             Component text = Component.literal(NUMERALS[a] + "  ").withColor(0xC8A060).append(GrayFog.card(a).copy().withColor(0xEDE0C0));
