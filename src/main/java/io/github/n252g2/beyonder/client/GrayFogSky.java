@@ -21,7 +21,7 @@ import org.joml.Matrix4f;
 final class GrayFogSky {
     static final ResourceLocation TEXTURE = Beyonder.id("textures/environment/gray_fog_sky.png");
     /** How fast the heavens turn (degrees a tick) and how much they breathe. */
-    static final float TURN = 0.0015F, BREATH = 0.08F;
+    static final float TURN = 0.0015F, BREATH = 0.08F, BRIGHTNESS = 1.3F;
     private static VertexBuffer sphere;
     private static boolean filtered;
 
@@ -62,7 +62,7 @@ final class GrayFogSky {
             Minecraft.getInstance().getTextureManager().getTexture(TEXTURE).setFilter(true, false);
             filtered = true;
         }
-        float glow = 1.0F - BREATH * 0.5F + BREATH * 0.5F * Mth.sin(time * 0.01F);
+        float glow = BRIGHTNESS * (1.0F - BREATH * 0.5F + BREATH * 0.5F * Mth.sin(time * 0.01F));
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
         RenderSystem.setShader(GameRenderer::getPositionTexShader);

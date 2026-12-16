@@ -11,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The gray fog itself, made of particles ({@link FogParticle}): a sea of teal mist below the palace,
  * dark in its depths and lit cyan on its crests; banks of fog rising all around to the horizon, glowing
- * from within here and there; a dark veil drifting overhead across the stars; billows spilling up over
+ * from within here and there; low mist rolling across the palace floor; a dark veil drifting overhead across the stars; billows spilling up over
  * the palace's edges; faint wisps in the hall; red embers drifting everywhere, a few near and large; the
  * haze that veils each figure (The Fool's dark and dense); and the mist that swirls up around someone
  * rising, parts on arrival, closes on leaving and thins as they wake. Every number that shapes the look
@@ -28,25 +28,28 @@ public final class GrayFogMist {
     static final float SEA_DEEP_ALPHA = 0.55F, SEA_ALPHA = 0.42F, CREST_ALPHA = 0.3F;
     static final float SEA_SIZE_MIN = 4.5F, SEA_SIZE_MAX = 11.0F;
     // banks of fog rising all around the palace (never over the hall), darker low and lit high
-    static final int BANK_PER_TICK = 10, BANK_LOW_COLOR = 0x184654, BANK_HIGH_COLOR = 0x4A9CAD, BANK_LIFE = 300;
-    static final double BANK_INNER = 22, BANK_RADIUS = 100, BANK_LOW = 68, BANK_HIGH = 104, BANK_CLEAR = 5;
-    static final float BANK_SIZE_MIN = 5.0F, BANK_SIZE_MAX = 12.0F, BANK_ALPHA = 0.38F;
+    static final int BANK_PER_TICK = 16, BANK_LOW_COLOR = 0x1A4A58, BANK_HIGH_COLOR = 0x4FA3B4, BANK_LIFE = 320;
+    static final double BANK_INNER = 17, BANK_RADIUS = 95, BANK_LOW = 64, BANK_HIGH = 98, BANK_CLEAR = 3;
+    static final float BANK_SIZE_MIN = 5.0F, BANK_SIZE_MAX = 12.0F, BANK_ALPHA = 0.55F;
+    // low mist rolling across the palace floor, under the tabletop (clear of the card names)
+    static final int FLOOR_PER_TICK = 3, FLOOR_COLOR = 0x5AAFBF, FLOOR_LIFE = 180;
+    static final float FLOOR_SIZE_MIN = 1.4F, FLOOR_SIZE_MAX = 3.0F, FLOOR_ALPHA = 0.2F;
     // light caught inside the fog: big faint glowing patches
-    static final int GLOW_PER_TICK = 1, GLOW_COLOR = 0x2E95A8, GLOW_LIFE = 260;
+    static final int GLOW_PER_TICK = 2, GLOW_COLOR = 0x2E95A8, GLOW_LIFE = 260;
     static final float GLOW_ALPHA = 0.12F, GLOW_SIZE_MIN = 6.0F, GLOW_SIZE_MAX = 13.0F;
     // a dark veil drifting overhead, across the stars
     static final int HIGH_PER_TICK = 2, HIGH_COLOR = 0x10303A, HIGH_LIFE = 320;
     static final double HIGH_RADIUS = 90, HIGH_LOW = 104, HIGH_HIGH = 126;
     static final float HIGH_SIZE_MIN = 7.0F, HIGH_SIZE_MAX = 13.0F, HIGH_ALPHA = 0.32F;
     // billows spilling up over the palace's edges
-    static final int EDGE_PER_TICK = 3, EDGE_COLOR = 0x4FA4B5, EDGE_LIFE = 150;
+    static final int EDGE_PER_TICK = 6, EDGE_COLOR = 0x4FA4B5, EDGE_LIFE = 160;
     static final float EDGE_SIZE_MIN = 1.8F, EDGE_SIZE_MAX = 3.8F, EDGE_ALPHA = 0.42F, EDGE_RISE = 0.012F;
     // wisps drifting through the hall, above head height (clear of the card names)
     static final int HALL_PER_TICK = 1, HALL_COLOR = 0x74C4D0, HALL_LIFE = 170;
     static final float HALL_SIZE_MIN = 1.0F, HALL_SIZE_MAX = 2.4F, HALL_ALPHA = 0.14F;
     // red embers drifting in the air: mostly specks, some brighter, a few near and large and soft
     static final int EMBER_COLOR = 0xFF2A2A, EMBER_HOT = 0xFF6A3A, EMBER_LIFE = 320;
-    static final float EMBERS_PER_TICK = 0.8F, EMBER_ALPHA = 0.85F, EMBER_PULSE = 0.45F;
+    static final float EMBERS_PER_TICK = 1.6F, EMBER_ALPHA = 0.9F, EMBER_PULSE = 0.45F;
     static final double EMBER_RADIUS = 48, EMBER_LOW = 74, EMBER_HIGH = 104;
     // the veil around each figure (The Fool's dark and dense), with glimmers in it
     static final int VEIL_COLOR = 0x7FD2DE, FOOL_VEIL_COLOR = 0x0C232B, GLIMMER = 0xC8F6FF, FOOL_GLIMMER = 0xFF3A3A;
@@ -164,6 +167,12 @@ public final class GrayFogMist {
             Vec3 at = new Vec3(x + out.x * push, FogPalace.FLOOR - 3.0 + r.nextDouble() * 3.5, z + out.z * push);
             puff(mc, at, out.scale(-0.006).add(0, EDGE_RISE * (0.6F + r.nextFloat()), 0).add(wind.scale(0.5)), EDGE_COLOR, EDGE_ALPHA,
                     between(r, EDGE_SIZE_MIN, EDGE_SIZE_MAX), 1.5F, EDGE_LIFE + r.nextInt(40));
+        }
+        for (int i = 0, n = count(FLOOR_PER_TICK, density, r); i < n; i++) {
+            Vec3 at = new Vec3((r.nextDouble() * 2 - 1) * (FogPalace.HALF_W - 0.5), FogPalace.FLOOR + 1.05 + r.nextDouble() * 0.45,
+                    (r.nextDouble() * 2 - 1) * (FogPalace.HALF_L - 0.5));
+            puff(mc, at, wind.scale(0.8).add(0, -0.0005, 0), FLOOR_COLOR, FLOOR_ALPHA, between(r, FLOOR_SIZE_MIN, FLOOR_SIZE_MAX), 1.5F,
+                    FLOOR_LIFE + r.nextInt(60));
         }
         for (int i = 0, n = count(HALL_PER_TICK, density, r); i < n; i++) {
             Vec3 at = new Vec3((r.nextDouble() * 2 - 1) * (FogPalace.HALF_W - 1), FogPalace.FLOOR + 4.5 + r.nextDouble() * 8,
