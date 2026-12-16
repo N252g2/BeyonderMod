@@ -10,8 +10,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The gray fog itself, made of particles: an endless sea of slow, wide puffs below the palace, a veil
- * rolling overhead, billows spilling up over the palace's edges, thin wisps drifting through the hall,
+ * The gray fog itself, made of particles: an endless sea of slow, wide puffs below the palace, banks of
+ * fog rising all around it to the horizon, a veil rolling overhead, billows spilling up over the palace's edges, thin wisps drifting through the hall,
  * the haze that veils each figure (thicker and darker around The Fool), and the mist that swirls up
  * around someone rising, parts on arrival, closes on leaving and thins as they wake. Every number that
  * shapes the look is in THE LOOK below.
@@ -21,11 +21,15 @@ public final class GrayFogMist {
     // the wind that carries everything (blocks a tick, and how fast its heading wanders)
     static final float WIND = 0.014F, WIND_TURN = 0.0004F;
     // the sea of mist below the palace
-    static final int SEA_PER_TICK = 4, SEA_LIFE = 240, SEA_COLOR = 0xD2D4DA;
-    static final double SEA_INNER = 6, SEA_RADIUS = 110, SEA_LOW = 54, SEA_HIGH = 74;
-    static final float SEA_SIZE_MIN = 3.5F, SEA_SIZE_MAX = 7.5F, SEA_ALPHA = 0.55F;
+    static final int SEA_PER_TICK = 12, SEA_LIFE = 280, SEA_COLOR = 0xD2D4DA;
+    static final double SEA_INNER = 6, SEA_RADIUS = 110, SEA_LOW = 52, SEA_HIGH = 76;
+    static final float SEA_SIZE_MIN = 4.0F, SEA_SIZE_MAX = 10.0F, SEA_ALPHA = 0.42F;
+    // banks of fog rising all around the palace (never over the hall itself)
+    static final int BANK_PER_TICK = 10, BANK_LIFE = 280, BANK_COLOR = 0xD6D8DE;
+    static final double BANK_INNER = 22, BANK_RADIUS = 100, BANK_LOW = 70, BANK_HIGH = 102, BANK_CLEAR = 5;
+    static final float BANK_SIZE_MIN = 5.0F, BANK_SIZE_MAX = 11.0F, BANK_ALPHA = 0.36F;
     // the veil rolling overhead
-    static final int HIGH_PER_TICK = 1, HIGH_LIFE = 300, HIGH_COLOR = 0xC6C8CE;
+    static final int HIGH_PER_TICK = 3, HIGH_LIFE = 300, HIGH_COLOR = 0xC6C8CE;
     static final double HIGH_RADIUS = 80, HIGH_LOW = 100, HIGH_HIGH = 122;
     static final float HIGH_SIZE_MIN = 6.0F, HIGH_SIZE_MAX = 11.0F, HIGH_ALPHA = 0.34F;
     // billows spilling up over the palace's edges
@@ -73,6 +77,16 @@ public final class GrayFogMist {
             puff(at, wind.add(0, (r.nextFloat() - 0.5F) * 0.002F, 0), SEA_COLOR, SEA_ALPHA,
                     between(r, SEA_SIZE_MIN, SEA_SIZE_MAX), 1.3F, SEA_LIFE + r.nextInt(80), r);
         }
+        // the banks: anywhere around the palace out to the horizon, but kept clear of the hall
+        for (int i = 0; i < Math.round(BANK_PER_TICK * density); i++) {
+            double a = r.nextDouble() * Math.PI * 2, d = BANK_INNER + Math.sqrt(r.nextDouble()) * (BANK_RADIUS - BANK_INNER);
+            double x = Math.cos(a) * d, z = Math.sin(a) * d;
+            if (Math.abs(x) < FogPalace.HALF_W + BANK_CLEAR && Math.abs(z) < FogPalace.HALF_L + BANK_CLEAR) {
+                continue;
+            }
+            Vec3 at = new Vec3(x, BANK_LOW + r.nextDouble() * (BANK_HIGH - BANK_LOW), z);
+            puff(at, wind, BANK_COLOR, BANK_ALPHA, between(r, BANK_SIZE_MIN, BANK_SIZE_MAX), 1.3F, BANK_LIFE + r.nextInt(80), r);
+        }
         for (int i = 0; i < Math.round(HIGH_PER_TICK * density); i++) {
             double a = r.nextDouble() * Math.PI * 2, d = Math.sqrt(r.nextDouble()) * HIGH_RADIUS;
             Vec3 at = new Vec3(cam.x + Math.cos(a) * d, HIGH_LOW + r.nextDouble() * (HIGH_HIGH - HIGH_LOW), cam.z + Math.sin(a) * d);
@@ -102,7 +116,8 @@ public final class GrayFogMist {
                     EDGE_ALPHA, between(r, EDGE_SIZE_MIN, EDGE_SIZE_MAX), 1.5F, EDGE_LIFE + r.nextInt(40), r);
         }
         for (int i = 0; i < Math.round(HALL_PER_TICK * density); i++) {
-            Vec3 at = new Vec3((r.nextDouble() * 2 - 1) * (FogPalace.HALF_W - 1), FogPalace.FLOOR + 1 + r.nextDouble() * 8,
+            // above head height, so they never drift across the card names on the table
+            Vec3 at = new Vec3((r.nextDouble() * 2 - 1) * (FogPalace.HALF_W - 1), FogPalace.FLOOR + 4.5 + r.nextDouble() * 8,
                     (r.nextDouble() * 2 - 1) * (FogPalace.HALF_L - 1));
             puff(at, wind.scale(0.6), HALL_COLOR, HALL_ALPHA, between(r, HALL_SIZE_MIN, HALL_SIZE_MAX), 1.4F, HALL_LIFE + r.nextInt(60), r);
         }

@@ -13,8 +13,8 @@ import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
- * A tarot spread laid out: three cards face down that turn over one after another (yourself, your
- * road, what comes), each with its reading beneath. Reversed cards lie upside down. Click or Esc to
+ * A tarot reading laid out: three cards face down that turn over one after another (how far the potion
+ * has settled, then two gifts), each with its meaning beneath. Reversed cards lie upside down. Click or Esc to
  * put them away. Card faces are drawn here, not textures: a numeral, the card's sign and its name.
  */
 public class TarotScreen extends Screen {
@@ -24,14 +24,14 @@ public class TarotScreen extends Screen {
     private static final String[] SIGNS = {"✧", "∞", "☽", "♀", "♔", "✠", "♥", "⚔",
             "♌", "✦", "☸", "⚖", "⚓", "☠", "⚱", "♄", "♜", "★", "☾",
             "☀", "♫", "◎"};
-    private static final String[] POSITIONS = {"self", "road", "coming"};
+    private static final String[] POSITIONS = {"potion", "gift", "gift"};
     private static final int CARD_W = 62, CARD_H = 100;
 
     private final TarotPayload spread;
     private int age;
 
     public TarotScreen(TarotPayload spread) {
-        super(Component.translatable("screen.beyonder.tarot"));
+        super(spread.title().getString().isEmpty() ? Component.translatable("screen.beyonder.tarot") : spread.title());
         this.spread = spread;
     }
 

@@ -57,6 +57,13 @@ public final class BeyonderAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** The day this player's cards were last read by a Seer (one reading a day). Survives death. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> TAROT_DAY =
+            TYPES.register("tarot_day", () -> AttachmentType.builder(() -> -1L)
+                    .serialize(Codec.LONG)
+                    .copyOnDeath()
+                    .build());
+
     private BeyonderAttachments() {}
 
     public static void register(IEventBus modBus) {

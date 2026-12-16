@@ -10,14 +10,14 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Server to client: a tarot spread to lay out (each card's arcana, whether it's reversed, and its reading). */
-public record TarotPayload(List<Divination.Card> cards) implements CustomPacketPayload {
+/** Server to client: a tarot reading to lay out (each card's arcana, whether it's reversed, its meaning) and whose cards they are. */
+public record TarotPayload(List<Divination.Card> cards, Component title) implements CustomPacketPayload {
     public static final Type<TarotPayload> TYPE = new Type<>(Beyonder.id("tarot"));
     public static final StreamCodec<RegistryFriendlyByteBuf, TarotPayload> STREAM_CODEC =
             CustomPacketPayload.codec(TarotPayload::write, TarotPayload::new);
 
     private TarotPayload(RegistryFriendlyByteBuf buf) {
-        this(read(buf));
+        this(read(buf), ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf));
     }
 
     private static List<Divination.Card> read(RegistryFriendlyByteBuf buf) {
@@ -39,6 +39,7 @@ public record TarotPayload(List<Divination.Card> cards) implements CustomPacketP
             buf.writeBoolean(c.reversed());
             ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, c.reading());
         }
+        ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, title);
     }
 
     @Override

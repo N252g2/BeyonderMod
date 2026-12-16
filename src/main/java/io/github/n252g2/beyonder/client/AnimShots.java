@@ -337,10 +337,10 @@ final class AnimShots {
         STEPS.add(new Step(90, () -> {
             mc.options.hideGui = false;
             mc.setScreen(new TarotScreen(new TarotPayload(List.of(
-                    new Divination.Card(21, false, Component.translatable("tarot.beyonder.reading.ready")),
-                    new Divination.Card(16, false, Component.translatable("tarot.beyonder.reading.danger",
-                            Component.translatable("direction.beyonder.north_east"), Component.translatable("distance.beyonder.nearby"))),
-                    new Divination.Card(18, true, Component.translatable("tarot.beyonder.reading.clouded"))))));
+                    new Divination.Card(17, false, Component.translatable("tarot.beyonder.potion.most")),
+                    new Divination.Card(7, false, Component.translatable("tarot.beyonder.gift.speed", 8)),
+                    new Divination.Card(10, false, Component.translatable("tarot.beyonder.gift.luck", 8))),
+                    Component.translatable("screen.beyonder.tarot.for_you", Component.literal("Edmund Hale")))));
         }, new int[] {20, 89}, "tarot"));
         STEPS.add(new Step(4, () -> {
             mc.setScreen(null);
@@ -386,7 +386,7 @@ final class AnimShots {
         }), new int[] {21}, "fog_body"));
         STEPS.add(new Step(66, () -> {
             mc.options.hideGui = false;
-            ClientConfig.GRAY_FOG_MIST.set(0.75); // a little lighter for CI's software renderer
+            ClientConfig.GRAY_FOG_MIST.set(0.35); // much lighter for CI's software renderer
             server.execute(() -> {
                 server.overworld().getEntitiesOfClass(Vessel.class, new AABB(by, by).inflate(8.0))
                         .forEach(Vessel::discard);

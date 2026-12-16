@@ -12,6 +12,7 @@ import io.github.n252g2.beyonder.core.Characters;
 import io.github.n252g2.beyonder.core.Corruption;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.fog.FogCommand;
+import io.github.n252g2.beyonder.pathway.seer.Divination;
 import io.github.n252g2.beyonder.server.city.CityCommand;
 import io.github.n252g2.beyonder.stats.StatsCommand;
 import java.util.Collection;
@@ -42,6 +43,8 @@ public final class BeyonderCommands {
                 .then(CityCommand.node())
                 .then(StatsCommand.node())
                 .then(FogCommand.node())
+                .then(Commands.literal("tarot").then(Commands.literal("accept")
+                        .executes(ctx -> Divination.accept(ctx.getSource().getPlayerOrException()))))
                 .then(Commands.literal("status")
                         .executes(ctx -> status(ctx.getSource(), ctx.getSource().getPlayerOrException()))
                         .then(Commands.argument("player", EntityArgument.player()).requires(s -> s.hasPermission(2))
@@ -128,11 +131,15 @@ public final class BeyonderCommands {
 
     private static int status(CommandSourceStack source, ServerPlayer player) {
         BeyonderData d = Beyonders.get(player);
-        Component text = d.isBeyonder()
+        // digestion only for ops: players learn how far their potion has settled from a Seer's cards
+        Component text = !d.isBeyonder() ? Component.translatable("command.beyonder.status.mortal", player.getName())
+                : source.hasPermission(2)
                 ? Component.translatable("command.beyonder.status", player.getName(), d.pathway().sequenceName(d.sequence()),
                         d.sequence(), d.pathway().displayName(), Math.round(d.spirituality()), Math.round(d.maxSpirituality()),
                         Math.round(d.digestion()), Math.round(d.lossOfControl()))
-                : Component.translatable("command.beyonder.status.mortal", player.getName());
+                : Component.translatable("command.beyonder.status.private", player.getName(), d.pathway().sequenceName(d.sequence()),
+                        d.sequence(), d.pathway().displayName(), Math.round(d.spirituality()), Math.round(d.maxSpirituality()),
+                        Math.round(d.lossOfControl()));
         source.sendSuccess(() -> text, false);
         int rank = Corruption.rank(d.corruption());
         Component more = Component.translatable("command.beyonder.status.corruption", d.trialLives(), Corruption.rankName(rank),

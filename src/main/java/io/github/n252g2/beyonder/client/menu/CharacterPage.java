@@ -188,9 +188,6 @@ public final class CharacterPage extends MenuPage {
                 label = MenuStyle.menu(Component.literal(plain.stripTrailing() + "…"));
             }
             g.drawString(font(), label, nx + 12, ny - 4, textColour, false);
-            if (mine) {
-                MenuStyle.bar(g, nx + 12, ny + 6, lw - 28, 2, digestion / 100.0F, colour);
-            }
         }
     }
 
@@ -215,7 +212,7 @@ public final class CharacterPage extends MenuPage {
         Component status;
         int statusColour = MenuStyle.FADED;
         if (s == cur) {
-            status = Component.translatable("screen.beyonder.menu.seq.current", s, Math.round(me.digestion()));
+            status = Component.translatable("screen.beyonder.menu.seq.current", s); // how far it has settled only a Seer's cards can tell
             statusColour = 0xFF000000 | p.color();
         } else if (s > cur) {
             status = Component.translatable("screen.beyonder.menu.seq.reached", s);

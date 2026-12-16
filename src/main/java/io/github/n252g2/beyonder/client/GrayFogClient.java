@@ -50,7 +50,7 @@ import net.neoforged.neoforge.common.NeoForge;
  */
 public final class GrayFogClient {
     /** The look of the space's depth haze and void (the mist itself is in GrayFogMist). */
-    static final float FOG_R = 0.46F, FOG_G = 0.47F, FOG_B = 0.52F, HAZE_NEAR = 28.0F, HAZE_FAR = 170.0F;
+    static final float FOG_R = 0.46F, FOG_G = 0.47F, FOG_B = 0.52F, HAZE_NEAR = 20.0F, HAZE_FAR = 120.0F;
     static final int ARRIVE_TICKS = 50, WAKE_TICKS = 44;
     static final ResourceLocation VEIL = Beyonder.id("textures/entity/veiled.png");
     static final ResourceLocation FOOL_VEIL = Beyonder.id("textures/entity/veiled_fool.png");
@@ -83,7 +83,7 @@ public final class GrayFogClient {
     /** Each card's numeral and name, floating over the table in front of its seat, facing whoever looks. */
     private static void onRenderLevel(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || !above(mc)) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || !above(mc)) { // before the mist, so it can't hide them
             return;
         }
         Vec3 cam = event.getCamera().getPosition();

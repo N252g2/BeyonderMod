@@ -3,11 +3,7 @@ package io.github.n252g2.beyonder.core;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -31,13 +27,7 @@ public final class Acting {
         if (!act.steady()) {
             gain /= 1.0F + Balance.stalePenalty() * repeat(player, act.id());
         }
-        d.setDigestion(d.digestion() + gain);
-        if (d.digestion() >= 100.0F) {
-            Beyonders.tell(player, Component.translatable("message.beyonder.digested").withStyle(ChatFormatting.GOLD), false);
-            if (player.connection != null) {
-                player.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 0.6F);
-            }
-        }
+        d.setDigestion(d.digestion() + gain); // silently: how far it has settled only a Seer's tarot reading can hint at
         Beyonders.sync(player);
         return gain;
     }

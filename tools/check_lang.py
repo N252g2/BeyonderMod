@@ -65,6 +65,8 @@ def built_keys(src):
     if m:
         for card in re.findall(r'"([a-z_]+)"', m.group(1)):
             keys.add(f"tarot.beyonder.card.{card}")
+    for gift in re.findall(r'new Gift\(\d+,\s*MobEffects\.[A-Z_]+,\s*[0-9.]+F,\s*"([a-z_]+)"\)', every):
+        keys.add(f"tarot.beyonder.gift.{gift}")
     for place in re.findall(r'new Place\(StructureTags\.[A-Z_]+,\s*"([a-z_]+)"\)', every):
         keys.add(f"dream.beyonder.place.{place}")
     # townsfolk: what a passer-by says when stopped (static final int DAY_LINES = 16, NIGHT_LINES = 8;)

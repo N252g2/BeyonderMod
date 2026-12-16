@@ -1,29 +1,40 @@
 package io.github.n252g2.beyonder.pathway.seer;
 
+import io.github.n252g2.beyonder.content.BeyonderItems;
 import io.github.n252g2.beyonder.core.Acting;
 import io.github.n252g2.beyonder.core.Bearings;
+import io.github.n252g2.beyonder.core.BeyonderAttachments;
 import io.github.n252g2.beyonder.core.BeyonderData;
 import io.github.n252g2.beyonder.core.Beyonders;
+import io.github.n252g2.beyonder.core.EquipmentRules;
 import io.github.n252g2.beyonder.core.Pathway;
+import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.core.TingenWeather;
-import io.github.n252g2.beyonder.corrupted.CorruptedMob;
 import io.github.n252g2.beyonder.net.SpiritMarkerPayload;
+import io.github.n252g2.beyonder.net.TarotPayload;
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.Vec3;
@@ -32,19 +43,18 @@ import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The Seer's readings beyond the pendulum and the coin. A tarot spread (three cards: yourself, your
- * road, what comes) read from the truth of the moment: how far the potion has settled, what walks
- * nearby, the coming moon and smog. And dream divination: a Seer who sleeps the night through wakes
- * with a dream of tonight's moon, today's smog, or a place worth finding, with a spirit marker
- * toward it. Lower Sequences see more clearly; a clouded card or a forgotten dream tells nothing.
+ * The Seer's readings beyond the pendulum and the coin. A tarot reading, which a Seer gives another
+ * player (who accepts it from chat; one reading for each player a day): the first card gives a rough
+ * sense of how far their potion has settled, the only way anyone can learn it, and the other two each
+ * bring a gift. Lower Sequences read more truly and their gifts last longer. And dream divination: a
+ * Seer who sleeps the night through wakes with a dream of tonight's moon, today's smog, or a place worth
+ * finding, with a spirit marker toward it; lower Sequences forget fewer dreams.
  */
 public final class Divination {
     /** The Major Arcana, in order (lang: tarot.beyonder.card.<id>). */
     public static final String[] ARCANA = {"fool", "magician", "high_priestess", "empress", "emperor", "hierophant",
             "lovers", "chariot", "strength", "hermit", "wheel", "justice", "hanged_man", "death", "temperance", "devil",
             "tower", "star", "moon", "sun", "judgement", "world"};
-    static final int FOOL = 0, LOVERS = 6, STRENGTH = 8, HERMIT = 9, WHEEL = 10, HANGED_MAN = 12, DEATH = 13,
-            DEVIL = 15, TOWER = 16, STAR = 17, MOON = 18, SUN = 19, WORLD = 21;
 
     public record Card(int arcana, boolean reversed, Component reading) {}
 
@@ -54,7 +64,7 @@ public final class Divination {
         NeoForge.EVENT_BUS.addListener(Divination::onWakeUp);
     }
 
-    /** The chance a card comes clouded (or a dream is forgotten) at this Sequence. */
+    /** The chance a dream is forgotten (before the 0.8 a dream gets) at this Sequence. */
     public static float clouded(int sequence) {
         return sequence >= 9 ? 0.25F : sequence == 8 ? 0.15F : sequence == 7 ? 0.08F : 0.04F;
     }
@@ -65,90 +75,169 @@ public final class Divination {
         return phase == 0 ? 0 : 8 - phase;
     }
 
-    // ------------------------------------------------------------------ tarot
+    // ------------------------------------------------------------------ tarot: a Seer reads someone else's cards
 
-    /** A three-card spread for this reader. */
-    public static List<Card> tarot(ServerPlayer player, BeyonderData data, RandomSource r) {
-        int sequence = data.isBeyonder() ? data.sequence() : 9;
-        float cloud = clouded(sequence);
-        List<Card> spread = new ArrayList<>();
-        spread.add(r.nextFloat() < cloud ? clouded(r) : self(data));
-        spread.add(r.nextFloat() < cloud ? clouded(r) : road(player));
-        spread.add(r.nextFloat() < cloud ? clouded(r) : coming(player, r));
-        return spread;
+    /** The cards that tell how far a potion has settled, from barely begun to complete (and none for a mortal). */
+    static final int NONE_CARD = 2, BARELY = 0, ROOTING = 9, HALFWAY = 14, MOST = 17, ALMOST = 19, COMPLETE = 21;
+
+    /** A gift a reading can bring: its card, the effect, how long (as a share of the full time) and its line. */
+    record Gift(int arcana, Holder<MobEffect> effect, float share, String key) {}
+
+    static final List<Gift> GIFTS = List.of(
+            new Gift(8, MobEffects.DAMAGE_BOOST, 1.0F, "strength"),
+            new Gift(7, MobEffects.MOVEMENT_SPEED, 1.0F, "speed"),
+            new Gift(4, MobEffects.DAMAGE_RESISTANCE, 1.0F, "resistance"),
+            new Gift(1, MobEffects.DIG_SPEED, 1.0F, "haste"),
+            new Gift(18, MobEffects.NIGHT_VISION, 1.0F, "night_vision"),
+            new Gift(10, MobEffects.LUCK, 1.0F, "luck"),
+            new Gift(11, MobEffects.ABSORPTION, 1.0F, "absorption"),
+            new Gift(6, MobEffects.REGENERATION, 0.25F, "regeneration"),
+            new Gift(12, MobEffects.WATER_BREATHING, 1.0F, "water_breathing"),
+            new Gift(3, MobEffects.HEALTH_BOOST, 1.0F, "health_boost"),
+            new Gift(20, MobEffects.FIRE_RESISTANCE, 1.0F, "fire_resistance"));
+
+    /** What a reading turned up: the three cards, and the two gifts behind the last two. */
+    public record Reading(List<Card> cards, List<Gift> gifts) {}
+
+    /** How long a reading's gifts last, by the reader's Sequence: 6 minutes at 9, 8 at 8, 10 at 7 and below. */
+    public static int giftTicks(int seerSequence) {
+        return 20 * 60 * (seerSequence >= 9 ? 6 : seerSequence == 8 ? 8 : 10);
     }
 
-    private static Card clouded(RandomSource r) {
-        return new Card(r.nextInt(ARCANA.length), true, Component.translatable("tarot.beyonder.reading.clouded"));
+    /** How far off a reader's sense of the potion can be (in percent either way), by their Sequence. */
+    public static float blur(int seerSequence) {
+        return seerSequence >= 9 ? 10.0F : seerSequence == 8 ? 6.0F : 3.0F;
     }
 
-    /** Yourself: the potion and the spirit. */
-    static Card self(BeyonderData data) {
-        int digested = Math.round(data.isBeyonder() ? data.digestion() : 0.0F);
-        if (data.isBeyonder() && data.lossOfControl() >= 40.0F) {
-            return new Card(MOON, true, Component.translatable("tarot.beyonder.reading.slipping", Math.round(data.lossOfControl())));
+    /** The first card: a rough sense of how far the potion has settled (never a number), true when it's complete. */
+    public static Card potionCard(int seerSequence, BeyonderData subject, RandomSource r) {
+        if (!subject.isBeyonder()) {
+            return new Card(NONE_CARD, false, Component.translatable("tarot.beyonder.potion.none"));
         }
-        if (data.isBeyonder() && data.maxSpirituality() > 0.0F && data.spirituality() < data.maxSpirituality() * 0.25F) {
-            return new Card(HERMIT, false, Component.translatable("tarot.beyonder.reading.spent"));
+        if (subject.digestion() >= 100.0F) {
+            return new Card(COMPLETE, false, Component.translatable("tarot.beyonder.potion.complete"));
         }
-        if (data.isBeyonder() && digested >= 100) {
-            return new Card(WORLD, false, Component.translatable("tarot.beyonder.reading.ready"));
+        float blur = blur(seerSequence);
+        float sense = Math.max(0.0F, Math.min(99.0F, subject.digestion() + (r.nextFloat() * 2.0F - 1.0F) * blur));
+        if (sense < 15.0F) {
+            return new Card(BARELY, false, Component.translatable("tarot.beyonder.potion.barely"));
         }
-        if (digested < 30) {
-            return new Card(FOOL, false, Component.translatable("tarot.beyonder.reading.new", digested));
+        if (sense < 40.0F) {
+            return new Card(ROOTING, false, Component.translatable("tarot.beyonder.potion.rooting"));
         }
-        return new Card(STRENGTH, false, Component.translatable("tarot.beyonder.reading.steady", digested));
+        if (sense < 65.0F) {
+            return new Card(HALFWAY, false, Component.translatable("tarot.beyonder.potion.halfway"));
+        }
+        if (sense < 90.0F) {
+            return new Card(MOST, false, Component.translatable("tarot.beyonder.potion.most"));
+        }
+        return new Card(ALMOST, false, Component.translatable("tarot.beyonder.potion.almost"));
     }
 
-    /** Your road: what walks near, here and now. */
-    static Card road(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
-        Comparator<LivingEntity> nearest = Comparator.comparingDouble(e -> e.distanceToSqr(player));
-        List<CorruptedMob> corrupted = level.getEntitiesOfClass(CorruptedMob.class, player.getBoundingBox().inflate(48.0), LivingEntity::isAlive);
-        if (!corrupted.isEmpty()) {
-            LivingEntity e = corrupted.stream().min(nearest).get();
-            return new Card(DEATH, false, Component.translatable("tarot.beyonder.reading.corrupted",
-                    Bearings.compass(player.position(), e.position()), Bearings.howFar(Bearings.flatDistance(player.position(), e.position()))));
+    /** A whole reading: the potion card, then two different gifts. */
+    public static Reading reading(int seerSequence, BeyonderData subject, RandomSource r) {
+        List<Gift> pool = new ArrayList<>(GIFTS);
+        List<Gift> gifts = new ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            gifts.add(pool.remove(r.nextInt(pool.size())));
         }
-        List<LivingEntity> hostile = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(32.0),
-                e -> e instanceof Enemy && e.isAlive());
-        if (!hostile.isEmpty()) {
-            LivingEntity e = hostile.stream().min(nearest).get();
-            return new Card(TOWER, false, Component.translatable("tarot.beyonder.reading.danger",
-                    Bearings.compass(player.position(), e.position()), Bearings.howFar(Bearings.flatDistance(player.position(), e.position()))));
+        List<Card> cards = new ArrayList<>();
+        cards.add(potionCard(seerSequence, subject, r));
+        int minutes = giftTicks(seerSequence) / 1200;
+        for (Gift g : gifts) {
+            cards.add(new Card(g.arcana(), false, Component.translatable("tarot.beyonder.gift." + g.key(),
+                    Math.max(1, Math.round(minutes * g.share())))));
         }
-        List<Player> others = level.getEntitiesOfClass(Player.class, player.getBoundingBox().inflate(64.0),
-                p -> p != player && !p.isSpectator());
-        if (!others.isEmpty()) {
-            Player p = others.stream().min(Comparator.comparingDouble(o -> o.distanceToSqr(player))).get();
-            return new Card(LOVERS, false, Component.translatable("tarot.beyonder.reading.company",
-                    Bearings.compass(player.position(), p.position()), Bearings.howFar(Bearings.flatDistance(player.position(), p.position()))));
-        }
-        return new Card(STAR, false, Component.translatable("tarot.beyonder.reading.quiet"));
+        return new Reading(cards, gifts);
     }
 
-    /** What comes: the moon, the smog, or a turn of fortune. */
-    static Card coming(ServerPlayer player, RandomSource r) {
-        ServerLevel level = player.serverLevel();
-        long time = level.getDayTime();
-        int crimson = daysToCrimson(time);
-        boolean tonightAhead = crimson == 0 && Math.floorMod(time, 24000L) < 23000L;
-        if (tonightAhead) {
-            return new Card(DEVIL, false, Component.translatable("tarot.beyonder.reading.crimson_tonight"));
+    /** The day as the world counts it: one reading for each player a day. */
+    public static long day(MinecraftServer server) {
+        return Math.floorDiv(server.overworld().getDayTime(), 24000L);
+    }
+
+    public static boolean readToday(ServerPlayer subject) {
+        return subject.getData(BeyonderAttachments.TAROT_DAY) == day(subject.server);
+    }
+
+    /** A Seer's offer to read someone's cards, waiting for them to accept (a minute). */
+    private record Offer(UUID seer, long until) {}
+
+    private static final Map<UUID, Offer> OFFERS = new HashMap<>();
+    static final float COST = 20.0F;
+    static final int COOLDOWN_TICKS = 200, OFFER_TICKS = 1200;
+    static final double REACH = 8.0;
+
+    /** A Seer offers to read another player's cards; they accept from chat. */
+    public static void offer(ServerPlayer seer, ServerPlayer subject) {
+        if (readToday(subject)) {
+            seer.displayClientMessage(Component.translatable("message.beyonder.tarot.already", subject.getDisplayName())
+                    .withStyle(ChatFormatting.GRAY), true);
+            return;
         }
-        if (crimson > 0 && crimson <= 2) {
-            return new Card(MOON, false, Component.translatable("tarot.beyonder.reading.crimson_soon", crimson));
+        if (!seer.isCreative() && Beyonders.get(seer).spirituality() < COST) {
+            seer.displayClientMessage(Component.translatable("message.beyonder.tarot.spent").withStyle(ChatFormatting.GRAY), true);
+            return;
         }
-        long day = TingenWeather.day(level);
-        if (TingenWeather.isSmogDay(day) || TingenWeather.isSmogDay(day + 1)) {
-            return new Card(HANGED_MAN, false, Component.translatable(TingenWeather.isSmogDay(day)
-                    ? "tarot.beyonder.reading.smog_today" : "tarot.beyonder.reading.smog_tomorrow"));
+        OFFERS.put(subject.getUUID(), new Offer(seer.getUUID(), seer.level().getGameTime() + OFFER_TICKS));
+        Component accept = Component.translatable("message.beyonder.tarot.accept").withStyle(Style.EMPTY
+                .withColor(ChatFormatting.GOLD).withUnderlined(true)
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/beyonder tarot accept"))
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("message.beyonder.tarot.accept_hover"))));
+        subject.sendSystemMessage(Component.translatable("message.beyonder.tarot.offer", seer.getDisplayName())
+                .withStyle(ChatFormatting.GRAY).append(accept));
+        seer.displayClientMessage(Component.translatable("message.beyonder.tarot.offered", subject.getDisplayName())
+                .withStyle(ChatFormatting.GRAY), true);
+    }
+
+    /** The subject accepts the waiting offer: if the Seer is still close and able, the cards are read. */
+    public static int accept(ServerPlayer subject) {
+        Offer offer = OFFERS.remove(subject.getUUID());
+        ServerPlayer seer = offer == null ? null : subject.server.getPlayerList().getPlayer(offer.seer());
+        if (offer == null || seer == null || subject.level().getGameTime() > offer.until()) {
+            subject.displayClientMessage(Component.translatable("message.beyonder.tarot.no_offer").withStyle(ChatFormatting.GRAY), false);
+            return 0;
         }
-        if (r.nextBoolean()) {
-            player.addEffect(new MobEffectInstance(MobEffects.LUCK, 20 * 180, 0, false, true, true));
-            return new Card(WHEEL, false, Component.translatable("tarot.beyonder.reading.fortune"));
+        if (seer.level() != subject.level() || seer.distanceTo(subject) > REACH) {
+            subject.displayClientMessage(Component.translatable("message.beyonder.tarot.too_far", seer.getDisplayName())
+                    .withStyle(ChatFormatting.GRAY), false);
+            return 0;
         }
-        return new Card(SUN, false, Component.translatable("tarot.beyonder.reading.fair"));
+        if (readToday(subject)) {
+            subject.displayClientMessage(Component.translatable("message.beyonder.tarot.already", subject.getDisplayName())
+                    .withStyle(ChatFormatting.GRAY), false);
+            return 0;
+        }
+        if (!seer.isCreative() && !Beyonders.trySpend(seer, COST)) {
+            subject.displayClientMessage(Component.translatable("message.beyonder.tarot.seer_spent", seer.getDisplayName())
+                    .withStyle(ChatFormatting.GRAY), false);
+            return 0;
+        }
+        read(seer, subject);
+        return 1;
+    }
+
+    private static void read(ServerPlayer seer, ServerPlayer subject) {
+        BeyonderData reader = Beyonders.get(seer);
+        int sequence = reader.isBeyonder() ? reader.sequence() : 9;
+        Reading r = reading(sequence, Beyonders.get(subject), seer.getRandom());
+        int ticks = giftTicks(sequence);
+        for (Gift g : r.gifts()) {
+            subject.addEffect(new MobEffectInstance(g.effect(), Math.max(20, Math.round(ticks * g.share())), 0, false, true, true));
+        }
+        subject.setData(BeyonderAttachments.TAROT_DAY, day(subject.server));
+        PacketDistributor.sendToPlayer(subject, new TarotPayload(r.cards(),
+                Component.translatable("screen.beyonder.tarot.for_you", seer.getDisplayName())));
+        PacketDistributor.sendToPlayer(seer, new TarotPayload(r.cards(),
+                Component.translatable("screen.beyonder.tarot.for", subject.getDisplayName())));
+        seer.getCooldowns().addCooldown(BeyonderItems.TAROT_DECK.get(), COOLDOWN_TICKS);
+        seer.serverLevel().playSound(null, seer.getX(), seer.getY(), seer.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 0.8F);
+        subject.serverLevel().playSound(null, subject.getX(), subject.getY(), subject.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME,
+                SoundSource.PLAYERS, 0.8F, 1.3F);
+        if (reader.pathway() == Pathway.SEER) {
+            Acting.perform(seer, SeerPathway.DIVINE_TAROT);
+        }
+        EquipmentRules.anim(seer, PlayerAnim.CAST, PlayerAnim.CAST_DIVINE, true);
     }
 
     // ------------------------------------------------------------------ dreams

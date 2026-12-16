@@ -14,7 +14,7 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.util.Mth;
 
 /**
- * The Beyonder panel, top left: pathway and Sequence, Spirituality, digestion, loss of control once it
+ * The Beyonder panel, top left: pathway and Sequence, Spirituality, loss of control once it
  * starts to creep in, whether the trial life is still there, and corruption once any is earned (a mortal
  * with corruption sees just that). Dark glass with brass edges, like the launcher; blood-red edges for a
  * monster.
@@ -28,7 +28,6 @@ public final class BeyonderHud {
     private static final int CELL_DARK = 0xFF0C0A10;
     private static final int TRACK = 0xFF2A2430;
     private static final int SPIRITUALITY = 0xFF8B6CD8;
-    private static final int DIGESTION = 0xFFC99A2E;
     private static final int LOSS = 0xFFB3202C;
     private static final int TEXT = 0xFFE6DCC6;
     private static final int MUTED = 0xFF9A9080;
@@ -60,7 +59,7 @@ public final class BeyonderHud {
         int width = 132;
         boolean showLoss = beyonder && self.lossOfControl() > 0.5F;
         Ability ability = beyonder ? AbilityKeys.current(mc.player) : null;
-        int height = 20 + (beyonder ? 17 * 2 + 11 : 0) + (showLoss ? 17 : 0) + (tainted ? 17 : 0) + (ability != null ? 22 : 0) + 3;
+        int height = 20 + (beyonder ? 17 + 11 : 0) + (showLoss ? 17 : 0) + (tainted ? 17 : 0) + (ability != null ? 22 : 0) + 3;
         int edge = self.corrupted() ? BLOOD : BRASS;
         int accent = self.corrupted() ? 0xFFD0404C : GOLD;
 
@@ -87,10 +86,6 @@ public final class BeyonderHud {
         bar(g, font, x + 6, row, width - 12, I18n.get("hud.beyonder.spirituality"),
                 Mth.floor(self.spirituality()) + "/" + Mth.floor(self.maxSpirituality()),
                 self.maxSpirituality() > 0 ? self.spirituality() / self.maxSpirituality() : 0, SPIRITUALITY);
-        row += 17;
-        boolean digested = self.digestion() >= 100.0F;
-        bar(g, font, x + 6, row, width - 12, I18n.get(digested ? "hud.beyonder.digested" : "hud.beyonder.digestion"), Mth.floor(self.digestion()) + "%",
-                self.digestion() / 100.0F, digested ? GOLD : DIGESTION);
         if (showLoss) {
             row += 17;
             int colour = LOSS;

@@ -290,13 +290,22 @@ public final class BeyonderGameTests {
         h.assertTrue(Divination.daysToCrimson(24000L * 6 + 1000L) == 2, "two days out from the crimson night counted wrongly");
         h.assertTrue(Divination.clouded(9) > Divination.clouded(8) && Divination.clouded(8) > Divination.clouded(7),
                 "lower Sequences don't read the cards more clearly");
-        ServerPlayer seer = TestPlayers.quiet(h);
-        Beyonders.get(seer).become(Pathway.SEER, 7);
-        var spread = Divination.tarot(seer, Beyonders.get(seer), net.minecraft.util.RandomSource.create(5L));
-        h.assertTrue(spread.size() == 3, "a spread isn't three cards");
-        for (Divination.Card c : spread) {
+        ServerPlayer subject = TestPlayers.quiet(h);
+        Beyonders.get(subject).become(Pathway.SEER, 9);
+        Beyonders.get(subject).setDigestion(100.0F);
+        var reading = Divination.reading(7, Beyonders.get(subject), net.minecraft.util.RandomSource.create(5L));
+        h.assertTrue(reading.cards().size() == 3 && reading.gifts().size() == 2, "a reading isn't a potion card and two gifts");
+        h.assertTrue(reading.gifts().get(0) != reading.gifts().get(1), "a reading gave the same gift twice");
+        h.assertTrue(reading.cards().get(0).arcana() == 21, "a fully digested potion didn't read as complete");
+        for (Divination.Card c : reading.cards()) {
             h.assertTrue(c.arcana() >= 0 && c.arcana() < Divination.ARCANA.length, "a card outside the deck");
         }
+        Beyonders.get(subject).setDigestion(3.0F);
+        h.assertTrue(Divination.potionCard(7, Beyonders.get(subject), net.minecraft.util.RandomSource.create(1L)).arcana() == 0,
+                "a barely begun potion didn't read as barely begun");
+        h.assertTrue(Divination.giftTicks(7) > Divination.giftTicks(9) && Divination.blur(7) < Divination.blur(9),
+                "lower Sequences don't read truer or give longer gifts");
+        h.assertFalse(Divination.readToday(subject), "a player's cards count as read before anyone read them");
         h.succeed();
     }
 }

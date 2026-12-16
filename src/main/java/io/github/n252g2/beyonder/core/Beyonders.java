@@ -84,7 +84,7 @@ public final class Beyonders {
     public static BeyonderSyncPayload payload(Player player) {
         BeyonderData d = get(player);
         return new BeyonderSyncPayload(player.getId(), d.pathway().id(), d.sequence(), d.spirituality(),
-                d.maxSpirituality(), d.digestion(), d.lossOfControl(), hasSpiritVision(player), d.corrupted(),
+                d.maxSpirituality(), 0.0F, d.lossOfControl(), hasSpiritVision(player), d.corrupted(), // digestion is never shown: only a Seer's reading hints at it
                 d.trialLives(), d.corruption());
     }
 
