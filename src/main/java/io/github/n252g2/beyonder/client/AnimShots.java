@@ -425,7 +425,7 @@ final class AnimShots {
         STEPS.add(new Step(40, () -> server.execute(() -> {
             ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
             if (sp != null) {
-                sp.teleportTo(sp.serverLevel(), 0.5, 73.0, 29.5, 0.0F, 22.0F);
+                sp.teleportTo(sp.serverLevel(), 0.5, 77.05, 26.5, 0.0F, 24.0F);
             }
         }), new int[] {39}, "fog_sea"));
         STEPS.add(new Step(96, () -> server.execute(() -> {
