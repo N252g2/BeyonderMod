@@ -66,6 +66,9 @@ public final class CharacterSkins {
 
     /** The skin to draw for this player, or null to keep their normal one. */
     public static PlayerSkin skinFor(AbstractClientPlayer player, PlayerSkin original) {
+        if (GrayFogClient.veiled(player)) {
+            return GrayFogClient.veil(player); // above the gray fog, nobody's face is their own
+        }
         int[] appearance = null;
         Minecraft mc = Minecraft.getInstance();
         if (preview != null && player == mc.player) {

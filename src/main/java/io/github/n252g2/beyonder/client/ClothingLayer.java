@@ -171,6 +171,9 @@ public class ClothingLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, float limbSwing,
             float limbAmount, float partialTick, float ageInTicks, float headYaw, float headPitch) {
+        if (GrayFogClient.veiled(player)) {
+            return; // veiled in mist above the gray fog
+        }
         if (player.isInvisible()) {
             return;
         }

@@ -30,6 +30,10 @@ public final class ClientConfig {
             .comment("How thick the fog gets (0 = vanilla, 1 = full).")
             .defineInRange("fogStrength", 1.0, 0.0, 1.0);
 
+    public static final ModConfigSpec.DoubleValue GRAY_FOG_MIST = BUILDER
+            .comment("How much mist fills the space above the gray fog (0.25 = light, for slower computers; 2 = very thick).")
+            .defineInRange("grayFogMist", 1.0, 0.25, 2.0);
+
     public static final ModConfigSpec.BooleanValue NIGHT_TINT = BUILDER
             .comment("Tint the night sky and fog toward the red moon.")
             .define("nightTint", true);

@@ -14,7 +14,7 @@ import org.joml.Vector3f;
 public final class Fx {
     /** The sprite families, filled in when the particle providers are registered. */
     static SpriteSet GLOW, CORE, SPARK, STAR, MOTE, PLUS, RING, SHOCK, SLASH, IMPACT, GLYPH, DOOR, EYE, NOTE,
-            SMOKE, FLAME, WISP, LEAF, PETAL, SHARD, CARD, PAPER;
+            SMOKE, FLAME, WISP, LEAF, PETAL, SHARD, CARD, PAPER, MIST;
 
     enum Shape { BILLBOARD, STREAK, PLANE }
 

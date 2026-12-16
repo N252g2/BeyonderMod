@@ -11,6 +11,7 @@ import io.github.n252g2.beyonder.core.Beyonders;
 import io.github.n252g2.beyonder.core.Characters;
 import io.github.n252g2.beyonder.core.Corruption;
 import io.github.n252g2.beyonder.core.Pathway;
+import io.github.n252g2.beyonder.fog.FogCommand;
 import io.github.n252g2.beyonder.server.city.CityCommand;
 import io.github.n252g2.beyonder.stats.StatsCommand;
 import java.util.Collection;
@@ -40,6 +41,7 @@ public final class BeyonderCommands {
                 .then(BuildCommand.node())
                 .then(CityCommand.node())
                 .then(StatsCommand.node())
+                .then(FogCommand.node())
                 .then(Commands.literal("status")
                         .executes(ctx -> status(ctx.getSource(), ctx.getSource().getPlayerOrException()))
                         .then(Commands.argument("player", EntityArgument.player()).requires(s -> s.hasPermission(2))

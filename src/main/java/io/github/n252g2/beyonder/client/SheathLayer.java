@@ -32,6 +32,9 @@ public class SheathLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<A
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, float limbSwing,
             float limbAmount, float partialTick, float ageInTicks, float headYaw, float headPitch) {
+        if (GrayFogClient.veiled(player)) {
+            return; // veiled in mist above the gray fog
+        }
         if (player.isInvisible() || player.isSleeping()) {
             return;
         }

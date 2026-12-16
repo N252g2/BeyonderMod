@@ -7,7 +7,7 @@ import io.github.n252g2.beyonder.anim.Pose;
 import io.github.n252g2.beyonder.core.Appearance;
 import io.github.n252g2.beyonder.net.CharacterSyncPayload;
 import io.github.n252g2.beyonder.net.ClientInbox;
-import io.github.n252g2.beyonder.npc.Townsfolk;
+import io.github.n252g2.beyonder.npc.Lookalike;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -71,8 +71,8 @@ public final class BodyMotion {
 
     /** What a body says about how it carries itself (the creator's choice while it's open; a passer-by's own). */
     public static Bearing bearing(LivingEntity entity) {
-        if (entity instanceof Townsfolk t) {
-            return Bearing.of(t.bearing());
+        if (entity instanceof Lookalike l) {
+            return Bearing.of(Appearance.bearing(l.look()));
         }
         if (!(entity instanceof Player player)) {
             return Bearing.NATURAL;
@@ -128,7 +128,7 @@ public final class BodyMotion {
         }
         // passers-by in the streets move just the same
         for (Entity e : mc.level.entitiesForRendering()) {
-            if (e instanceof Townsfolk t) {
+            if (e instanceof Lookalike && e instanceof LivingEntity t) {
                 Motion m = MOTIONS.computeIfAbsent(t.getId(), id -> new Motion(id * 31L + 7));
                 read(m, t);
                 m.tick(bearing(t));
@@ -178,7 +178,7 @@ public final class BodyMotion {
     /** Ahead of drawing a player: their pose for this frame. */
     static void onRenderLiving(RenderLivingEvent.Pre<?, ?> event) {
         LivingEntity player = event.getEntity();
-        if (!(player instanceof AbstractClientPlayer) && !(player instanceof Townsfolk)) {
+        if (!(player instanceof AbstractClientPlayer) && !(player instanceof Lookalike)) {
             return;
         }
         if (!enabled()) {

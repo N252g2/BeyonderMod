@@ -13,7 +13,7 @@ import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.net.ClientInbox;
 import io.github.n252g2.beyonder.net.EquipStatePayload;
 import io.github.n252g2.beyonder.net.PlayerAnimPayload;
-import io.github.n252g2.beyonder.npc.Townsfolk;
+import io.github.n252g2.beyonder.npc.Lookalike;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -114,8 +114,8 @@ public final class PlayerAnimator {
     private static final Pose FOOTED = new Pose();
 
     public static void pose(HumanoidModel<?> model, LivingEntity entity, float limbSwing, float limbAmount, float ageInTicks) {
-        if (entity instanceof Townsfolk townsfolk) {
-            passerBy(model, townsfolk, ageInTicks);
+        if (entity instanceof Lookalike) {
+            passerBy(model, entity, ageInTicks);
             return;
         }
         if (!(entity instanceof AbstractClientPlayer player)) {
@@ -209,7 +209,7 @@ public final class PlayerAnimator {
      * footing (how the bearing stands with it) settles in while standing still.
      */
     /** A passer-by in the streets: the body layer alone, in their bearing's manner (they carry no weapons). */
-    private static void passerBy(HumanoidModel<?> model, Townsfolk townsfolk, float ageInTicks) {
+    private static void passerBy(HumanoidModel<?> model, LivingEntity townsfolk, float ageInTicks) {
         model.head.x = 0.0F;
         model.head.z = 0.0F;
         model.body.x = 0.0F;

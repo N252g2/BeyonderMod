@@ -33,6 +33,8 @@ public final class BeyonderParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> EYE = type("eye");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> NOTE = type("note");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SMOKE = type("smoke");
+    /** Soft, wide puffs of gray mist (the sea above which the Tarot Club meets). */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> MIST = type("mist");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FLAME = type("flame");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WISP = type("wisp");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LEAF = type("leaf");

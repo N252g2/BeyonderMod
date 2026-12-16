@@ -26,6 +26,11 @@ public final class NameTags {
         if (!(event.getEntity() instanceof Player player)) {
             return;
         }
+        Component card = GrayFogClient.title(player);
+        if (card != null) {
+            event.setContent(card); // above the gray fog, known only by their card
+            return;
+        }
         CharacterSyncPayload c = ClientInbox.character(player.getId());
         if (c == null || !c.created() || c.name().isEmpty()) {
             return;

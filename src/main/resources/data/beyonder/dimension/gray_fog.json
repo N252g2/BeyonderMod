@@ -1,0 +1,12 @@
+{
+  "type": "beyonder:gray_fog",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "beyonder:gray_fog",
+      "lakes": false,
+      "features": false,
+      "layers": []
+    }
+  }
+}

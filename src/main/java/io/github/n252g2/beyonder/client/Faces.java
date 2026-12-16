@@ -4,6 +4,7 @@ import io.github.n252g2.beyonder.anim.Face;
 import io.github.n252g2.beyonder.anim.Motion;
 import io.github.n252g2.beyonder.client.combat.CombatAnimator;
 import io.github.n252g2.beyonder.core.PlayerAnim;
+import io.github.n252g2.beyonder.fog.Vessel;
 import io.github.n252g2.beyonder.net.BeyonderSyncPayload;
 import io.github.n252g2.beyonder.net.ClientInbox;
 import io.github.n252g2.beyonder.npc.Townsfolk;
@@ -43,6 +44,9 @@ public final class Faces {
     public static int code(LivingEntity player) {
         if (!enabled()) {
             return 0;
+        }
+        if (player instanceof Vessel) {
+            return Face.code(Face.CLOSED, Face.AHEAD, Face.BROWS_NEUTRAL, Face.SHUT, false, false); // entranced
         }
         Integer forced = FORCED.get(player.getId());
         if (forced != null) {

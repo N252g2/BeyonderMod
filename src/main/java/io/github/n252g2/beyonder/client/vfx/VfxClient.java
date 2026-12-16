@@ -49,6 +49,7 @@ public final class VfxClient {
         sprites(event, BeyonderParticles.EYE.get(), s -> Fx.EYE = s);
         sprites(event, BeyonderParticles.NOTE.get(), s -> Fx.NOTE = s);
         sprites(event, BeyonderParticles.SMOKE.get(), s -> Fx.SMOKE = s);
+        sprites(event, BeyonderParticles.MIST.get(), s -> Fx.MIST = s);
         sprites(event, BeyonderParticles.FLAME.get(), s -> Fx.FLAME = s);
         sprites(event, BeyonderParticles.WISP.get(), s -> Fx.WISP = s);
         sprites(event, BeyonderParticles.LEAF.get(), s -> Fx.LEAF = s);

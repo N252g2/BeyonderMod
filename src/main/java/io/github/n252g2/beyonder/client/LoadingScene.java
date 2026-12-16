@@ -93,7 +93,8 @@ public final class LoadingScene {
 
     static boolean handles(Screen screen) {
         return (screen instanceof ConnectScreen || screen instanceof ReceivingLevelScreen || screen instanceof LevelLoadingScreen
-                || screen instanceof GenericMessageScreen) && ClientConfig.bool(ClientConfig.LOADING_SCREEN, true);
+                || screen instanceof GenericMessageScreen) && ClientConfig.bool(ClientConfig.LOADING_SCREEN, true)
+                && !(screen instanceof ReceivingLevelScreen && GrayFogClient.covering()); // a mind going up or down: no train
     }
 
     /** Draws the scene in place of the loading screen (its buttons are drawn on top). */

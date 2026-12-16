@@ -2,6 +2,7 @@ package io.github.n252g2.beyonder.content;
 
 import io.github.n252g2.beyonder.Beyonder;
 import io.github.n252g2.beyonder.corrupted.Corrupted;
+import io.github.n252g2.beyonder.fog.GrayFog;
 import io.github.n252g2.beyonder.npc.TownsfolkSpawner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -22,6 +23,8 @@ public final class BeyonderTab {
                 BeyonderItems.tabItems().forEach(item -> output.accept(item.get()));
                 Corrupted.eggs().forEach(egg -> output.accept(egg.get()));
                 output.accept(TownsfolkSpawner.EGG.get());
+                output.accept(GrayFog.HIGH_CHAIR_ITEM.get());
+                output.accept(GrayFog.BRONZE_TABLE_ITEM.get());
             })
             .build());
 

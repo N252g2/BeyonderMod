@@ -10,6 +10,9 @@ import io.github.n252g2.beyonder.content.BeyonderItems;
 import io.github.n252g2.beyonder.core.Appearance;
 import io.github.n252g2.beyonder.core.Background;
 import io.github.n252g2.beyonder.core.Characters;
+import io.github.n252g2.beyonder.fog.FogRoles;
+import io.github.n252g2.beyonder.fog.GrayFog;
+import io.github.n252g2.beyonder.fog.Vessel;
 import io.github.n252g2.beyonder.net.CharacterSyncPayload;
 import io.github.n252g2.beyonder.net.ClientInbox;
 import io.github.n252g2.beyonder.net.CreateCharacterPayload;
@@ -367,6 +370,70 @@ final class AnimShots {
             }
             mc.setScreen(null);
             BodyMotion.previewGait(BodyMotion.STAND);
+        }, new int[] {}, "settle"));
+
+        // the space above the gray fog: an entranced body, the rite's rising mist, the palace, a veiled figure, waking
+        Vec3 by = stage.add(26, 0, 0);
+        int[] holder = new int[1];
+        STEPS.add(new Step(22, () -> server.execute(() -> {
+            Vessel.standIn(server.overworld(), by.x, by.y, by.z - 1.0, 0.0F,
+                    Townsfolk.randomLook(RandomSource.create(3L)), Component.literal("Edmund Hale"));
+            ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+            if (sp != null) {
+                sp.teleportTo(sp.serverLevel(), by.x, by.y, by.z + 6.0, 180.0F, 6.0F);
+            }
+        }), new int[] {21}, "fog_body"));
+        STEPS.add(new Step(66, () -> {
+            mc.options.hideGui = false;
+            server.execute(() -> {
+                server.overworld().getEntitiesOfClass(Vessel.class, new AABB(by, by).inflate(8.0))
+                        .forEach(Vessel::discard);
+                ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+                if (sp != null) {
+                    FogRoles.get(server).assign(sp.getUUID(), sp.getGameProfile().getName(), 11);
+                    holder[0] = 1;
+                    GrayFog.rise(sp, 11, false);
+                }
+            });
+        }, new int[] {14, 34, 52, 62}, "fog_rise"));
+        STEPS.add(new Step(80, () -> {}, new int[] {6, 30, 79}, "fog_arrive"));
+        STEPS.add(new Step(24, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT), new int[] {23}, "fog_veil"));
+        STEPS.add(new Step(30, () -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server.execute(() -> {
+                ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+                if (sp != null) {
+                    sp.stopRiding();
+                    sp.teleportTo(sp.serverLevel(), 2.5, 81.0, -15.5, 12.0F, 16.0F);
+                }
+            });
+        }, new int[] {29}, "fog_head"));
+        STEPS.add(new Step(30, () -> server.execute(() -> {
+            ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+            if (sp != null) {
+                sp.teleportTo(sp.serverLevel(), 0.5, 80.0, 19.5, 180.0F, -6.0F);
+            }
+        }), new int[] {29}, "fog_hall"));
+        STEPS.add(new Step(30, () -> server.execute(() -> {
+            ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+            if (sp != null) {
+                sp.teleportTo(sp.serverLevel(), 11.5, 80.0, 21.5, 135.0F, 14.0F);
+            }
+        }), new int[] {29}, "fog_edge"));
+        STEPS.add(new Step(96, () -> server.execute(() -> {
+            ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+            if (sp != null) {
+                GrayFog.leave(sp);
+            }
+        }), new int[] {22, 38, 56, 74, 95}, "fog_wake"));
+        STEPS.add(new Step(4, () -> {
+            mc.options.hideGui = true;
+            server.execute(() -> {
+                ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+                if (sp != null && holder[0] == 1) {
+                    FogRoles.get(server).unassign(sp.getUUID());
+                }
+            });
         }, new int[] {}, "settle"));
     }
 

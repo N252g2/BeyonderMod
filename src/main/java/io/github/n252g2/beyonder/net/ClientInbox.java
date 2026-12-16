@@ -152,6 +152,17 @@ public final class ClientInbox {
         TAROT.add(payload);
     }
 
+    private static final java.util.concurrent.ConcurrentLinkedQueue<GrayFogPayload> FOG = new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    public static void accept(GrayFogPayload payload) {
+        FOG.add(payload);
+    }
+
+    /** The next word about the space above the gray fog, if one came. */
+    public static GrayFogPayload pollFog() {
+        return FOG.poll();
+    }
+
     /** The newest tarot spread to lay out, if one came. */
     public static TarotPayload pollTarot() {
         return TAROT.poll();

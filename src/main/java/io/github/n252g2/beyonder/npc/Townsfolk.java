@@ -48,7 +48,7 @@ import net.minecraft.world.phys.Vec3;
  * dark and hurries off from monsters. Nobody can hurt them, and they are never saved: {@link
  * TownsfolkSpawner} brings them in around players in the city, and they slip away once nobody's near.
  */
-public class Townsfolk extends PathfinderMob {
+public class Townsfolk extends PathfinderMob implements Lookalike {
     private static final EntityDataAccessor<String> LOOK = SynchedEntityData.defineId(Townsfolk.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Boolean> SPEAKING = SynchedEntityData.defineId(Townsfolk.class, EntityDataSerializers.BOOLEAN);
 
@@ -95,6 +95,7 @@ public class Townsfolk extends PathfinderMob {
     // ------------------------------------------------------------------ looks
 
     /** What they look like (an {@link Appearance} array; its bearing is how they walk). */
+    @Override
     public int[] look() {
         String key = entityData.get(LOOK);
         if (!key.equals(lookKey)) {

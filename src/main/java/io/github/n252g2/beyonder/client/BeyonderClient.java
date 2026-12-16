@@ -8,6 +8,7 @@ import io.github.n252g2.beyonder.client.map.ExploredMap;
 import io.github.n252g2.beyonder.client.menu.BeyonderMenuScreen;
 import io.github.n252g2.beyonder.client.vfx.VfxClient;
 import io.github.n252g2.beyonder.content.BeyonderItems;
+import io.github.n252g2.beyonder.fog.GrayFog;
 import io.github.n252g2.beyonder.item.SwordCaneItem;
 import io.github.n252g2.beyonder.npc.TownsfolkSpawner;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -41,7 +42,12 @@ public class BeyonderClient {
         modBus.addListener(BeyonderClient::onClientSetup);
         modBus.addListener(VfxClient::onRegisterProviders);
         CorruptedRenderers.register(modBus);
-        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(TownsfolkSpawner.TYPE.get(), TownsfolkRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(TownsfolkSpawner.TYPE.get(), CharacterRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
+            e.registerEntityRenderer(GrayFog.VESSEL.get(), CharacterRenderer::new);
+            e.registerEntityRenderer(GrayFog.SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        });
+        GrayFogClient.register(modBus);
 
         NeoForge.EVENT_BUS.addListener(TingenAtmosphere::onRenderFog);
         NeoForge.EVENT_BUS.addListener(TingenAtmosphere::onFogColor);

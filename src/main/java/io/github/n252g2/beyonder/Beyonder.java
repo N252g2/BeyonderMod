@@ -13,6 +13,7 @@ import io.github.n252g2.beyonder.core.BeyonderConfig;
 import io.github.n252g2.beyonder.core.Corruption;
 import io.github.n252g2.beyonder.core.EquipmentRules;
 import io.github.n252g2.beyonder.corrupted.Corrupted;
+import io.github.n252g2.beyonder.fog.GrayFog;
 import io.github.n252g2.beyonder.net.BeyonderNetwork;
 import io.github.n252g2.beyonder.npc.TownsfolkSpawner;
 import io.github.n252g2.beyonder.pathway.apothecary.ApothecaryPathway;
@@ -77,6 +78,7 @@ public class Beyonder {
         BeyonderTab.init();
         Corrupted.register(modBus);
         TownsfolkSpawner.register(modBus);
+        GrayFog.register(modBus);
         CombatRegistry.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
