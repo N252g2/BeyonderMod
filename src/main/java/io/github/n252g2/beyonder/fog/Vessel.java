@@ -34,7 +34,6 @@ public class Vessel extends Mob implements Lookalike {
 
     public Vessel(EntityType<? extends Vessel> type, Level level) {
         super(type, level);
-        setNoAi(true);
         setPersistenceRequired();
     }
 
@@ -113,6 +112,8 @@ public class Vessel extends Mob implements Lookalike {
     @Override
     public void tick() {
         super.tick();
+        setXRot(18.0F); // head a little bowed
+        setYHeadRot(yBodyRot);
         if (!level().isClientSide && tickCount % 20 == 0 && owner != null && level().getServer() != null) {
             ServerPlayer p = level().getServer().getPlayerList().getPlayer(owner);
             if (p != null && !p.getData(GrayFog.TRIP).away()) {
@@ -124,6 +125,11 @@ public class Vessel extends Mob implements Lookalike {
     @Override
     public boolean isPushable() {
         return false;
+    }
+
+    @Override
+    protected void registerGoals() {
+        // it doesn't move: no goals at all
     }
 
     @Override

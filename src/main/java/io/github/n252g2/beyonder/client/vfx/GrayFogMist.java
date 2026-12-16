@@ -21,19 +21,19 @@ public final class GrayFogMist {
     // the wind that carries everything (blocks a tick, and how fast its heading wanders)
     static final float WIND = 0.014F, WIND_TURN = 0.0004F;
     // the sea of mist below the palace
-    static final int SEA_PER_TICK = 4, SEA_LIFE = 240, SEA_COLOR = 0x9A9AA2;
+    static final int SEA_PER_TICK = 4, SEA_LIFE = 240, SEA_COLOR = 0xD2D4DA;
     static final double SEA_INNER = 6, SEA_RADIUS = 110, SEA_LOW = 56, SEA_HIGH = 77;
     static final float SEA_SIZE_MIN = 3.5F, SEA_SIZE_MAX = 7.5F, SEA_ALPHA = 0.55F;
     // the veil rolling overhead
-    static final int HIGH_PER_TICK = 1, HIGH_LIFE = 300, HIGH_COLOR = 0xA8A8B0;
+    static final int HIGH_PER_TICK = 1, HIGH_LIFE = 300, HIGH_COLOR = 0xC6C8CE;
     static final double HIGH_RADIUS = 80, HIGH_LOW = 100, HIGH_HIGH = 122;
-    static final float HIGH_SIZE_MIN = 6.0F, HIGH_SIZE_MAX = 11.0F, HIGH_ALPHA = 0.3F;
+    static final float HIGH_SIZE_MIN = 6.0F, HIGH_SIZE_MAX = 11.0F, HIGH_ALPHA = 0.34F;
     // billows spilling up over the palace's edges
-    static final int EDGE_PER_TICK = 2, EDGE_LIFE = 140, EDGE_COLOR = 0xB2B2BA;
-    static final float EDGE_SIZE_MIN = 1.6F, EDGE_SIZE_MAX = 3.4F, EDGE_ALPHA = 0.34F, EDGE_RISE = 0.012F;
+    static final int EDGE_PER_TICK = 2, EDGE_LIFE = 140, EDGE_COLOR = 0xDCDEE4;
+    static final float EDGE_SIZE_MIN = 1.6F, EDGE_SIZE_MAX = 3.4F, EDGE_ALPHA = 0.4F, EDGE_RISE = 0.012F;
     // wisps drifting through the hall
-    static final int HALL_PER_TICK = 1, HALL_LIFE = 160, HALL_COLOR = 0xC6C6CE;
-    static final float HALL_SIZE_MIN = 0.9F, HALL_SIZE_MAX = 2.2F, HALL_ALPHA = 0.12F;
+    static final int HALL_PER_TICK = 1, HALL_LIFE = 160, HALL_COLOR = 0xE4E6EC;
+    static final float HALL_SIZE_MIN = 0.9F, HALL_SIZE_MAX = 2.2F, HALL_ALPHA = 0.16F;
     // the veil around each figure (and The Fool's, thicker and darker), with faint glimmers in it
     static final int VEIL_COLOR = 0xD8D8E0, FOOL_VEIL_COLOR = 0x56565F, GLIMMER = 0xE8D8A8, FOOL_GLIMMER = 0xB89A58;
     static final float VEIL_ALPHA = 0.32F, FOOL_VEIL_ALPHA = 0.55F, VEIL_SIZE_MIN = 0.32F, VEIL_SIZE_MAX = 0.62F;

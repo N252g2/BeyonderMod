@@ -1,7 +1,9 @@
 package io.github.n252g2.beyonder.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.n252g2.beyonder.Beyonder;
 import io.github.n252g2.beyonder.client.vfx.GrayFogMist;
+import io.github.n252g2.beyonder.fog.FogPalace;
 import io.github.n252g2.beyonder.fog.GrayFog;
 import io.github.n252g2.beyonder.net.ClientInbox;
 import io.github.n252g2.beyonder.net.GrayFogPayload;
@@ -10,9 +12,12 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -30,6 +35,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -44,7 +50,7 @@ import net.neoforged.neoforge.common.NeoForge;
  */
 public final class GrayFogClient {
     /** The look of the space's depth haze and void (the mist itself is in GrayFogMist). */
-    static final float FOG_R = 0.64F, FOG_G = 0.64F, FOG_B = 0.67F, HAZE_NEAR = 18.0F, HAZE_FAR = 150.0F;
+    static final float FOG_R = 0.46F, FOG_G = 0.47F, FOG_B = 0.52F, HAZE_NEAR = 28.0F, HAZE_FAR = 170.0F;
     static final int ARRIVE_TICKS = 50, WAKE_TICKS = 44;
     static final ResourceLocation VEIL = Beyonder.id("textures/entity/veiled.png");
     static final ResourceLocation FOOL_VEIL = Beyonder.id("textures/entity/veiled_fool.png");
@@ -65,6 +71,42 @@ public final class GrayFogClient {
         NeoForge.EVENT_BUS.addListener(GrayFogClient::onFov);
         NeoForge.EVENT_BUS.addListener(GrayFogClient::onRenderGui);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, GrayFogClient::onScreenRender);
+        NeoForge.EVENT_BUS.addListener(GrayFogClient::onRenderLevel);
+    }
+
+    private static final String[] NUMERALS = {"0", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII",
+            "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI"};
+    /** How near a card's name must be to show, and how big it is. */
+    static final double PLACARD_RANGE = 22.0;
+    static final float PLACARD_SCALE = 0.012F;
+
+    /** Each card's numeral and name, floating over the table in front of its seat, facing whoever looks. */
+    private static void onRenderLevel(RenderLevelStageEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || !above(mc)) {
+            return;
+        }
+        Vec3 cam = event.getCamera().getPosition();
+        PoseStack pose = event.getPoseStack();
+        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        Font font = mc.font;
+        for (int a = 0; a < NUMERALS.length; a++) {
+            Vec3 at = FogPalace.placard(a);
+            double d = at.distanceTo(cam);
+            if (d > PLACARD_RANGE) {
+                continue;
+            }
+            int alpha = Math.max(8, (int) (Mth.clamp((PLACARD_RANGE - d) / 6.0, 0.0, 1.0) * 255.0));
+            Component text = Component.literal(NUMERALS[a] + "  ").withColor(0xC8A060).append(GrayFog.card(a).copy().withColor(0xEDE0C0));
+            pose.pushPose();
+            pose.translate(at.x - cam.x, at.y - cam.y, at.z - cam.z);
+            pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
+            pose.scale(PLACARD_SCALE, -PLACARD_SCALE, PLACARD_SCALE);
+            font.drawInBatch(text, -font.width(text) / 2.0F, 0.0F, alpha << 24 | 0xFFFFFF, true, pose.last().pose(), buffers,
+                    Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+            pose.popPose();
+        }
+        buffers.endBatch();
     }
 
     private static void onEffects(RegisterDimensionSpecialEffectsEvent event) {

@@ -3,13 +3,7 @@ package io.github.n252g2.beyonder.fog;
 import io.github.n252g2.beyonder.pathway.seer.Divination;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.FloatTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Display;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.StairBlock;
@@ -20,15 +14,15 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The palace above the gray fog, built once in its own dimension: a long hall of pale tuff open to the
  * mist, ringed by ribbed pillars, with the long bronze table down its middle and a high-backed chair for
- * every card. The Fool's stands on a dais at the head, under a great round window; a flight of steps at
- * the far end leads down into nothing. Each seat has its card's name floating at the table's edge.
+ * every card. The Fool's stands on a dais at the head between candle posts, under a great round window; a
+ * flight of steps at the far end leads down into nothing. Each seat's card name floats at the table's edge
+ * (drawn by the client, see client.GrayFogClient).
  * Invisible walls keep everyone from stepping off into the fog.
  */
 public final class FogPalace {
     /** Raised whenever the palace changes, so worlds rebuild it once. */
     static final int VERSION = 1;
     public static final int FLOOR = 79, HALF_W = 12, HALF_L = 22;
-    private static final String TAG = "beyonder_fog_palace";
 
     /** A card's chair: where it stands, which way it faces (towards the table), and where the sitter appears. */
     public record Seat(int arcana, BlockPos chair, Direction facing) {
@@ -104,6 +98,12 @@ public final class FogPalace {
             for (int z = -16; z <= -12; z++) {
                 set(level, x, FLOOR + 1, z, z == -12 ? Blocks.TUFF_BRICK_SLAB.defaultBlockState() : Blocks.POLISHED_TUFF.defaultBlockState());
             }
+        }
+        // candle posts either side of The Fool's seat
+        for (int side = -1; side <= 1; side += 2) {
+            set(level, side * 2, FLOOR + 2, -13, Blocks.CHISELED_TUFF_BRICKS.defaultBlockState());
+            set(level, side * 2, FLOOR + 3, -13, Blocks.TUFF_BRICK_WALL.defaultBlockState());
+            set(level, side * 2, FLOOR + 4, -13, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 4).setValue(CandleBlock.LIT, true));
         }
         // the long bronze table, with candles down its middle
         for (int z = -11; z <= 12; z++) {
@@ -186,52 +186,16 @@ public final class FogPalace {
                 }
             }
         }
-        placards(level);
+    }
+
+    /** Where a card's name floats: over the table's edge in front of its seat (drawn by the client). */
+    public static Vec3 placard(int arcana) {
+        Seat s = seat(arcana);
+        return Vec3.atBottomCenterOf(s.table()).add(0, 1.2, 0).subtract(Vec3.atLowerCornerOf(s.facing().getNormal()).scale(0.3));
     }
 
     private static BlockState stair(Direction facing) {
         return Blocks.TUFF_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, facing).setValue(StairBlock.HALF, Half.TOP);
     }
 
-    /** Each card's numeral and name, floating over the table's edge in front of its seat. */
-    private static void placards(ServerLevel level) {
-        level.getEntities(EntityType.TEXT_DISPLAY, e -> e.getTags().contains(TAG)).forEach(e -> e.discard());
-        String[] numerals = {"0", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV",
-                "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI"};
-        for (int a = 0; a < Divination.ARCANA.length; a++) {
-            Seat s = seat(a);
-            Display.TextDisplay d = EntityType.TEXT_DISPLAY.create(level);
-            if (d == null) {
-                continue;
-            }
-            Component text = Component.literal(numerals[a] + "  ").withColor(0xC8A060)
-                    .append(GrayFog.card(a).copy().withColor(0xE8D8B0));
-            CompoundTag t = new CompoundTag();
-            t.putString("text", Component.Serializer.toJson(text, level.registryAccess()));
-            t.putString("billboard", "vertical");
-            t.putInt("background", 0);
-            t.putBoolean("shadow", true);
-            t.putInt("line_width", 200);
-            CompoundTag tr = new CompoundTag();
-            tr.put("translation", floats(0, 0, 0));
-            tr.put("left_rotation", floats(0, 0, 0, 1));
-            tr.put("right_rotation", floats(0, 0, 0, 1));
-            tr.put("scale", floats(0.5F, 0.5F, 0.5F));
-            t.put("transformation", tr);
-            d.load(t);
-            BlockPos table = s.table();
-            Vec3 at = Vec3.atBottomCenterOf(table).add(0, 1.15, 0).subtract(Vec3.atLowerCornerOf(s.facing().getNormal()).scale(0.3));
-            d.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
-            d.addTag(TAG);
-            level.addFreshEntity(d);
-        }
-    }
-
-    private static ListTag floats(float... values) {
-        ListTag list = new ListTag();
-        for (float v : values) {
-            list.add(FloatTag.valueOf(v));
-        }
-        return list;
-    }
 }
