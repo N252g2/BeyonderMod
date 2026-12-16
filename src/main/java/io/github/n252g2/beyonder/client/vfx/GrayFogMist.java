@@ -21,15 +21,15 @@ public final class GrayFogMist {
     // the wind that carries everything (blocks a tick, and how fast its heading wanders)
     static final float WIND = 0.014F, WIND_TURN = 0.0004F;
     // the sea of mist below the palace
-    static final int SEA_PER_TICK = 9, SEA_LIFE = 260, SEA_COLOR = 0x9A9AA2;
+    static final int SEA_PER_TICK = 4, SEA_LIFE = 240, SEA_COLOR = 0x9A9AA2;
     static final double SEA_INNER = 6, SEA_RADIUS = 110, SEA_LOW = 56, SEA_HIGH = 77;
-    static final float SEA_SIZE_MIN = 4.0F, SEA_SIZE_MAX = 9.0F, SEA_ALPHA = 0.5F;
+    static final float SEA_SIZE_MIN = 3.5F, SEA_SIZE_MAX = 7.5F, SEA_ALPHA = 0.55F;
     // the veil rolling overhead
-    static final int HIGH_PER_TICK = 2, HIGH_LIFE = 300, HIGH_COLOR = 0xA8A8B0;
+    static final int HIGH_PER_TICK = 1, HIGH_LIFE = 300, HIGH_COLOR = 0xA8A8B0;
     static final double HIGH_RADIUS = 80, HIGH_LOW = 100, HIGH_HIGH = 122;
     static final float HIGH_SIZE_MIN = 6.0F, HIGH_SIZE_MAX = 11.0F, HIGH_ALPHA = 0.3F;
     // billows spilling up over the palace's edges
-    static final int EDGE_PER_TICK = 3, EDGE_LIFE = 140, EDGE_COLOR = 0xB2B2BA;
+    static final int EDGE_PER_TICK = 2, EDGE_LIFE = 140, EDGE_COLOR = 0xB2B2BA;
     static final float EDGE_SIZE_MIN = 1.6F, EDGE_SIZE_MAX = 3.4F, EDGE_ALPHA = 0.34F, EDGE_RISE = 0.012F;
     // wisps drifting through the hall
     static final int HALL_PER_TICK = 1, HALL_LIFE = 160, HALL_COLOR = 0xC6C6CE;

@@ -87,6 +87,7 @@ final class AnimShots {
         for (Step s : STEPS) {
             if (at < s.length()) {
                 if (at == 0) {
+                    LOG.info("anim: step {} at tick {}", s.name(), t);
                     s.start().run();
                 }
                 for (int k = 0; k < s.grabs().length; k++) {
@@ -385,6 +386,7 @@ final class AnimShots {
         }), new int[] {21}, "fog_body"));
         STEPS.add(new Step(66, () -> {
             mc.options.hideGui = false;
+            ClientConfig.GRAY_FOG_MIST.set(0.75); // a little lighter for CI's software renderer
             server.execute(() -> {
                 server.overworld().getEntitiesOfClass(Vessel.class, new AABB(by, by).inflate(8.0))
                         .forEach(Vessel::discard);
