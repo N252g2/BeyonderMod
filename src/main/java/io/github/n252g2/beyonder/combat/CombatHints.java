@@ -34,6 +34,9 @@ public final class CombatHints {
     }
 
     private static void tell(ServerPlayer player, Component text) {
+        if (player.connection == null) {
+            return; // a stand-in with nobody behind it (tests)
+        }
         player.sendSystemMessage(Component.translatable("hint.beyonder.prefix").withStyle(ChatFormatting.GOLD)
                 .append(text.copy().withStyle(ChatFormatting.GRAY)));
     }
