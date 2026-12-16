@@ -386,7 +386,7 @@ final class AnimShots {
         }), new int[] {21}, "fog_body"));
         STEPS.add(new Step(66, () -> {
             mc.options.hideGui = false;
-            ClientConfig.GRAY_FOG_MIST.set(0.35); // much lighter for CI's software renderer
+            ClientConfig.GRAY_FOG_MIST.set(0.45); // lighter for CI's software renderer
             server.execute(() -> {
                 server.overworld().getEntitiesOfClass(Vessel.class, new AABB(by, by).inflate(8.0))
                         .forEach(Vessel::discard);
@@ -428,6 +428,12 @@ final class AnimShots {
                 sp.teleportTo(sp.serverLevel(), 0.5, 77.05, 26.5, 0.0F, 24.0F);
             }
         }), new int[] {39}, "fog_sea"));
+        STEPS.add(new Step(30, () -> server.execute(() -> {
+            ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+            if (sp != null) {
+                sp.teleportTo(sp.serverLevel(), -6.5, 80.0, 6.5, 225.0F, -38.0F);
+            }
+        }), new int[] {29}, "fog_sky"));
         STEPS.add(new Step(96, () -> server.execute(() -> {
             ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
             if (sp != null) {

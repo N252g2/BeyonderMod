@@ -6,6 +6,7 @@ import io.github.n252g2.beyonder.client.combat.CombatClient;
 import io.github.n252g2.beyonder.client.corrupted.CorruptedRenderers;
 import io.github.n252g2.beyonder.client.map.ExploredMap;
 import io.github.n252g2.beyonder.client.menu.BeyonderMenuScreen;
+import io.github.n252g2.beyonder.client.vfx.GrayFogShaders;
 import io.github.n252g2.beyonder.client.vfx.VfxClient;
 import io.github.n252g2.beyonder.content.BeyonderItems;
 import io.github.n252g2.beyonder.fog.GrayFog;
@@ -48,6 +49,7 @@ public class BeyonderClient {
             e.registerEntityRenderer(GrayFog.SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         });
         GrayFogClient.register(modBus);
+        GrayFogShaders.register(modBus);
 
         NeoForge.EVENT_BUS.addListener(TingenAtmosphere::onRenderFog);
         NeoForge.EVENT_BUS.addListener(TingenAtmosphere::onFogColor);

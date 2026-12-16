@@ -3,8 +3,8 @@
   "temperature": 0.5,
   "downfall": 0.0,
   "effects": {
-    "fog_color": 10724267,
-    "sky_color": 10724267,
+    "fog_color": 1191994,
+    "sky_color": 1191994,
     "water_color": 4159204,
     "water_fog_color": 329011,
     "ambient_sound": "minecraft:ambient.soul_sand_valley.loop",

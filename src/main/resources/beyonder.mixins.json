@@ -21,7 +21,9 @@
     "ItemInHandRendererInvoker",
     "PlayerRendererMixin",
     "ScreenMixin",
-    "WorldOpenFlowsMixin"
+    "WorldOpenFlowsMixin",
+    "MinecraftGlowMixin",
+    "EntityGlowColourMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -1,5 +1,6 @@
 package io.github.n252g2.beyonder.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.n252g2.beyonder.Beyonder;
 import io.github.n252g2.beyonder.client.vfx.GrayFogMist;
@@ -11,9 +12,11 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.LightTexture;
@@ -39,6 +42,8 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * The space above the gray fog as a player sees it. Its sky is the fog's own gray (no sun, no clouds),
@@ -50,7 +55,7 @@ import net.neoforged.neoforge.common.NeoForge;
  */
 public final class GrayFogClient {
     /** The look of the space's depth haze and void (the mist itself is in GrayFogMist). */
-    static final float FOG_R = 0.46F, FOG_G = 0.47F, FOG_B = 0.52F, HAZE_NEAR = 20.0F, HAZE_FAR = 120.0F;
+    static final float FOG_R = 0.07F, FOG_G = 0.19F, FOG_B = 0.23F, HAZE_NEAR = 16.0F, HAZE_FAR = 115.0F;
     static final int ARRIVE_TICKS = 50, WAKE_TICKS = 44;
     static final ResourceLocation VEIL = Beyonder.id("textures/entity/veiled.png");
     static final ResourceLocation FOOL_VEIL = Beyonder.id("textures/entity/veiled_fool.png");
@@ -113,10 +118,24 @@ public final class GrayFogClient {
         event.register(Beyonder.id("gray_fog"), new Effects());
     }
 
-    /** No sun, moon, stars or clouds; everything beyond the haze is the fog's gray. */
+    /** No sun, moon or clouds: a starry nebula over a sea of fog (GrayFogSky), and a cool teal cast on everything unlit. */
     static final class Effects extends DimensionSpecialEffects {
         Effects() {
-            super(Float.NaN, false, SkyType.NONE, true, false);
+            super(Float.NaN, false, SkyType.NONE, false, false);
+        }
+
+        @Override
+        public boolean renderSky(ClientLevel level, int ticks, float partialTick, Matrix4f view, Camera camera, Matrix4f projection,
+                boolean foggy, Runnable setupFog) {
+            GrayFogSky.render(view, projection, ticks + partialTick);
+            return true;
+        }
+
+        @Override
+        public void adjustLightmapColors(ClientLevel level, float partialTicks, float skyDarken, float flicker, float skyLight,
+                int blockLight, int sky, Vector3f colors) {
+            float warm = blockLight / 15.0F; // candlelight stays warm; the rest takes the fog's teal
+            colors.set(colors.x * (0.6F + 0.4F * warm), colors.y * (0.86F + 0.14F * warm), colors.z * (0.98F + 0.02F * warm));
         }
 
         @Override
@@ -139,6 +158,21 @@ public final class GrayFogClient {
     /** Whether this figure is veiled (everyone above the fog). */
     public static boolean veiled(Entity e) {
         return e instanceof Player && e.level().dimension() == GrayFog.LEVEL;
+    }
+
+    /** Whether to draw this figure's cyan rim: every veiled figure, but not your own body seen from inside it. */
+    public static boolean outlined(Entity e) {
+        Minecraft mc = Minecraft.getInstance();
+        return veiled(e) && !(e == mc.player && mc.options.getCameraType().isFirstPerson());
+    }
+
+    /** The rim's colour: cyan, or a dim red for The Fool; null for anyone not veiled. */
+    public static Integer outlineColour(Entity e) {
+        if (!veiled(e)) {
+            return null;
+        }
+        Integer arcana = TITLES.get(e.getUUID());
+        return arcana != null && arcana == GrayFog.FOOL ? 0xB83A44 : 0x5ED6E6;
     }
 
     /** A veiled figure's look: mist and light (The Fool's darker and denser). */
@@ -333,7 +367,7 @@ public final class GrayFogClient {
         }
         float r = smooth(rise((float) event.getPartialTick()));
         if (r > 0.0F) {
-            float tr = summoned ? 0.62F : FOG_R, tg = summoned ? 0.42F : FOG_G, tb = summoned ? 0.44F : FOG_B;
+            float tr = summoned ? 0.32F : FOG_R, tg = summoned ? 0.08F : FOG_G, tb = summoned ? 0.12F : FOG_B;
             event.setRed(Mth.lerp(r, event.getRed(), tr));
             event.setGreen(Mth.lerp(r, event.getGreen(), tg));
             event.setBlue(Mth.lerp(r, event.getBlue(), tb));
@@ -356,13 +390,13 @@ public final class GrayFogClient {
         }
         float r = rise(partial), l = leaving(partial), a = arriving(partial);
         if (r > 0.0F) {
-            return argb(smooth((r - 0.55F) / 0.45F), summoned ? 0x8E5A5E : 0xA4A4AC);
+            return argb(smooth((r - 0.55F) / 0.45F), summoned ? 0x4A1820 : 0x10313A);
         }
         if (l > 0.0F) {
-            return argb(smooth((l - 0.4F) / 0.6F), 0xA4A4AC);
+            return argb(smooth((l - 0.4F) / 0.6F), 0x10313A);
         }
         if (a > 0.0F) {
-            return argb(smooth((a - 0.25F) / 0.75F), 0xA4A4AC);
+            return argb(smooth((a - 0.25F) / 0.75F), 0x10313A);
         }
         if (wake >= 0) {
             float t = wake + partial;
@@ -382,7 +416,16 @@ public final class GrayFogClient {
         return a <= 0 ? 0 : a << 24 | rgb & 0xFFFFFF;
     }
 
+    static final ResourceLocation VIGNETTE = Beyonder.id("textures/gui/gray_fog_vignette.png");
+
     private static void onRenderGui(RenderGuiEvent.Post event) {
+        if (above(Minecraft.getInstance())) {
+            // the edges of sight darken, as in a dream
+            int w = event.getGuiGraphics().guiWidth(), h = event.getGuiGraphics().guiHeight();
+            RenderSystem.enableBlend();
+            event.getGuiGraphics().blit(VIGNETTE, 0, 0, w, h, 0.0F, 0.0F, 256, 256, 256, 256);
+            RenderSystem.disableBlend();
+        }
         int colour = overlay(event.getPartialTick().getGameTimeDeltaPartialTick(false));
         if (colour != 0) {
             event.getGuiGraphics().fill(0, 0, event.getGuiGraphics().guiWidth(), event.getGuiGraphics().guiHeight(), colour);
@@ -392,7 +435,7 @@ public final class GrayFogClient {
     /** While the place changes, the screen stays the veil's colour instead of showing the loading scene. */
     private static void onScreenRender(ScreenEvent.Render.Pre event) {
         if (event.getScreen() instanceof ReceivingLevelScreen && covering()) {
-            int colour = cover > 0 ? 0xFF000000 : summoned && rise(0.0F) > 0.0F ? 0xFF8E5A5E : 0xFFA4A4AC;
+            int colour = cover > 0 ? 0xFF000000 : summoned && rise(0.0F) > 0.0F ? 0xFF4A1820 : 0xFF10313A;
             event.getGuiGraphics().fill(0, 0, event.getScreen().width, event.getScreen().height, colour);
             event.setCanceled(true);
         }

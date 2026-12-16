@@ -6,13 +6,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The palace above the gray fog, built once in its own dimension: a long hall of pale tuff open to the
+ * The palace above the gray fog, built once in its own dimension: a long hall of dark stone traced with
+ * teal copper, open to the
  * mist, ringed by ribbed pillars, with the long bronze table down its middle and a high-backed chair for
  * every card. The Fool's stands on a dais at the head between candle posts, under a great round window; a
  * flight of steps at the far end leads down into nothing. Each seat's card name floats at the table's edge
@@ -21,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class FogPalace {
     /** Raised whenever the palace changes, so worlds rebuild it once. */
-    static final int VERSION = 1;
+    static final int VERSION = 2;
     public static final int FLOOR = 79, HALF_W = 12, HALF_L = 22;
 
     /** A card's chair: where it stands, which way it faces (towards the table), and where the sitter appears. */
@@ -81,28 +83,31 @@ public final class FogPalace {
             for (int z = -HALF_L; z <= HALF_L; z++) {
                 boolean rim = Math.abs(x) == HALF_W || Math.abs(z) == HALF_L;
                 boolean runner = Math.abs(x) <= 2 && z >= -12 && z <= 13;
-                BlockState s = rim ? Blocks.CHISELED_TUFF_BRICKS.defaultBlockState()
-                        : runner ? Blocks.POLISHED_DEEPSLATE.defaultBlockState()
-                        : (Math.floorMod(x, 4) == 0 || Math.floorMod(z, 4) == 0) ? Blocks.TUFF_BRICKS.defaultBlockState()
-                        : Blocks.POLISHED_TUFF.defaultBlockState();
+                boolean line = Math.floorMod(x, 4) == 0 || Math.floorMod(z, 4) == 0;
+                BlockState s = rim ? Blocks.CHISELED_DEEPSLATE.defaultBlockState()
+                        : runner && Math.abs(x) == 2 ? Blocks.WAXED_OXIDIZED_CUT_COPPER.defaultBlockState() // teal lines along the table
+                        : runner ? Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState()
+                        : Math.floorMod(x, 8) == 0 && Math.floorMod(z, 8) == 0 ? Blocks.WAXED_OXIDIZED_CUT_COPPER.defaultBlockState()
+                        : line ? Blocks.DEEPSLATE_TILES.defaultBlockState()
+                        : Blocks.POLISHED_DEEPSLATE.defaultBlockState();
                 set(level, x, FLOOR, z, s);
                 // a tapering underside, so the hall reads as a floating slab from the edge
                 int depth = 1 + Math.min(4, Math.min(HALF_W - Math.abs(x), HALF_L - Math.abs(z)) / 2);
                 for (int d = 1; d <= depth; d++) {
-                    set(level, x, FLOOR - d, z, Blocks.TUFF.defaultBlockState());
+                    set(level, x, FLOOR - d, z, Blocks.DEEPSLATE.defaultBlockState());
                 }
             }
         }
         // the dais at the head
         for (int x = -2; x <= 2; x++) {
             for (int z = -16; z <= -12; z++) {
-                set(level, x, FLOOR + 1, z, z == -12 ? Blocks.TUFF_BRICK_SLAB.defaultBlockState() : Blocks.POLISHED_TUFF.defaultBlockState());
+                set(level, x, FLOOR + 1, z, z == -12 ? Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState() : Blocks.POLISHED_DEEPSLATE.defaultBlockState());
             }
         }
         // candle posts either side of The Fool's seat
         for (int side = -1; side <= 1; side += 2) {
-            set(level, side * 2, FLOOR + 2, -13, Blocks.CHISELED_TUFF_BRICKS.defaultBlockState());
-            set(level, side * 2, FLOOR + 3, -13, Blocks.TUFF_BRICK_WALL.defaultBlockState());
+            set(level, side * 2, FLOOR + 2, -13, Blocks.CHISELED_DEEPSLATE.defaultBlockState());
+            set(level, side * 2, FLOOR + 3, -13, Blocks.POLISHED_DEEPSLATE_WALL.defaultBlockState());
             set(level, side * 2, FLOOR + 4, -13, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 4).setValue(CandleBlock.LIT, true));
         }
         // the long bronze table, with candles down its middle
@@ -123,19 +128,20 @@ public final class FogPalace {
         for (int side = -1; side <= 1; side += 2) {
             int x = side * 9;
             for (int z = -18; z <= 18; z += 6) {
-                set(level, x, FLOOR + 1, z, Blocks.CHISELED_TUFF_BRICKS.defaultBlockState());
+                set(level, x, FLOOR + 1, z, Blocks.CHISELED_DEEPSLATE.defaultBlockState());
                 for (int y = FLOOR + 2; y <= FLOOR + 13; y++) {
-                    set(level, x, y, z, Blocks.POLISHED_TUFF.defaultBlockState());
+                    boolean band = y == FLOOR + 2 || y == FLOOR + 12;
+                    set(level, x, y, z, band ? Blocks.WAXED_OXIDIZED_CUT_COPPER.defaultBlockState() : Blocks.DEEPSLATE_BRICKS.defaultBlockState());
                 }
-                set(level, x, FLOOR + 14, z, Blocks.CHISELED_TUFF.defaultBlockState());
+                set(level, x, FLOOR + 14, z, Blocks.CHISELED_DEEPSLATE.defaultBlockState());
                 for (int bx = -9; bx <= 9; bx++) {
-                    set(level, bx, FLOOR + 15, z, Blocks.TUFF_BRICKS.defaultBlockState());
+                    set(level, bx, FLOOR + 15, z, Blocks.DEEPSLATE_TILES.defaultBlockState());
                 }
                 if (z < 18) {
                     set(level, x, FLOOR + 14, z + 1, stair(Direction.NORTH));
                     set(level, x, FLOOR + 14, z + 5, stair(Direction.SOUTH));
                     for (int bz = z + 1; bz <= z + 5; bz++) {
-                        set(level, x, FLOOR + 15, bz, Blocks.TUFF_BRICKS.defaultBlockState());
+                        set(level, x, FLOOR + 15, bz, Blocks.DEEPSLATE_TILES.defaultBlockState());
                     }
                 }
             }
@@ -148,17 +154,23 @@ public final class FogPalace {
                 if (r > 7.0) {
                     continue;
                 }
-                BlockState s = r > 5.9 ? Blocks.CHISELED_TUFF_BRICKS.defaultBlockState()
+                BlockState s = r > 5.9 ? Blocks.CHISELED_DEEPSLATE.defaultBlockState()
                         : (x == 0 || y == cy) && r < 5.0 ? Blocks.GOLD_BLOCK.defaultBlockState()
                         : r < 1.5 ? Blocks.GOLD_BLOCK.defaultBlockState()
-                        : Blocks.GRAY_STAINED_GLASS.defaultBlockState();
+                        : Blocks.CYAN_STAINED_GLASS.defaultBlockState();
                 set(level, x, y, cz, s);
             }
         }
         // steps down into the fog at the far end
         for (int step = 0; step < 7; step++) {
             for (int x = -3; x <= 3; x++) {
-                set(level, x, FLOOR - step, HALF_L + 1 + step, Blocks.TUFF_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH));
+                set(level, x, FLOOR - step, HALF_L + 1 + step, Blocks.DEEPSLATE_TILE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH));
+            }
+        }
+        // soft unseen light over the hall (the space itself is dim)
+        for (int x = -6; x <= 6; x += 6) {
+            for (int z = -18; z <= 18; z += 6) {
+                set(level, x, FLOOR + 6, z, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 9));
             }
         }
         // invisible walls at the edges
@@ -195,7 +207,7 @@ public final class FogPalace {
     }
 
     private static BlockState stair(Direction facing) {
-        return Blocks.TUFF_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, facing).setValue(StairBlock.HALF, Half.TOP);
+        return Blocks.DEEPSLATE_TILE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, facing).setValue(StairBlock.HALF, Half.TOP);
     }
 
 }
