@@ -27,7 +27,7 @@ lower on your pathway (never past Sequence 9). Monsters earn corruption by survi
 stays for good, even as a human. Trial lives come back only when an admin sends a life wave
 (`/beyonder lifewave`).
 
-- Seer: Spirit Vision (V), the Spirit Pendulum, coin divination.
+- Seer: Spirit Vision (V), the Spirit Pendulum, coin divination, tarot spreads and dream divination.
 - Clown: Card Throw; acrobatics soften falls.
 - Magician: Air Bullet, Flame Jump; a paper figurine takes heavy blows for you.
 - The other 21 pathways: a power at Sequence 9 and another at Sequence 8 each (Door Opening and Flash
@@ -89,6 +89,8 @@ staggered (slowed, and unable to land a blow or use a skill), and your next swin
 half does half again more. Six new period weapons, each with its own moveset: dagger, rapier (long
 reach, a lunge, the widest parry window), cavalry sabre, war hammer (two-handed, knocks back), boar spear
 (4.5 blocks of reach) and scythe (wide reaps, a spin). Sounds are original (`tools/gen_sounds.py`).
+New players get a few hints in chat on guarding and parrying (the first times they draw a melee weapon,
+when a blow they could have stopped lands, after their first parry and first broken guard).
 
 **Bearings and body animation.** Every character has a **bearing**, the way they carry themselves,
 picked in the character creator (with a live preview that stands, walks or runs) and changed any time on
@@ -119,6 +121,24 @@ long sprint, worried brows when badly hurt, a fight look (the Gentleman stays co
 his eyes up on the blow, the Scholar looks out of his depth), eyes that light up while casting or with Spirit
 Vision, and sleep. Ladies and scholars sometimes rest with heavy lids, and fidgets have their own eyes and
 brows. Monsters stare. The idea came from VividMotion; nothing of it is used. Switch: *Facial expressions* in the client config.
+
+**Townsfolk.** Tingen's streets fill with passers-by around every player in the finished city: about 14
+within 40 blocks by day, half that at dawn and dusk, a few late walkers at night, and nobody at all on a
+crimson night. Each has a look of their own that suits the bearing they walk in, drawn and animated just
+like a player's character (skin, faces, every gait). They stroll along the open streets and squares, now
+and then stop in pairs to chat (taking turns to talk), carry lanterns after dark and hurry away from
+monsters. Stop one with a right click and they'll say a word. Nobody can hurt them, and they are never
+saved: they appear out of sight and slip away once nobody's near. Numbers in the server config
+('townsfolk'); a spawn egg for builders.
+
+**Tarot and dreams (Seer).** A Tarot Deck (three paper, an ink sac and a gold nugget) lays a three-card
+spread: yourself (how far your potion has settled, a spent spirit, slipping control), your road (the
+Corrupted or other danger nearby and which way, or company), and what comes (tonight's crimson moon, one
+in a day or two, smog, or a turn of fortune that brings Luck for three minutes). The cards turn over one
+by one on screen; reversed cards lie upside down, and at Sequence 9 a quarter of them come clouded (fewer
+lower down). A Seer who sleeps the night through wakes with a dream: tonight's crimson moon, today's smog,
+or a place worth finding (a shipwreck, a stronghold, a woodland mansion, trial chambers, buried treasure,
+a ruined portal or a village) with a spirit marker toward it. Both count as Seer acting.
 
 **The Tab menu.** Tab opens Beyonder's menu in place of the player list: your **character** (the pathway's
 ten Sequences as a skill tree, with digestion, each Sequence's powers, how to act out your own, and the
