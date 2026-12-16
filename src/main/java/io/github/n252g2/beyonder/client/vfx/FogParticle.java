@@ -87,7 +87,8 @@ public class FogParticle extends TextureSheetParticle {
         this.phase = r.nextFloat() * Mth.TWO_PI;
         this.fadeIn = Math.max(4, life / 5);
         this.pickSprite(sprites);
-        this.setSize(0.2F, 0.2F);
+        float box = Math.max(0.2F, sizeTo * 2.0F); // a box its full size, so a big soft puff isn't culled while it still shows
+        this.setSize(box, box);
     }
 
     @Override
@@ -128,10 +129,5 @@ public class FogParticle extends TextureSheetParticle {
     @Override
     protected int getLightColor(float partial) {
         return 0xF000F0;
-    }
-
-    @Override
-    public boolean shouldCull() {
-        return false; // big soft puffs reach far past their middle
     }
 }
