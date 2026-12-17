@@ -13,9 +13,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * How a power looks in a slot (the ability bar and the Tab menu's Powers page): its own icon, its kind as
- * a small glyph in the kind's colour (a blade for attack, a shield for defence, a cross for healing, an eye
- * for utility), and a line of its pathway's colour along the bottom.
+ * How a power looks in a slot (the ability bar and the Tab menu's Powers page): its own icon and a line of
+ * its pathway's colour along the bottom. The kinds' glyphs (a blade for attack, a shield for defence, a
+ * cross for healing, an eye for utility) head the Powers page's lists and stand in for a missing icon.
  */
 public final class AbilitySlots {
     private static final String[] ATTACK = {
@@ -61,8 +61,8 @@ public final class AbilitySlots {
 
     /**
      * A power drawn into a square of the given size (16 or more) at x, y: its own icon (whole pixels: twice
-     * the size from 32 up), its kind's glyph in the corner when there's room, and its pathway's colour along
-     * the bottom. A power with no icon yet shows two letters of its name instead.
+     * the size from 32 up) and its pathway's colour along the bottom. A power with no icon yet shows its
+     * kind's glyph and two letters of its name instead.
      */
     public static void draw(GuiGraphics g, Font font, Ability ability, int x, int y, int size) {
         AbilityKind kind = ability.kind();
@@ -70,9 +70,6 @@ public final class AbilitySlots {
         if (icon != null) {
             int px = size >= 32 ? 32 : 16;
             g.blit(icon, x + (size - px) / 2, y + (size - px) / 2, px, px, 0.0F, 0.0F, 16, 16, 16, 16);
-            if (size >= 24) {
-                glyph(g, kind, x + size - 8, y + 1, 1, kind.colour());
-            }
         } else {
             int scale = size >= 24 ? 2 : 1;
             glyph(g, kind, x + size - 7 * scale - 1, y + 1, scale, kind.colour());
