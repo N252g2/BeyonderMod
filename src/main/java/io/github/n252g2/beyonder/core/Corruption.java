@@ -176,8 +176,11 @@ public final class Corruption {
                     .withStyle(ChatFormatting.GOLD));
             case CORRUPTED -> broadcast(server, Component.translatable("message.beyonder.corrupted.broadcast", player.getDisplayName())
                     .withStyle(ChatFormatting.DARK_RED));
-            case FREED -> broadcast(server, Component.translatable("message.beyonder.freed.broadcast", player.getDisplayName(),
-                    source.getEntity().getDisplayName()).withStyle(ChatFormatting.GOLD));
+            case FREED -> {
+                broadcast(server, Component.translatable("message.beyonder.freed.broadcast", player.getDisplayName(),
+                        source.getEntity().getDisplayName()).withStyle(ChatFormatting.GOLD));
+                Characteristics.shed(player, d, Balance.freedFallBack()); // the Sequences they'll lose stay behind
+            }
             default -> { }
         }
     }

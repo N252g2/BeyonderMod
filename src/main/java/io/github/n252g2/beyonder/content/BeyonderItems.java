@@ -6,6 +6,7 @@ import io.github.n252g2.beyonder.combat.Movesets;
 import io.github.n252g2.beyonder.core.Equipment;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.item.BeyonderPotionItem;
+import io.github.n252g2.beyonder.item.CharacteristicItem;
 import io.github.n252g2.beyonder.item.ClothingItem;
 import io.github.n252g2.beyonder.item.CoinItem;
 import io.github.n252g2.beyonder.item.CrimsonGreatswordItem;
@@ -89,6 +90,9 @@ public final class BeyonderItems {
             PendulumItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<TarotDeckItem> TAROT_DECK = Beyonder.ITEMS.registerItem("tarot_deck",
             TarotDeckItem::new, new Item.Properties().stacksTo(1));
+    /** A Beyonder characteristic; which pathway and Sequence it is lives in the stack (see core.Characteristics). */
+    public static final DeferredItem<CharacteristicItem> CHARACTERISTIC = Beyonder.ITEMS.registerItem("characteristic",
+            CharacteristicItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.EPIC).fireResistant());
 
     // ------------------------------------------------------------------ ingredients (declared before the formulas, which list them)
 

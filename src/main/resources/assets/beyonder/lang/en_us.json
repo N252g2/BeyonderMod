@@ -1523,5 +1523,13 @@
   "tarot.beyonder.gift.water_breathing": "Water will not drown you (%s min).",
   "tarot.beyonder.gift.health_boost": "Your heart beats stronger (%s min).",
   "tarot.beyonder.gift.fire_resistance": "Flame will not bite (%s min).",
-  "command.beyonder.status.private": "%s: %s, Sequence %s (%s pathway). Spirituality %s/%s, loss of control %s%%."
+  "command.beyonder.status.private": "%s: %s, Sequence %s (%s pathway). Spirituality %s/%s, loss of control %s%%.",
+  "item.beyonder.characteristic": "Beyonder Characteristic",
+  "item.beyonder.characteristic.of": "%s Characteristic",
+  "tooltip.beyonder.characteristic.blank": "Its power has gone out of it.",
+  "tooltip.beyonder.characteristic.pathway": "Pathway: %s",
+  "tooltip.beyonder.characteristic.use": "At an Apothecary Bench it can take the place of the %s potion's main ingredient.",
+  "tooltip.beyonder.characteristic.lore": "What a potion leaves behind when a Beyonder falls. Its power is never lost.",
+  "message.beyonder.characteristic.shed": "The power of %s Sequence(s) has left you. It lies where you fell.",
+  "message.beyonder.characteristic.brew": "The characteristic takes the place of the %s."
 }

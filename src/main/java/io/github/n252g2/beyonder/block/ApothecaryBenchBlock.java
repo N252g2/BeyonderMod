@@ -2,6 +2,7 @@ package io.github.n252g2.beyonder.block;
 
 import io.github.n252g2.beyonder.brewing.Brewing;
 import io.github.n252g2.beyonder.brewing.Formula;
+import io.github.n252g2.beyonder.core.Characteristics;
 import io.github.n252g2.beyonder.core.Corruption;
 import io.github.n252g2.beyonder.item.FormulaItem;
 import java.util.ArrayList;
@@ -101,12 +102,20 @@ public class ApothecaryBenchBlock extends Block {
             if (count(inv, ApothecaryBenchBlock::isWaterBottle) < 1) {
                 missing.add(Component.literal("1 × ").append(Component.translatable("item.minecraft.potion.effect.water")));
             }
+            // the first ingredient is the main one: a matching Beyonder characteristic can stand in for all of it
+            boolean characteristic = false;
+            boolean first = true;
             for (Map.Entry<Supplier<? extends Item>, Integer> e : formula.ingredients().entrySet()) {
                 Item item = e.getKey().get();
                 int have = count(inv, s -> s.is(item));
                 if (have < e.getValue()) {
-                    missing.add(Component.literal((e.getValue() - have) + " × ").append(item.getDescription()));
+                    if (first && count(inv, s -> Characteristics.fits(s, formula)) > 0) {
+                        characteristic = true;
+                    } else {
+                        missing.add(Component.literal((e.getValue() - have) + " × ").append(item.getDescription()));
+                    }
                 }
+                first = false;
             }
             if (!missing.isEmpty()) {
                 MutableComponent msg = Component.translatable("message.beyonder.brew.missing").append(" ").withStyle(ChatFormatting.GRAY);
@@ -121,9 +130,17 @@ public class ApothecaryBenchBlock extends Block {
                 return;
             }
             take(inv, ApothecaryBenchBlock::isWaterBottle, 1);
+            first = true;
             for (Map.Entry<Supplier<? extends Item>, Integer> e : formula.ingredients().entrySet()) {
                 Item item = e.getKey().get();
-                take(inv, s -> s.is(item), e.getValue());
+                if (first && characteristic) {
+                    take(inv, s -> Characteristics.fits(s, formula), 1);
+                    player.displayClientMessage(Component.translatable("message.beyonder.characteristic.brew", item.getDescription())
+                            .withStyle(ChatFormatting.DARK_PURPLE), false);
+                } else {
+                    take(inv, s -> s.is(item), e.getValue());
+                }
+                first = false;
             }
         }
 

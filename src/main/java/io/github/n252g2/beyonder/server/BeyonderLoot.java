@@ -1,6 +1,8 @@
 package io.github.n252g2.beyonder.server;
 
 import io.github.n252g2.beyonder.content.BeyonderItems;
+import io.github.n252g2.beyonder.core.Characteristics;
+import io.github.n252g2.beyonder.corrupted.Corrupted;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -96,6 +98,11 @@ public final class BeyonderLoot {
         Drops d = new Drops(event, dead, r, luckFactor(player));
         boolean melee = source.getDirectEntity() == player;
         boolean arrow = source.getDirectEntity() instanceof AbstractArrow;
+
+        // ---- a Beyonder characteristic now and then from The Gorged (core.Characteristics)
+        if (type == Corrupted.GORGED.get() && r.nextFloat() < Characteristics.GORGED_CHANCE * d.luck()) {
+            event.getDrops().add(new ItemEntity(level, dead.getX(), dead.getY() + 0.5, dead.getZ(), Characteristics.random(r)));
+        }
 
         // ---- the Seer pathway's ingredients and formulas
         if (type.is(EntityTypeTags.UNDEAD)) {

@@ -10,6 +10,7 @@ import io.github.n252g2.beyonder.client.vfx.GrayFogShaders;
 import io.github.n252g2.beyonder.client.vfx.VfxClient;
 import io.github.n252g2.beyonder.content.BeyonderItems;
 import io.github.n252g2.beyonder.fog.GrayFog;
+import io.github.n252g2.beyonder.item.CharacteristicItem;
 import io.github.n252g2.beyonder.item.SwordCaneItem;
 import io.github.n252g2.beyonder.npc.TownsfolkSpawner;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -21,6 +22,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
@@ -42,6 +44,9 @@ public class BeyonderClient {
         modBus.addListener(BeyonderClient::onRegisterExtensions);
         modBus.addListener(BeyonderClient::onClientSetup);
         modBus.addListener(VfxClient::onRegisterProviders);
+        // Beyonder characteristics glow in their pathway's colour
+        modBus.addListener((RegisterColorHandlersEvent.Item e) -> e.register((stack, tint) -> tint == 0 ? CharacteristicItem.tint(stack) : -1,
+                BeyonderItems.CHARACTERISTIC.get()));
         CorruptedRenderers.register(modBus);
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(TownsfolkSpawner.TYPE.get(), CharacterRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
