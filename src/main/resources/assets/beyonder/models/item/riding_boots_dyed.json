@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "beyonder:item/clothing/riding_boots_trim",
+    "layer1": "beyonder:item/clothing/riding_boots_dye"
+  }
+}

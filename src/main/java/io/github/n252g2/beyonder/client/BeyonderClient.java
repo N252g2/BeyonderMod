@@ -11,9 +11,11 @@ import io.github.n252g2.beyonder.client.vfx.VfxClient;
 import io.github.n252g2.beyonder.content.BeyonderItems;
 import io.github.n252g2.beyonder.fog.GrayFog;
 import io.github.n252g2.beyonder.item.CharacteristicItem;
+import io.github.n252g2.beyonder.item.ClothingItem;
 import io.github.n252g2.beyonder.item.SwordCaneItem;
 import io.github.n252g2.beyonder.npc.TownsfolkSpawner;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.world.level.ItemLike;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -47,6 +49,9 @@ public class BeyonderClient {
         // Beyonder characteristics glow in their pathway's colour
         modBus.addListener((RegisterColorHandlersEvent.Item e) -> e.register((stack, tint) -> tint == 0 ? CharacteristicItem.tint(stack) : -1,
                 BeyonderItems.CHARACTERISTIC.get()));
+        // dyed clothes: the cloth layer (tint 1) takes the dye
+        modBus.addListener((RegisterColorHandlersEvent.Item e) -> e.register((stack, tint) -> tint == 1 ? ClothingItem.dye(stack) : -1,
+                BeyonderItems.CLOTHING.stream().map(d -> (ItemLike) d.get()).toArray(ItemLike[]::new)));
         CorruptedRenderers.register(modBus);
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(TownsfolkSpawner.TYPE.get(), CharacterRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
@@ -148,6 +153,9 @@ public class BeyonderClient {
         event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(BeyonderItems.SWORD_CANE.get(),
                 Beyonder.id("drawn"), (stack, level, entity, seed) ->
                         SwordCaneItem.isDrawn(stack) ? 1.0F : 0.0F));
+        // Dyed clothes swap to a model of trim and cloth layers (the cloth tinted with the dye).
+        event.enqueueWork(() -> BeyonderItems.CLOTHING.forEach(c -> net.minecraft.client.renderer.item.ItemProperties.register(c.get(),
+                Beyonder.id("dyed"), (stack, level, entity, seed) -> ClothingItem.dye(stack) == -1 ? 0.0F : 1.0F)));
     }
 
     private static void onRegisterExtensions(RegisterClientExtensionsEvent event) {

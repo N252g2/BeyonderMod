@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "beyonder:item/clothing/top_hat"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "beyonder:dyed": 1
+      },
+      "model": "beyonder:item/top_hat_dyed"
+    }
+  ]
 }

@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "beyonder:item/clothing/pinstripe_trousers"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "beyonder:dyed": 1
+      },
+      "model": "beyonder:item/pinstripe_trousers_dyed"
+    }
+  ]
 }

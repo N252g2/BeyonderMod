@@ -1575,5 +1575,6 @@
   "message.beyonder.gamblers_coin.toll": "The coin takes its due: a %s is gone.",
   "message.beyonder.gamblers_coin.unlucky": "The coin finds nothing to take. Your luck turns.",
   "message.beyonder.mourning_veil.dry": "The veil drinks from you, and you have nothing left to give.",
-  "message.beyonder.mourning_veil.mortal": "Something cold brushes past you."
+  "message.beyonder.mourning_veil.mortal": "Something cold brushes past you.",
+  "tooltip.beyonder.clothing.dye": "Craft it with dyes to colour the cloth, as you would leather."
 }

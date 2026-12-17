@@ -163,9 +163,9 @@ final class AnimShots {
             case 1 -> new ItemStack[] {item(BeyonderItems.TOP_HAT.get()), item(BeyonderItems.BURGUNDY_WAISTCOAT.get()),
                     item(BeyonderItems.FROCK_COAT.get()), item(BeyonderItems.WHITE_GLOVES.get()), item(BeyonderItems.PINSTRIPE_TROUSERS.get()),
                     item(BeyonderItems.OXFORD_SHOES.get())};
-            case 2 -> new ItemStack[] {ItemStack.EMPTY, item(BeyonderItems.BROCADE_WAISTCOAT.get()), item(BeyonderItems.OVERCOAT.get()),
+            case 2 -> new ItemStack[] {ItemStack.EMPTY, item(BeyonderItems.BROCADE_WAISTCOAT.get()), dyed(BeyonderItems.OVERCOAT.get(), 0x2C3E78),
                     item(BeyonderItems.WHITE_GLOVES.get()), item(BeyonderItems.BLACK_TROUSERS.get()), item(BeyonderItems.RIDING_BOOTS.get())};
-            case 3 -> new ItemStack[] {item(BeyonderItems.FLAT_CAP.get()), ItemStack.EMPTY, ItemStack.EMPTY,
+            case 3 -> new ItemStack[] {dyed(BeyonderItems.FLAT_CAP.get(), 0x8C2A2A), ItemStack.EMPTY, ItemStack.EMPTY,
                     item(BeyonderItems.LEATHER_GLOVES.get()), item(BeyonderItems.BLACK_TROUSERS.get()), item(BeyonderItems.RIDING_BOOTS.get())};
             case 4 -> new ItemStack[] {ItemStack.EMPTY, item(BeyonderItems.BROCADE_WAISTCOAT.get()), item(BeyonderItems.TWEED_JACKET.get()),
                     ItemStack.EMPTY, item(BeyonderItems.PINSTRIPE_TROUSERS.get()), item(BeyonderItems.OXFORD_SHOES.get())};
@@ -179,6 +179,13 @@ final class AnimShots {
         visible.addAll(List.of(outfit));
         visible.addAll(List.of(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY));
         ClientInbox.accept(new EquipStatePayload(d.getId(), drawn, false, visible));
+    }
+
+    /** A dyed piece (the Lady's navy overcoat, the Dockhand's red cap: the check shows dyes take). */
+    private static ItemStack dyed(net.minecraft.world.item.Item item, int rgb) {
+        ItemStack s = new ItemStack(item);
+        s.set(net.minecraft.core.component.DataComponents.DYED_COLOR, new net.minecraft.world.item.component.DyedItemColor(rgb, true));
+        return s;
     }
 
     private static ItemStack item(net.minecraft.world.item.Item item) {

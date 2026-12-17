@@ -468,8 +468,18 @@ def C(rgb):
 WARDROBE = []  # (id, slot, kind)
 
 
-def make_all():
+# What dyed cloth is painted in before the game tints it with the dye (see dye_layers)
+DYE_GREY = (222, 222, 222)
+
+
+def make_all(grey=False):
+    """Paints every piece. With grey, each piece's main cloth is painted in DYE_GREY instead (trims keep
+    their colours); dye_layers compares the two to split cloth from trim."""
     os.makedirs(OUT, exist_ok=True)
+    G = C(DYE_GREY)
+
+    def cloth(rmp):
+        return G if grey else rmp
 
     def body_item(name, slot, painter, icon, legend, arms=True):
         for slim in ((False, True) if arms else (False,)):
@@ -486,45 +496,85 @@ def make_all():
         icon_from_rows(name, ICON_SHAPES[icon], legend)
         WARDROBE.append((name, "hat"))
 
-    black, band_red, brown, tweed_grey = C((40, 36, 44)), C((92, 30, 42)), C((84, 58, 40)), C((112, 108, 96))
+    black, band_red, brown, tweed_grey = cloth(C((40, 36, 44))), C((92, 30, 42)), cloth(C((84, 58, 40))), cloth(C((112, 108, 96)))
     hat_item("top_hat", lambda L: hat_top(L, black, band_red), "top_hat", {"a": (black, 3), "A": (black, 4), "b": (band_red, 3), "c": (black, 1)})
     hat_item("bowler_hat", lambda L: hat_bowler(L, brown, C((44, 32, 28))), "bowler_hat", {"a": (brown, 3), "A": (brown, 4), "b": (C((44, 32, 28)), 3), "c": (brown, 1)})
     hat_item("flat_cap", lambda L: hat_cap(L, tweed_grey), "flat_cap", {"a": (tweed_grey, 3), "A": (tweed_grey, 4), "c": (tweed_grey, 1)})
 
-    frock, frock_trim = C((36, 34, 44)), C((24, 22, 30))
+    frock, frock_trim = cloth(C((36, 34, 44))), C((24, 22, 30))
     body_item("frock_coat", "coat", lambda L, slim: coat(L, slim, frock, 7, True, lapel=frock_trim), "coat",
               {"a": (frock, 3), "A": (frock, 4), "b": (frock_trim, 3), "c": (frock, 1), "d": (C((228, 222, 210)), 4)})
-    over = C((96, 66, 46))
+    over = cloth(C((96, 66, 46)))
     body_item("overcoat", "coat", lambda L, slim: coat(L, slim, over, 9, False, buttons=BRASS_R, tails_open=False), "coat",
               {"a": (over, 3), "A": (over, 4), "b": (over, 2), "c": (BRASS_R, 4), "d": (C((228, 222, 210)), 4)})
-    tw = C((104, 100, 88))
+    tw = cloth(C((104, 100, 88)))
     body_item("tweed_jacket", "coat", lambda L, slim: coat(L, slim, tw, 2, False, buttons=C((60, 44, 34)), pattern=tweed), "jacket",
               {"a": (tw, 3), "A": (tw, 4), "b": (tw, 2), "c": (C((60, 44, 34)), 3), "d": (C((228, 222, 210)), 4)})
 
-    burg = C((116, 34, 50))
+    burg = cloth(C((116, 34, 50)))
     body_item("burgundy_waistcoat", "shirt", lambda L, slim: waistcoat(L, burg, C((70, 30, 40))), "waistcoat",
               {"a": (burg, 3), "A": (burg, 4), "c": (BRASS_R, 4)}, arms=False)
-    green = C((40, 86, 62))
+    green = cloth(C((40, 86, 62)))
     body_item("brocade_waistcoat", "shirt", lambda L, slim: waistcoat(L, green, C((30, 50, 40)), pattern=brocade), "waistcoat",
               {"a": (green, 3), "A": (green, 4), "c": (BRASS_R, 4)}, arms=False)
 
-    lg, wg = C((44, 36, 34)), C((226, 222, 212))
+    lg, wg = cloth(C((44, 36, 34))), cloth(C((226, 222, 212)))
     body_item("leather_gloves", "gloves", lambda L, slim: gloves(L, slim, lg), "gloves",
               {"a": (lg, 3), "A": (lg, 4), "b": (lg, 2)})
     body_item("white_gloves", "gloves", lambda L, slim: gloves(L, slim, wg), "gloves",
               {"a": (wg, 3), "A": (wg, 4), "b": (wg, 2)})
 
-    pin, blk = C((62, 64, 74)), C((34, 34, 42))
+    pin, blk = cloth(C((62, 64, 74))), cloth(C((34, 34, 42)))
     body_item("pinstripe_trousers", "trousers", lambda L, slim: trousers(L, pin, stripes=True), "trousers",
               {"a": (pin, 3), "A": (pin, 4), "b": (pin, 2)}, arms=False)
     body_item("black_trousers", "trousers", lambda L, slim: trousers(L, blk), "trousers",
               {"a": (blk, 3), "A": (blk, 4), "b": (blk, 2)}, arms=False)
 
-    ox, rb = C((32, 28, 30)), C((96, 60, 38))
+    ox, rb = cloth(C((32, 28, 30))), cloth(C((96, 60, 38)))
     body_item("oxford_shoes", "shoes", lambda L, slim: shoes(L, ox, 2), "shoes",
               {"a": (ox, 3), "A": (ox, 5), "c": (ox, 1)}, arms=False)
     body_item("riding_boots", "shoes", lambda L, slim: shoes(L, rb, 6, tall=True), "boots",
               {"a": (rb, 3), "A": (rb, 4), "b": (rb, 4), "c": (rb, 1)}, arms=False)
+
+
+def split(normal_path, grey_path, dye_path, trim_path):
+    """Cloth is wherever the grey painting differs from the real one: that part (in grey) is the dye layer,
+    the rest (buttons, bands, lapels, outlines) the trim layer drawn untinted under it."""
+    normal = Image.open(normal_path).convert("RGBA")
+    grey = Image.open(grey_path).convert("RGBA")
+    dye = Image.new("RGBA", normal.size, (0, 0, 0, 0))
+    trim = Image.new("RGBA", normal.size, (0, 0, 0, 0))
+    n, g, d, t = normal.load(), grey.load(), dye.load(), trim.load()
+    for y in range(normal.height):
+        for x in range(normal.width):
+            if n[x, y][3] == 0:
+                continue
+            if n[x, y] != g[x, y]:
+                d[x, y] = g[x, y]
+            else:
+                t[x, y] = n[x, y]
+    dye.save(dye_path)
+    trim.save(trim_path)
+
+
+def dye_layers():
+    """Writes <piece>_dye.png and <piece>_trim.png beside every clothing texture and icon, for dyed clothes."""
+    global OUT, ICONS
+    import tempfile
+    real_out, real_icons = OUT, ICONS
+    tmp = tempfile.mkdtemp()
+    OUT, ICONS = os.path.join(tmp, "clothing"), os.path.join(tmp, "icons")
+    saved = list(WARDROBE)
+    try:
+        make_all(grey=True)
+    finally:
+        OUT, ICONS = real_out, real_icons
+        WARDROBE[:] = saved
+    for folder, real in ((os.path.join(tmp, "clothing"), real_out), (os.path.join(tmp, "icons"), real_icons)):
+        for f in sorted(os.listdir(folder)):
+            stem = f[:-4]
+            split(os.path.join(real, f), os.path.join(folder, f), os.path.join(real, stem + "_dye.png"),
+                  os.path.join(real, stem + "_trim.png"))
 
 
 def preview(out_dir):
@@ -545,6 +595,7 @@ def preview(out_dir):
 
 if __name__ == "__main__":
     make_all()
+    dye_layers()
     for name, slot in WARDROBE:
         print(slot, name)
     if "--preview" in sys.argv:

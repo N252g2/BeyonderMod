@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "beyonder:item/clothing/oxford_shoes_trim",
+    "layer1": "beyonder:item/clothing/oxford_shoes_dye"
+  }
+}

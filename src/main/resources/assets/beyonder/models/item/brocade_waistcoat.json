@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "beyonder:item/clothing/brocade_waistcoat"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "beyonder:dyed": 1
+      },
+      "model": "beyonder:item/brocade_waistcoat_dyed"
+    }
+  ]
 }

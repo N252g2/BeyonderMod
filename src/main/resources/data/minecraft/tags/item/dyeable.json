@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "beyonder:top_hat",
+    "beyonder:bowler_hat",
+    "beyonder:flat_cap",
+    "beyonder:frock_coat",
+    "beyonder:overcoat",
+    "beyonder:tweed_jacket",
+    "beyonder:burgundy_waistcoat",
+    "beyonder:brocade_waistcoat",
+    "beyonder:leather_gloves",
+    "beyonder:white_gloves",
+    "beyonder:pinstripe_trousers",
+    "beyonder:black_trousers",
+    "beyonder:oxford_shoes",
+    "beyonder:riding_boots"
+  ]
+}

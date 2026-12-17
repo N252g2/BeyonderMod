@@ -184,11 +184,17 @@ public class ClothingLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
             if (item == null) {
                 continue;
             }
+            int dye = ClothingItem.dye(worn(player, slot));
             if (slot == Equipment.Slot.HAT) {
                 ModelPart hat = hats.get(item.hat());
                 if (hat != null) {
                     hat.copyFrom(getParentModel().head);
-                    hat.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(item.texture(false))), light, overlay);
+                    if (dye == -1) {
+                        hat.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(item.texture(false))), light, overlay);
+                    } else {
+                        hat.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(item.texture(false, "_trim"))), light, overlay);
+                        hat.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(item.texture(false, "_dye"))), light, overlay, dye);
+                    }
                 }
                 continue;
             }
@@ -200,7 +206,12 @@ public class ClothingLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
             model.leftArm.visible = true;
             model.rightLeg.visible = true;
             model.leftLeg.visible = true;
-            model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(item.texture(slim))), light, overlay, -1);
+            if (dye == -1) {
+                model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(item.texture(slim))), light, overlay, -1);
+            } else {
+                model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(item.texture(slim, "_trim"))), light, overlay, -1);
+                model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(item.texture(slim, "_dye"))), light, overlay, dye);
+            }
         }
     }
 
@@ -218,8 +229,16 @@ public class ClothingLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
             arm.resetPose();
             arm.zRot = event.getArm() == HumanoidArm.RIGHT ? 0.1F : -0.1F; // vanilla's arm at rest
             arm.visible = true;
-            arm.render(event.getPoseStack(), event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(item.texture(slim))),
-                    event.getPackedLight(), OverlayTexture.NO_OVERLAY);
+            int dye = ClothingItem.dye(worn(player, slot));
+            if (dye == -1) {
+                arm.render(event.getPoseStack(), event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(item.texture(slim))),
+                        event.getPackedLight(), OverlayTexture.NO_OVERLAY);
+            } else {
+                arm.render(event.getPoseStack(), event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(item.texture(slim, "_trim"))),
+                        event.getPackedLight(), OverlayTexture.NO_OVERLAY);
+                arm.render(event.getPoseStack(), event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(item.texture(slim, "_dye"))),
+                        event.getPackedLight(), OverlayTexture.NO_OVERLAY, dye);
+            }
         }
     }
 

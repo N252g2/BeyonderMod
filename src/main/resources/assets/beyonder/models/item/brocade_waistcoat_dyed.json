@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "beyonder:item/clothing/brocade_waistcoat_trim",
+    "layer1": "beyonder:item/clothing/brocade_waistcoat_dye"
+  }
+}
