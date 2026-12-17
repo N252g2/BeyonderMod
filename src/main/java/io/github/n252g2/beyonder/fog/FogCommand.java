@@ -1,5 +1,6 @@
 package io.github.n252g2.beyonder.fog;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -17,7 +18,8 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * /beyonder fog: assign and take back cards (ops), list them, and for card holders: enter, leave, and
- * (The Fool or an op) convene everyone or dismiss them.
+ * (The Fool or an op) convene everyone or dismiss them. Honorific names (shown to anyone; set by an op or
+ * the card's holder) and, above the fog, the prayers: list, answer and bless (see {@link Prayers}).
  */
 public final class FogCommand {
     private FogCommand() {}
@@ -38,6 +40,47 @@ public final class FogCommand {
                     GrayFog.leave(p);
                     return 1;
                 }))
+                .then(Commands.literal("honorific")
+                        .then(Commands.argument("card", StringArgumentType.word())
+                                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(Arrays.asList(Divination.ARCANA), b))
+                                .executes(ctx -> honorific(ctx, null))
+                                .then(Commands.argument("name", StringArgumentType.greedyString())
+                                        .executes(ctx -> honorific(ctx, StringArgumentType.getString(ctx, "name"))))))
+                .then(Commands.literal("prayers").executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    if (!GrayFog.inFog(p)) {
+                        ctx.getSource().sendFailure(Component.translatable("command.beyonder.fog.prayer.not_above"));
+                        return 0;
+                    }
+                    int n = Prayers.arrived(p);
+                    if (n == 0) {
+                        ctx.getSource().sendSuccess(() -> Component.translatable("command.beyonder.fog.prayer.quiet"), false);
+                    }
+                    return n;
+                }))
+                .then(Commands.literal("answer")
+                        .then(Commands.argument("id", IntegerArgumentType.integer(1))
+                                .then(Commands.argument("words", StringArgumentType.greedyString()).executes(ctx -> {
+                                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                                    Component why = Prayers.answer(p, IntegerArgumentType.getInteger(ctx, "id"), StringArgumentType.getString(ctx, "words"));
+                                    if (why != null) {
+                                        ctx.getSource().sendFailure(why);
+                                        return 0;
+                                    }
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.beyonder.fog.prayer.answered"), false);
+                                    return 1;
+                                }))))
+                .then(Commands.literal("bless")
+                        .then(Commands.argument("id", IntegerArgumentType.integer(1)).executes(ctx -> {
+                            ServerPlayer p = ctx.getSource().getPlayerOrException();
+                            Component why = Prayers.bless(p, IntegerArgumentType.getInteger(ctx, "id"));
+                            if (why != null) {
+                                ctx.getSource().sendFailure(why);
+                                return 0;
+                            }
+                            ctx.getSource().sendSuccess(() -> Component.translatable("command.beyonder.fog.prayer.blessed"), false);
+                            return 1;
+                        })))
                 .then(Commands.literal("convene").requires(FogCommand::host).executes(ctx -> {
                     int n = GrayFog.convene(ctx.getSource().getServer());
                     ctx.getSource().sendSuccess(() -> Component.translatable("command.beyonder.fog.convened", n), true);
@@ -57,6 +100,34 @@ public final class FogCommand {
         ServerPlayer p = source.getPlayer();
         Integer a = p == null ? null : FogRoles.get(source.getServer()).arcana(p.getUUID());
         return a != null && a == GrayFog.FOOL;
+    }
+
+    /** Shows a card's honorific name, or sets it (an op, or the card's holder). */
+    private static int honorific(CommandContext<CommandSourceStack> ctx, String name) {
+        String card = StringArgumentType.getString(ctx, "card");
+        int arcana = Arrays.asList(Divination.ARCANA).indexOf(card);
+        if (arcana < 0) {
+            ctx.getSource().sendFailure(Component.translatable("command.beyonder.fog.no_card", card));
+            return 0;
+        }
+        FogRoles roles = FogRoles.get(ctx.getSource().getServer());
+        if (name != null) {
+            ServerPlayer p = ctx.getSource().getPlayer();
+            Integer mine = p == null ? null : roles.arcana(p.getUUID());
+            if (!ctx.getSource().hasPermission(2) && (mine == null || mine != arcana)) {
+                ctx.getSource().sendFailure(Component.translatable("command.beyonder.fog.honorific.not_yours"));
+                return 0;
+            }
+            if (Prayers.normalize(name).trim().split(" ").length < 3) {
+                ctx.getSource().sendFailure(Component.translatable("command.beyonder.fog.honorific.short"));
+                return 0;
+            }
+            roles.setHonorific(arcana, name);
+        }
+        String now = roles.honorific(arcana);
+        ctx.getSource().sendSuccess(() -> Component.translatable("command.beyonder.fog.honorific.is", GrayFog.card(arcana),
+                Component.literal(now).withStyle(ChatFormatting.ITALIC)), false);
+        return 1;
     }
 
     private static int assign(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {

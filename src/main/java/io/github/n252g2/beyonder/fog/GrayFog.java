@@ -105,6 +105,7 @@ public final class GrayFog {
         NeoForge.EVENT_BUS.addListener(GrayFog::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(GrayFog::onServerTick);
         NeoForge.EVENT_BUS.addListener(GrayFog::onChat);
+        Prayers.register();
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, GrayFog::onDamage);
         NeoForge.EVENT_BUS.addListener(GrayFog::onBreak);
         NeoForge.EVENT_BUS.addListener(GrayFog::onPlace);
@@ -254,6 +255,7 @@ public final class GrayFog {
         player.setYHeadRot(seat.yaw());
         SITS.put(player.getUUID(), 3);
         sync(server);
+        Prayers.arrived(player); // the prayers that rose while they were away
     }
 
     // ------------------------------------------------------------------ coming down
