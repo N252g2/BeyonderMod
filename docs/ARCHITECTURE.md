@@ -170,6 +170,13 @@ code reads from there.
   four blocks is a prayer to that card (never shown in chat; a Beyonder spends Spirituality). Prayers wait
   in `FogRoles` (twelve a card) and are heard only above the gray fog, where the holder can answer
   (`/beyonder fog answer`) or bless (`/beyonder fog bless`).
+- **Sealed Artifacts** (`SealedArtifacts`, `item/SealedArtifactItem`): each has a grade (0 never leaves
+  its seal, 1 extremely dangerous, 2 dangerous, 3 mild). Worn ones go in the equipment's artifact slot
+  (tag `beyonder:worn_artifacts`); every second `SealedArtifacts` tops up what they give and takes what
+  they cost. Where they're found: `ARTIFACTS` in `tools/gen_loot.py`.
+- **Dyed clothes**: every clothing item is in `minecraft:dyeable`, so vanilla's dye recipe colours it.
+  `tools/gen_clothing.py` writes each texture's `_trim` (untinted) and `_dye` (grey cloth, tinted) layers;
+  `ClothingLayer` and the `beyonder:dyed` item model override use them when a piece has a dye.
 
 Every number above can be tuned in `serverconfig/beyonder-server.toml` without a rebuild.
 
