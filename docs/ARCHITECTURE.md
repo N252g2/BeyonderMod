@@ -75,7 +75,9 @@ src/main/java/io/github/n252g2/beyonder/
   fog/                   the space above the gray fog: GrayFog (the dimension beyonder:gray_fog, the ritual
                            (crouched four-step circle), rising, leaving, being torn back, convening, the rules up
                            there, chat by card), FogRoles (who holds which card, saved), MindTrip (where a body was
-                           left), FogPalace (builds the palace once; seats), Vessel (the body left behind), FogSeat
+                           left), FogPalace (builds the palace once; seats in the order of the cards), Prayers
+                           (honorific names, candle rituals, prayers heard, answered and blessed above), Vessel (the
+                           body left behind), FogSeat
                            and HighChairBlock (sitting), BronzeTableBlock, FogCommand. Client: GrayFogClient (the
                            dimension's look, the journey's fades, veils, card names over the table) and
                            client/vfx/GrayFogMist (all the mist, as particles). Data: dimension, dimension_type and
@@ -159,6 +161,15 @@ code reads from there.
   `Beyonders.secondTick` puts exactly those on (modifier id `beyonder:pathway`) and removes the rest, so
   they follow advancing, a new pathway, death and logins. A trait may depend on the moment (the
   Sleepless are stronger at night).
+- **Characteristics** (`Characteristics`, `item/CharacteristicItem`): one item; the pathway and Sequence
+  live in its custom data and the client tints it in the pathway's colour. A Beyonder who falls back
+  Sequences (a monster freed by another player) sheds one for every Sequence lost, where they fell; The
+  Gorged sometimes carries one. At an Apothecary Bench one stands in for its potion's main ingredient
+  (the formula's first ingredient), used only when that ingredient is short.
+- **Prayers** (`fog/Prayers`): a card's honorific name said in chat with at least two lit candles within
+  four blocks is a prayer to that card (never shown in chat; a Beyonder spends Spirituality). Prayers wait
+  in `FogRoles` (twelve a card) and are heard only above the gray fog, where the holder can answer
+  (`/beyonder fog answer`) or bless (`/beyonder fog bless`).
 
 Every number above can be tuned in `serverconfig/beyonder-server.toml` without a rebuild.
 
@@ -193,6 +204,8 @@ Every number above can be tuned in `serverconfig/beyonder-server.toml` without a
 4. Give it a kind in `AbilityKind` (attack, defence or healing put it on the ability bar; unlisted means
    utility, on the wheel). Players who have it get it in their first empty bar slot.
 5. Lang: `ability.beyonder.<id>`. A new casting pose needs a `PlayerAnim.CAST_*` value and a pose in `client/PlayerAnimator`.
+6. Its icon: draw it in `tools/gen_power_icons.py` (14 x 14, one letter a pixel; the script refuses to run
+   while a power has none) and run it. Until then the slot shows two letters of its name.
 
 ### Add an act (a way to digest)
 
