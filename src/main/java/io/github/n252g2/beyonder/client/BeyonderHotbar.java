@@ -137,7 +137,7 @@ public final class BeyonderHotbar {
 
     /**
      * The ability bar, where the hotbar was: nine slots of attack, defence and healing powers on the number
-     * keys. Each shows its kind as a glyph in its pathway's colour, two letters of its name, its key, the
+     * keys. Each shows the power's icon over a line of its pathway's colour, its key, the
      * cooldown draining away, and a red cast when Spirituality is short. The last one fired is named above.
      */
     private static void abilityBar(GuiGraphics g, Font font, LocalPlayer player, int x0, int y0) {

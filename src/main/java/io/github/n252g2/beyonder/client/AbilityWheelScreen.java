@@ -20,6 +20,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
@@ -290,6 +291,12 @@ public class AbilityWheelScreen extends Screen {
             int colour = i == hovered ? GOLD : TEXT;
             List<FormattedCharSequence> lines = font.split(Component.literal(e.name()), wrap);
             int top = ly - lines.size() * 5;
+            ResourceLocation icon = e.ability() == null ? null : AbilitySlots.icon(e.ability());
+            if (icon != null) { // the power's icon over its name, the two centred together in the slice
+                int iconY = ly - (18 + lines.size() * 10) / 2;
+                g.blit(icon, lx - 8, iconY, 0.0F, 0.0F, 16, 16, 16, 16);
+                top = iconY + 18;
+            }
             for (FormattedCharSequence line : lines) {
                 g.drawString(font, line, lx - font.width(line) / 2, top, colour, true);
                 top += 10;
