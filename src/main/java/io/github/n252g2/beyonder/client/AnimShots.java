@@ -410,6 +410,19 @@ final class AnimShots {
                 }
             });
         }, new int[] {29}, "fog_head"));
+        // the seating, from over The Fool's shoulder and from The World's end: the cards in order down each side
+        STEPS.add(new Step(20, () -> server.execute(() -> {
+            ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+            if (sp != null) {
+                sp.teleportTo(sp.serverLevel(), 1.5, 81.0, -14.2, 8.0F, 24.0F); // on the dais, beside The Fool's chair
+            }
+        }), new int[] {19}, "fog_order_head"));
+        STEPS.add(new Step(20, () -> server.execute(() -> {
+            ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+            if (sp != null) {
+                sp.teleportTo(sp.serverLevel(), 0.5, 80.0, 16.5, 180.0F, 14.0F); // behind The World's chair
+            }
+        }), new int[] {19}, "fog_order_foot"));
         STEPS.add(new Step(30, () -> server.execute(() -> {
             ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
             if (sp != null) {

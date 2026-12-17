@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -60,6 +61,20 @@ public final class GrayFogGameTests {
             h.assertTrue(chairs.add(s.chair()), "two cards share a chair");
             h.assertTrue(fog.getBlockState(s.chair()).is(GrayFog.HIGH_CHAIR.get()), "card " + a + " has no chair");
             h.assertTrue(fog.getBlockState(s.table()).is(GrayFog.BRONZE_TABLE.get()), "card " + a + "'s chair isn't at the table");
+        }
+        // in the order of the cards: The Fool at the head, I-X down his right, XI-XX down his left, The World at the foot
+        FogPalace.Seat fool = FogPalace.seat(GrayFog.FOOL), world = FogPalace.seat(FogPalace.WORLD);
+        h.assertTrue(world.facing() == fool.facing().getOpposite() && world.chair().getX() == fool.chair().getX(),
+                "The World doesn't face The Fool down the table");
+        Direction right = fool.facing().getClockWise(); // facing south, his right hand is west
+        for (int a = 1; a < FogPalace.WORLD; a++) {
+            FogPalace.Seat s = FogPalace.seat(a);
+            boolean onRight = Integer.signum(s.chair().getX() - fool.chair().getX()) == right.getStepX();
+            h.assertTrue(onRight == (a <= 10), "card " + a + " is on the wrong side of the table");
+            h.assertTrue(s.chair().getZ() > fool.chair().getZ() && s.chair().getZ() < world.chair().getZ(), "card " + a + " isn't between the ends");
+            if (a != 1 && a != 11) {
+                h.assertTrue(s.chair().getZ() > FogPalace.seat(a - 1).chair().getZ(), "card " + a + " sits before card " + (a - 1));
+            }
         }
         h.succeed();
     }

@@ -16,14 +16,17 @@ import net.minecraft.world.phys.Vec3;
  * The palace above the gray fog, built once in its own dimension: a long hall of dark stone traced with
  * teal copper, open to the
  * mist, ringed by ribbed pillars, with the long bronze table down its middle and a high-backed chair for
- * every card. The Fool's stands on a dais at the head between candle posts, under a great round window; a
- * flight of steps at the far end leads down into nothing. Each seat's card name floats at the table's edge
+ * every card, in the order of the cards. The Fool's stands on a dais at the head between candle posts, under
+ * a great round window; I to X run down his right hand and XI to XX down his left; The World's stands at the
+ * foot, facing him. A flight of steps at the far end leads down into nothing. Each seat's card name floats at the table's edge
  * (drawn by the client, see client.GrayFogClient).
  * Invisible walls keep everyone from stepping off into the fog.
  */
 public final class FogPalace {
     /** Raised whenever the palace changes, so worlds rebuild it once. */
-    static final int VERSION = 2;
+    static final int VERSION = 3;
+    /** The table's two ends (z); The Fool's dais is beyond the head, The World's chair just past the foot. */
+    static final int TABLE_HEAD = -11, TABLE_FOOT = 12;
     public static final int FLOOR = 79, HALF_W = 12, HALF_L = 22;
 
     /** A card's chair: where it stands, which way it faces (towards the table), and where the sitter appears. */
@@ -44,14 +47,27 @@ public final class FogPalace {
 
     private FogPalace() {}
 
-    /** The Fool at the head on the dais; the rest down both sides, odd cards on the west, even on the east. */
+    /** The card that sits at the foot of the table, facing The Fool: the last, The World. */
+    public static final int WORLD = 21;
+    /** How many seats run down each side of the table. */
+    static final int PER_SIDE = 10;
+
+    /**
+     * The seats in the order of the cards. The Fool (0) at the head on the dais; I to X down The Fool's
+     * right hand (the west side), XI to XX down his left (the east side), each counting away from him; and
+     * The World (XXI) at the foot, facing him down the length of the table.
+     */
     public static Seat seat(int arcana) {
         int a = Math.floorMod(arcana, Divination.ARCANA.length);
         if (a == GrayFog.FOOL) {
             return new Seat(a, new BlockPos(0, FLOOR + 2, -13), Direction.SOUTH);
         }
-        int z = -9 + 2 * ((a - 1) / 2);
-        return a % 2 == 1 ? new Seat(a, new BlockPos(-2, FLOOR + 1, z), Direction.EAST)
+        if (a == WORLD) {
+            return new Seat(a, new BlockPos(0, FLOOR + 1, TABLE_FOOT + 1), Direction.NORTH);
+        }
+        boolean right = a <= PER_SIDE;
+        int z = TABLE_HEAD + 2 + 2 * ((right ? a : a - PER_SIDE) - 1);
+        return right ? new Seat(a, new BlockPos(-2, FLOOR + 1, z), Direction.EAST)
                 : new Seat(a, new BlockPos(2, FLOOR + 1, z), Direction.WEST);
     }
 
@@ -111,7 +127,7 @@ public final class FogPalace {
             set(level, side * 2, FLOOR + 4, -13, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 4).setValue(CandleBlock.LIT, true));
         }
         // the long bronze table, with candles down its middle
-        for (int z = -11; z <= 12; z++) {
+        for (int z = TABLE_HEAD; z <= TABLE_FOOT; z++) {
             for (int x = -1; x <= 1; x++) {
                 set(level, x, FLOOR + 1, z, GrayFog.BRONZE_TABLE.get().defaultBlockState());
             }
