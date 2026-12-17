@@ -18,7 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * /beyonder fog: assign and take back cards (ops), list them, and for card holders: enter, leave, and
- * (The Fool or an op) convene everyone or dismiss them. Honorific names (shown to anyone; set by an op or
+ * (The Fool or an op) convene everyone, summon one card alone, or dismiss them. Honorific names (shown to anyone; set by an op or
  * the card's holder) and, above the fog, the prayers: list, answer and bless (see {@link Prayers}).
  */
 public final class FogCommand {
@@ -86,6 +86,24 @@ public final class FogCommand {
                     ctx.getSource().sendSuccess(() -> Component.translatable("command.beyonder.fog.convened", n), true);
                     return n;
                 }))
+                .then(Commands.literal("summon").requires(FogCommand::host)
+                        .then(Commands.argument("card", StringArgumentType.word())
+                                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(Arrays.asList(Divination.ARCANA), b))
+                                .executes(ctx -> {
+                                    String card = StringArgumentType.getString(ctx, "card");
+                                    int arcana = Arrays.asList(Divination.ARCANA).indexOf(card);
+                                    if (arcana < 0 || arcana == GrayFog.FOOL) {
+                                        ctx.getSource().sendFailure(Component.translatable("command.beyonder.fog.no_card", card));
+                                        return 0;
+                                    }
+                                    int n = GrayFog.summon(ctx.getSource().getServer(), arcana);
+                                    if (n == 0) {
+                                        ctx.getSource().sendFailure(Component.translatable("command.beyonder.fog.summon.none", GrayFog.card(arcana)));
+                                        return 0;
+                                    }
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.beyonder.fog.summoned", GrayFog.card(arcana)), true);
+                                    return 1;
+                                })))
                 .then(Commands.literal("dismiss").requires(FogCommand::host).executes(ctx -> {
                     int n = GrayFog.dismiss(ctx.getSource().getServer());
                     ctx.getSource().sendSuccess(() -> Component.translatable("command.beyonder.fog.dismissed", n), true);

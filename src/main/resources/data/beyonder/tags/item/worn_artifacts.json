@@ -1,4 +1,8 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    "beyonder:gamblers_coin",
+    "beyonder:drowned_lantern",
+    "beyonder:mourning_veil"
+  ]
 }

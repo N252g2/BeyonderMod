@@ -86,6 +86,18 @@ INJECT_S8 = {
     "chests/trial_chambers/reward_ominous": ({"sheriff": 3, "pugilist": 1, "archaeologist": 1}, 0.4, {"marshal_star": 0.4}),
 }
 
+# Worn Sealed Artifacts (core/SealedArtifacts): rare, each where it fits. Table -> {artifact: chance}.
+ARTIFACTS = {
+    "chests/buried_treasure": {"gamblers_coin": 0.08},
+    "chests/pillager_outpost": {"gamblers_coin": 0.03},
+    "chests/bastion_treasure": {"gamblers_coin": 0.05},
+    "chests/shipwreck_treasure": {"drowned_lantern": 0.06},
+    "chests/underwater_ruin_big": {"drowned_lantern": 0.06},
+    "chests/woodland_mansion": {"mourning_veil": 0.1},
+    "chests/ancient_city": {"mourning_veil": 0.06},
+    "chests/simple_dungeon": {"mourning_veil": 0.02, "drowned_lantern": 0.01},
+}
+
 # Brushing gives exactly one item, so the Archaeologist's relic shards replace the vanilla find
 # (beyonder:replace) at these chances instead of being added beside it.
 ARCHAEOLOGY = {
@@ -146,6 +158,7 @@ def main():
             if table in source:
                 formulas, chance, extras = source[table]
                 pools += [formula_pool(formulas, chance)] + [chance_pool(n, c) for n, c in extras.items()]
+        pools += [chance_pool(n, c) for n, c in ARTIFACTS.get(table, {}).items()]
         write(os.path.join(DATA, "beyonder", "loot_table", "inject", slug + ".json"),
               {"type": kind, "pools": pools, "random_sequence": "beyonder:inject/" + slug})
         write(os.path.join(DATA, "beyonder", "loot_modifiers", "inject_" + slug + ".json"), {
@@ -174,6 +187,7 @@ def main():
             item("revolver_round", 2, (1, 4)), item("midnight_dew", 1), item("minecraft:writable_book", 1),
         ]},
         formula_pool(TINGEN_HOME_FORMULAS, 0.1),
+        chance_pool("gamblers_coin", 0.005),
     ]}
     pantry = {"type": "minecraft:chest", "random_sequence": "beyonder:chests/tingen_pantry", "pools": [
         {"rolls": {"type": "minecraft:uniform", "min": 1, "max": 3}, "entries": [

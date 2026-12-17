@@ -16,6 +16,7 @@ import io.github.n252g2.beyonder.item.LoreItem;
 import io.github.n252g2.beyonder.item.MeleeWeaponItem;
 import io.github.n252g2.beyonder.item.PendulumItem;
 import io.github.n252g2.beyonder.item.RevolverItem;
+import io.github.n252g2.beyonder.item.SealedArtifactItem;
 import io.github.n252g2.beyonder.item.StaffItem;
 import io.github.n252g2.beyonder.item.SwordCaneItem;
 import io.github.n252g2.beyonder.item.TarotDeckItem;
@@ -220,6 +221,13 @@ public final class BeyonderItems {
 
     public static final DeferredItem<DeathKnellItem> DEATH_KNELL = Beyonder.ITEMS.registerItem("death_knell",
             DeathKnellItem::new, new Item.Properties().stacksTo(1).durability(1200).rarity(Rarity.EPIC));
+    // worn Sealed Artifacts (core.SealedArtifacts says what they give and take)
+    public static final DeferredItem<SealedArtifactItem> GAMBLERS_COIN = Beyonder.ITEMS.registerItem("gamblers_coin",
+            p -> new SealedArtifactItem("gamblers_coin", 3, p), new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+    public static final DeferredItem<SealedArtifactItem> DROWNED_LANTERN = Beyonder.ITEMS.registerItem("drowned_lantern",
+            p -> new SealedArtifactItem("drowned_lantern", 2, p), new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+    public static final DeferredItem<SealedArtifactItem> MOURNING_VEIL = Beyonder.ITEMS.registerItem("mourning_veil",
+            p -> new SealedArtifactItem("mourning_veil", 1, p), new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
     // ------------------------------------------------------------------ blades and staves
 
@@ -316,7 +324,7 @@ public final class BeyonderItems {
                 RAVAGER_HORN, MARSHAL_STAR));
         all.addAll(List.of(
                 COPPER_PENNY, SILVER_SOLI, GOLD_POUND,
-                REVOLVER, DEATH_KNELL, REVOLVER_ROUND, SILVER_ROUND,
+                REVOLVER, DEATH_KNELL, GAMBLERS_COIN, DROWNED_LANTERN, MOURNING_VEIL, REVOLVER_ROUND, SILVER_ROUND,
                 LONGSWORD, SWORD_CANE, CRIMSON_GREATSWORD, CRESCENT_STAFF,
                 DAGGER, RAPIER, SABRE, WAR_HAMMER, SPEAR, SCYTHE,
                 TOP_HAT, BOWLER_HAT, FLAT_CAP, FROCK_COAT, OVERCOAT, TWEED_JACKET, BURGUNDY_WAISTCOAT, BROCADE_WAISTCOAT,

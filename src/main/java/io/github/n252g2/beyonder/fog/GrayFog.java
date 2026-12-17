@@ -327,6 +327,16 @@ public final class GrayFog {
         return n;
     }
 
+    /**
+     * The Fool calls one card up alone. Returns 1 if its holder rises, 0 if no one holds it, they're
+     * offline, or already above (or rising).
+     */
+    public static int summon(MinecraftServer server, int arcana) {
+        UUID holder = FogRoles.get(server).holder(arcana);
+        ServerPlayer p = holder == null ? null : server.getPlayerList().getPlayer(holder);
+        return p != null && rise(p, arcana, true) ? 1 : 0;
+    }
+
     public static int dismiss(MinecraftServer server) {
         ServerLevel fog = server.getLevel(LEVEL);
         if (fog == null) {

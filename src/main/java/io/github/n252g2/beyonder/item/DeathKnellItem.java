@@ -19,6 +19,8 @@ import net.minecraft.world.item.TooltipFlag;
 public class DeathKnellItem extends RevolverItem {
     public static final Stats STATS = new Stats(13.0F, 14, 50, 6, 2.0F, 0.15F, 3.4F);
     private static final float SPIRITUALITY_COST = 4.0F;
+    /** Its grade as a Sealed Artifact: dangerous. */
+    public static final int GRADE = 2;
 
     public DeathKnellItem(Properties properties) {
         super(properties, STATS);
@@ -49,7 +51,7 @@ public class DeathKnellItem extends RevolverItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.beyonder.sealed_artifact").withStyle(ChatFormatting.DARK_PURPLE));
+        SealedArtifactItem.gradeLines(tooltip, GRADE);
         tooltip.add(Component.translatable("tooltip.beyonder.death_knell").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.beyonder.death_knell.price").withStyle(ChatFormatting.DARK_RED));
         super.appendHoverText(stack, context, tooltip, flag);

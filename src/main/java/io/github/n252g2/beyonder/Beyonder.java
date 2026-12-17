@@ -12,6 +12,7 @@ import io.github.n252g2.beyonder.core.BeyonderAttachments;
 import io.github.n252g2.beyonder.core.BeyonderConfig;
 import io.github.n252g2.beyonder.core.Corruption;
 import io.github.n252g2.beyonder.core.EquipmentRules;
+import io.github.n252g2.beyonder.core.SealedArtifacts;
 import io.github.n252g2.beyonder.corrupted.Corrupted;
 import io.github.n252g2.beyonder.fog.GrayFog;
 import io.github.n252g2.beyonder.net.BeyonderNetwork;
@@ -117,6 +118,7 @@ public class Beyonder {
         BeyonderLoot.register();
         CrimsonNights.register();
         Corruption.register();
+        SealedArtifacts.register();
         Social.register();
         PlayerStats.register();
         Combat.register();
