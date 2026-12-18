@@ -270,8 +270,7 @@ RIFLE_DISPLAY = {
 def rifle():
     """A bolt-action rifle: a long blued barrel bedded in a walnut stock, brass bands and butt plate."""
     S, D, W, B, A = "#steel", "#dark", "#wood", "#brass", "#silver"
-    wrist = {"angle": -10.0, "axis": "x", "origin": [8, 9.8, 13.0]}
-    butt = {"angle": -12.5, "axis": "x", "origin": [8, 9.4, 16.0]}
+    # (element rotations must be multiples of 22.5 degrees, so the stock's drop is built in steps)
     els = [
         box("barrel", [7.5, 9.6, -14.0], [8.5, 10.6, 8.0], S, faces={"north": D}),
         box("bore", [7.75, 9.85, -14.1], [8.25, 10.35, -14.0], D),
@@ -292,9 +291,11 @@ def rifle():
         box("guard_bottom", [7.75, 6.8, 10.0], [8.25, 7.2, 12.6], B),
         box("guard_back", [7.75, 6.8, 12.2], [8.25, 8.4, 12.6], B),
         box("trigger", [7.85, 7.4, 11.0], [8.15, 8.4, 11.4], A),
-        box("wrist", [7.25, 7.0, 13.0], [8.75, 9.8, 16.5], W, rotation=dict(wrist)),
-        box("butt", [7.0, 4.6, 16.0], [9.0, 9.4, 22.5], W, rotation=dict(butt)),
-        box("butt_plate", [6.95, 4.5, 22.4], [9.05, 9.5, 23.0], B, rotation=dict(butt)),
+        box("wrist", [7.25, 7.4, 13.0], [8.75, 9.8, 16.5], W),
+        box("comb", [7.0, 7.2, 16.0], [9.0, 9.6, 22.5], W),
+        box("toe_1", [7.0, 6.0, 17.0], [9.0, 7.2, 22.5], W),
+        box("toe_2", [7.0, 4.8, 18.8], [9.0, 6.0, 22.5], W),
+        box("butt_plate", [6.95, 4.7, 22.4], [9.05, 9.7, 23.0], B),
     ]
     write("rifle", {
         "particle": "beyonder:item/gun/steel", "steel": "beyonder:item/gun/steel", "dark": "beyonder:item/gun/dark",
