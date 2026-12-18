@@ -27,7 +27,6 @@ public final class FurnitureGameTests {
         BlockPos chair = new BlockPos(2, 1, 2);
         h.setBlock(chair, CityBlocks.PARLOUR_CHAIR.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST));
         ServerPlayer p = TestPlayers.quiet(h);
-        h.getLevel().addFreshEntity(p);
         try {
             h.assertTrue(FogSeat.sit(p, h.absolutePos(chair)), "you sit down");
             h.assertTrue(p.getVehicle() instanceof FogSeat, "on the chair's seat");
@@ -35,7 +34,6 @@ public final class FurnitureGameTests {
             h.assertTrue(!FogSeat.sit(TestPlayers.quiet(h), h.absolutePos(chair)), "one to a chair");
         } finally {
             p.stopRiding();
-            p.discard();
         }
         h.succeed();
     }
