@@ -25,14 +25,17 @@ public final class SkirtCloth {
     static final float MIN_UP = -0.05F, MAX_UP = 1.45F, MIN_LOW = -0.6F, MAX_LOW = 0.9F;
     /** How hard the air (per block a tick), a fall (per block a tick), and a turn (per degree a tick) move the cloth. */
     static final float WIND = 2.6F, FALL = 1.1F, TURN = 0.016F;
-    /** A leg's length and how far clear of it the cloth keeps (pixels). */
-    static final float LEG = 12.0F, CLEAR = 0.7F;
+    /** A leg's length, how far clear of it the cloth keeps, and half the hem panel's width (pixels). */
+    static final float LEG = 12.0F, CLEAR = 0.6F, HEM_HALF = 1.9F;
     /** The longest step taken at once (ticks), for a steady spring. */
     static final float STEP = 0.25F;
+    /** How strongly neighbouring panels pull each other along, and how much of a leg's push reaches the next panel. */
+    static final float K_SIDE = 0.18F, SPREAD = 0.7F;
 
     /** Outward angle of each panel at the waist and the hem's bend beyond it (radians), and their speeds. */
     public final float[] up = new float[PANELS], low = new float[PANELS];
     final float[] upV = new float[PANELS], lowV = new float[PANELS];
+    private final float[] raw = new float[PANELS], needs = new float[PANELS], before = new float[PANELS];
     /** How far the cloth flares when nothing moves it (an A-line skirt a little, a full dress more). */
     public float rest;
     double lastX, lastY, lastZ;
@@ -87,15 +90,26 @@ public final class SkirtCloth {
         float lift = (float) Math.max(0.0, -vy) * FALL - (float) Math.max(0.0, vy) * 0.4F;
         float flare = Math.min(0.5F, Math.abs(turn) * TURN);
 
+        // how far out the legs push each panel, spread to its neighbours as woven cloth would be
+        for (int i = 0; i < PANELS; i++) {
+            raw[i] = Math.max(legNeed(i, rightLeg, true), legNeed(i, leftLeg, false));
+        }
+        for (int i = 0; i < PANELS; i++) {
+            float n1 = Math.max(raw[(i + 1) % PANELS], raw[(i + PANELS - 1) % PANELS]);
+            float n2 = Math.max(raw[(i + 2) % PANELS], raw[(i + PANELS - 2) % PANELS]);
+            needs[i] = Math.max(raw[i], Math.max(n1 * SPREAD, n2 * SPREAD * SPREAD));
+        }
         float left = dt;
         while (left > 0.0F) {
             float h = Math.min(STEP, left);
             left -= h;
+            System.arraycopy(up, 0, before, 0, PANELS);
             for (int i = 0; i < PANELS; i++) {
                 float a = angle(i), nf = Mth.cos(a), nr = Mth.sin(a);
                 float wind = -(forward * nf + right * nr) * WIND;
                 float target = Mth.clamp(rest + wind + lift + flare, MIN_UP, MAX_UP);
-                float acc = K_UP * (target - up[i]) - C_UP * upV[i];
+                float side = before[(i + 1) % PANELS] + before[(i + PANELS - 1) % PANELS] - 2.0F * before[i];
+                float acc = K_UP * (target - up[i]) - C_UP * upV[i] + K_SIDE * side; // neighbours pull each other along
                 upV[i] += acc * h;
                 up[i] += upV[i] * h;
                 // the hem lags the waist (it's pushed the other way by the waist's swing) and feels the air more
@@ -104,7 +118,7 @@ public final class SkirtCloth {
                 lowV[i] += lowAcc * h;
                 low[i] += lowV[i] * h;
                 // the legs push the cloth in their way out of it
-                float need = Math.max(legNeed(i, rightLeg, true), legNeed(i, leftLeg, false));
+                float need = needs[i];
                 if (up[i] < need) {
                     up[i] = need;
                     upV[i] = Math.max(upV[i], 0.0F);
@@ -130,27 +144,31 @@ public final class SkirtCloth {
     }
 
     /**
-     * The least outward angle panel i needs to clear one leg: how far that leg's foot reaches past the
-     * waist on the panel's side, over the panel's length. Panels square in front of (or behind) the leg
-     * feel it fully, those off to its side less.
+     * The least outward angle panel i needs to clear one leg, worked out from where the leg really is.
+     * The leg is a bar {@link #LEG} pixels long and four thick, hung from the hip at {@code legSide}
+     * (model x: the right leg at -1.9, the left at +1.9) and swung by {@code legX}. Take the point of the
+     * leg level with the hem; if it lies behind this panel (within the panel's width, sideways), the hem
+     * has to swing out past the leg's far face, plus {@link #CLEAR}.
      */
     static float legNeed(int i, float legX, boolean rightLeg) {
-        if (Math.abs(legX) < 0.02F) {
-            return MIN_UP;
+        float a = angle(i);
+        float nx = -Mth.sin(a), nz = -Mth.cos(a);                 // the panel's outward direction (model x, z)
+        float tx = Mth.cos(a), tz = -Mth.sin(a);                  // and along the waist
+        float px = WAIST_X * nx, pz = WAIST_Z * nz;              // the top of the panel
+        float length = UPPER + LOWER;
+        float down = Math.min(LEG, length / Math.max(0.3F, Mth.cos(legX)));
+        float lx = rightLeg ? -1.9F : 1.9F, lz = down * Mth.sin(legX); // the leg, level with the hem
+        float halfLeg = 2.0F;
+        float across = Math.abs((lx - px) * tx + (lz - pz) * tz);
+        if (across > HEM_HALF + halfLeg * (Math.abs(tx) + Math.abs(tz))) {
+            return MIN_UP; // the leg passes beside this panel, not behind it
         }
-        float a = angle(i), nf = Mth.cos(a), nr = Mth.sin(a);
-        float along = legX < 0.0F ? nf : -nf;                    // forward swing meets the front panels
-        float side = rightLeg ? nr : -nr;                         // and those on the leg's own side most
-        float w = Math.max(0.0F, along) * Mth.clamp(0.55F + 0.6F * side, 0.0F, 1.0F);
-        if (w <= 0.0F) {
-            return MIN_UP;
-        }
-        float reach = LEG * Mth.sin(Math.min(Mth.HALF_PI, Math.abs(legX))) * w;
-        float out = reach - radius(i) * 0.6F + CLEAR;
+        float far = lx * nx + lz * nz + halfLeg * (Math.abs(nx) + Math.abs(nz)); // the leg's face furthest out
+        float out = far + CLEAR - (px * nx + pz * nz);
         if (out <= 0.0F) {
             return MIN_UP;
         }
-        return (float) Math.asin(Math.min(1.0F, out / (UPPER + LOWER)));
+        return (float) Math.asin(Math.min(1.0F, out / length));
     }
 
     void reset(float time, double x, double y, double z, float bodyYaw) {
