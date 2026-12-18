@@ -400,8 +400,10 @@ public final class Combat {
         }
         Moveset moveset = Movesets.of(player.getMainHandItem());
         s.guarding = true;
-        boolean fresh = now - s.guardEnd >= Balance.parryLockout();
-        s.parryUntil = fresh && moveset != null ? now + Math.round(moveset.parryTicks() * Balance.parryScale()) : -1L;
+        int window = moveset == null ? 0 : Math.round(moveset.parryTicks() * Balance.parryScale());
+        // tapping the guard can't keep a window open: a new one needs the guard down at least as long
+        boolean fresh = now - s.guardEnd >= Math.max(Balance.parryLockout(), window);
+        s.parryUntil = fresh && moveset != null ? now + window : -1L;
         broadcast(player, CombatAnimPayload.of(player.getId(), CombatAnimPayload.GUARD_ON), false);
         return true;
     }

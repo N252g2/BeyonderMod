@@ -42,71 +42,71 @@ public final class Movesets {
         FISTS, SWORD, LONGSWORD, SABRE, RAPIER, CANE, DAGGER, GREATSWORD, MACE, WAR_HAMMER, SPEAR, TRIDENT, STAFF, SCYTHE
     }
 
-    public static final Moveset FISTS = new Moveset("fists", 2.75F, false, 0.8F, 1.0F, 0.3F, 6, List.of(
+    public static final Moveset FISTS = new Moveset("fists", 2.75F, false, 0.8F, 1.0F, 0.3F, 10, List.of(
             new Attack(FORWARD_BOX, 30, 0.35F, 1.0F, Clip.JAB, LIGHT),
             new Attack(FORWARD_BOX, 30, 0.35F, 1.0F, Clip.CROSS, LIGHT),
             new Attack(HORIZONTAL_PLANE, 100, 0.45F, 1.3F, Clip.HOOK, LIGHT)));
 
-    public static final Moveset SWORD = new Moveset("sword", 3.0F, false, 0.65F, 1.0F, 0.6F, 6, List.of(
+    public static final Moveset SWORD = new Moveset("sword", 3.0F, false, 0.65F, 1.0F, 0.6F, 10, List.of(
             new Attack(HORIZONTAL_PLANE, 150, 0.5F, 1.0F, Clip.SLASH_RIGHT, MEDIUM),
             new Attack(HORIZONTAL_PLANE, 150, 0.5F, 1.0F, Clip.SLASH_LEFT, MEDIUM),
             new Attack(FORWARD_BOX, 40, 0.45F, 1.2F, Clip.STAB, MEDIUM)));
 
-    public static final Moveset LONGSWORD = new Moveset("longsword", 3.25F, false, 0.6F, 1.0F, 0.65F, 6, List.of(
+    public static final Moveset LONGSWORD = new Moveset("longsword", 3.25F, false, 0.6F, 1.0F, 0.65F, 10, List.of(
             new Attack(VERTICAL_PLANE, 120, 0.5F, 1.0F, Clip.SLASH_DOWN, MEDIUM),
             new Attack(HORIZONTAL_PLANE, 150, 0.5F, 1.0F, Clip.SLASH_RIGHT, MEDIUM),
             new Attack(FORWARD_BOX, 40, 0.45F, 1.25F, Clip.STAB, MEDIUM)));
 
-    public static final Moveset SABRE = new Moveset("sabre", 3.0F, false, 0.7F, 1.0F, 0.55F, 6, List.of(
+    public static final Moveset SABRE = new Moveset("sabre", 3.0F, false, 0.7F, 1.0F, 0.55F, 11, List.of(
             new Attack(VERTICAL_PLANE, 120, 0.45F, 1.0F, Clip.SLASH_DOWN, MEDIUM),
             new Attack(HORIZONTAL_PLANE, 150, 0.45F, 1.0F, Clip.SLASH_LEFT, MEDIUM),
             new Attack(HORIZONTAL_PLANE, 160, 0.45F, 1.15F, Clip.SLASH_RIGHT, MEDIUM)));
 
-    public static final Moveset RAPIER = new Moveset("rapier", 3.5F, false, 0.8F, 0.9F, 0.45F, 8, List.of(
+    public static final Moveset RAPIER = new Moveset("rapier", 3.5F, false, 0.8F, 0.9F, 0.45F, 13, List.of(
             new Attack(FORWARD_BOX, 30, 0.4F, 1.0F, Clip.STAB, LIGHT),
             new Attack(HORIZONTAL_PLANE, 110, 0.45F, 0.85F, Clip.SLASH_LEFT, LIGHT),
             new Attack(FORWARD_BOX, 30, 0.5F, 1.4F, 0.75F, Clip.LUNGE, LIGHT)));
 
-    public static final Moveset CANE = new Moveset("cane", 3.25F, false, 0.8F, 0.9F, 0.45F, 8, List.of(
+    public static final Moveset CANE = new Moveset("cane", 3.25F, false, 0.8F, 0.9F, 0.45F, 13, List.of(
             new Attack(FORWARD_BOX, 30, 0.4F, 1.0F, Clip.STAB, LIGHT),
             new Attack(HORIZONTAL_PLANE, 120, 0.45F, 0.9F, Clip.SLASH_LEFT, LIGHT),
             new Attack(FORWARD_BOX, 30, 0.5F, 1.35F, 0.6F, Clip.LUNGE, LIGHT)));
 
-    public static final Moveset DAGGER = new Moveset("dagger", 2.5F, false, 0.85F, 0.6F, 0.35F, 7, List.of(
+    public static final Moveset DAGGER = new Moveset("dagger", 2.5F, false, 0.85F, 0.6F, 0.35F, 12, List.of(
             new Attack(HORIZONTAL_PLANE, 120, 0.4F, 0.9F, Clip.DAGGER_SLASH, LIGHT),
             new Attack(HORIZONTAL_PLANE, 120, 0.4F, 0.9F, Clip.DAGGER_BACKSLASH, LIGHT),
             new Attack(FORWARD_BOX, 30, 0.4F, 1.3F, Clip.DAGGER_STAB, LIGHT)));
 
-    public static final Moveset GREATSWORD = new Moveset("greatsword", 3.75F, true, 0.45F, 1.0F, 0.75F, 4, List.of(
+    public static final Moveset GREATSWORD = new Moveset("greatsword", 3.75F, true, 0.45F, 1.0F, 0.75F, 8, List.of(
             new Attack(HORIZONTAL_PLANE, 180, 0.55F, 1.0F, Clip.CLEAVE_RIGHT, HEAVY),
             new Attack(HORIZONTAL_PLANE, 180, 0.55F, 1.0F, Clip.CLEAVE_LEFT, HEAVY),
             new Attack(VERTICAL_PLANE, 90, 0.6F, 1.35F, Clip.SLAM, HEAVY)));
 
-    public static final Moveset MACE = new Moveset("mace", 3.0F, false, 0.55F, 1.0F, 0.45F, 4, List.of(
+    public static final Moveset MACE = new Moveset("mace", 3.0F, false, 0.55F, 1.0F, 0.45F, 8, List.of(
             new Attack(VERTICAL_PLANE, 90, 0.5F, 1.0F, Clip.CHOP, HEAVY),
             new Attack(HORIZONTAL_PLANE, 120, 0.5F, 1.0F, Clip.SLASH_LEFT, HEAVY)));
 
-    public static final Moveset WAR_HAMMER = new Moveset("war_hammer", 3.25F, true, 0.4F, 1.0F, 0.55F, 3, List.of(
+    public static final Moveset WAR_HAMMER = new Moveset("war_hammer", 3.25F, true, 0.4F, 1.0F, 0.55F, 7, List.of(
             new Attack(VERTICAL_PLANE, 90, 0.6F, 1.0F, Clip.SLAM, HEAVY),
             new Attack(HORIZONTAL_PLANE, 150, 0.55F, 0.9F, Clip.CLEAVE_RIGHT, HEAVY),
             new Attack(VERTICAL_PLANE, 90, 0.6F, 1.25F, Clip.SLAM, HEAVY)));
 
-    public static final Moveset SPEAR = new Moveset("spear", 4.5F, true, 0.65F, 1.0F, 0.5F, 5, List.of(
+    public static final Moveset SPEAR = new Moveset("spear", 4.5F, true, 0.65F, 1.0F, 0.5F, 9, List.of(
             new Attack(FORWARD_BOX, 25, 0.45F, 1.0F, Clip.POLE_THRUST, MEDIUM),
             new Attack(FORWARD_BOX, 25, 0.45F, 1.0F, Clip.POLE_THRUST, MEDIUM),
             new Attack(HORIZONTAL_PLANE, 150, 0.5F, 0.8F, Clip.POLE_SWEEP, MEDIUM)));
 
-    public static final Moveset TRIDENT = new Moveset("trident", 4.0F, true, 0.65F, 1.0F, 0.5F, 5, List.of(
+    public static final Moveset TRIDENT = new Moveset("trident", 4.0F, true, 0.65F, 1.0F, 0.5F, 9, List.of(
             new Attack(FORWARD_BOX, 25, 0.45F, 1.0F, Clip.POLE_THRUST, MEDIUM),
             new Attack(HORIZONTAL_PLANE, 140, 0.5F, 0.85F, Clip.POLE_SWEEP, MEDIUM),
             new Attack(FORWARD_BOX, 25, 0.45F, 1.15F, Clip.POLE_THRUST, MEDIUM)));
 
-    public static final Moveset STAFF = new Moveset("staff", 3.75F, true, 0.65F, 1.0F, 0.5F, 5, List.of(
+    public static final Moveset STAFF = new Moveset("staff", 3.75F, true, 0.65F, 1.0F, 0.5F, 9, List.of(
             new Attack(HORIZONTAL_PLANE, 150, 0.5F, 1.0F, Clip.POLE_SWEEP, MEDIUM),
             new Attack(HORIZONTAL_PLANE, 150, 0.5F, 1.0F, Clip.POLE_SWEEP_BACK, MEDIUM),
             new Attack(FORWARD_BOX, 30, 0.45F, 1.15F, Clip.POLE_THRUST, MEDIUM)));
 
-    public static final Moveset SCYTHE = new Moveset("scythe", 4.0F, true, 0.5F, 1.0F, 0.5F, 4, List.of(
+    public static final Moveset SCYTHE = new Moveset("scythe", 4.0F, true, 0.5F, 1.0F, 0.5F, 8, List.of(
             new Attack(HORIZONTAL_PLANE, 200, 0.55F, 1.0F, Clip.REAP, HEAVY),
             new Attack(HORIZONTAL_PLANE, 200, 0.55F, 1.0F, Clip.REAP_BACK, HEAVY),
             new Attack(HORIZONTAL_PLANE, 360, 0.5F, 1.2F, Clip.SPIN, HEAVY)));

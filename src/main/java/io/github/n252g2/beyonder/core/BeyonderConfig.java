@@ -170,7 +170,7 @@ public final class BeyonderConfig {
                 .defineInRange("guardCost", 1.0, 0.0, 100.0);
         COMBAT_PARRY_SCALE = b.comment("Scales every weapon's parry window (the ticks after raising the guard in which a blow is parried).")
                 .defineInRange("parryScale", 1.0, 0.0, 10.0);
-        COMBAT_PARRY_LOCKOUT = b.comment("Ticks after lowering the guard before raising it again can parry (no parry by spamming).")
+        COMBAT_PARRY_LOCKOUT = b.comment("Ticks after lowering the guard before raising it again can parry (no parry by spamming); never less than the weapon's own parry window.")
                 .defineInRange("parryLockout", 10, 0, 200);
         COMBAT_RIPOSTE = b.comment("Damage multiplier of the first swing to land after a parry.").defineInRange("riposte", 1.5, 1.0, 10.0);
         COMBAT_RIPOSTE_TICKS = b.comment("Ticks after a parry in which that swing must land.").defineInRange("riposteTicks", 30, 0, 200);
