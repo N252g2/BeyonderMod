@@ -156,6 +156,70 @@ def waistcoat(L, cloth, back, pattern=None):
     L.face(BODY, "left", lambda x, y, w, h: (cloth, 2))
 
 
+def bodice(L, slim, cloth, collar, buttons):
+    """A dress's bodice: a fitted body with a high collar and a row of small buttons, long sleeves with cuffs."""
+    def body(f):
+        def fn(x, y, w, h):
+            s = 3
+            if f == "front":
+                if y == 0 and 2 <= x <= 5:
+                    return (collar, 4)                      # the high collar
+                if y == 1 and 3 <= x <= 4:
+                    return (collar, 3)
+                if x in (3, 4) and y in (3, 5, 7):
+                    return (buttons, 4 if x == 3 else 3)    # small buttons down the front
+                if x in (1, 6) and 3 <= y <= 9:
+                    s = 4 if x == 1 else 2                  # darts shaping the waist
+                if y == 10:
+                    s -= 1                                  # the waist seam
+            if f == "back" and y == 0:
+                return (collar, 3)
+            if f == "back" and x in (3, 4) and 2 <= y <= 9:
+                s = 2                                       # laced up the back
+            return (cloth, lit(f, s))
+        return fn
+    for f in ("front", "back", "right", "left"):
+        L.face(BODY, f, body(f))
+    L.face(BODY, "top", lambda x, y, w, h: (collar, 4) if y == 0 or 3 <= x <= 4 else (cloth, 4))
+    sleeves(L, slim, cloth, 11, cuff=(collar, 1))
+
+
+def waistband(L, cloth):
+    """A skirt's waistband: the lowest rows of the body (the skirt itself is its own cloth, see skirt_panels)."""
+    for f in ("front", "back", "right", "left"):
+        L.face(BODY, f, lambda x, y, w, h, f=f: (cloth, lit(f, 4 if y == 10 else 3)) if y >= 10 else None)
+
+
+def skirt_panels(name, cloth, hem, stripes=False):
+    """The 16x16 texture of a skirt's cloth panels (client SkirtLayer): rows 0-5 the upper panel, rows 7-13
+    the lower one ending in a hem band. Folds run down it as light and dark columns."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = img.load()
+
+    def put(x, y, rmp, shade):
+        px[x, y] = rmp[max(0, min(5, shade))] + (255,)
+    for y in range(0, 6):
+        for x in range(0, 7):
+            s = 4 if y == 0 else 3
+            if stripes and x % 3 == 1:
+                s += 1
+            elif x % 3 == 2:
+                s -= 1                                      # a fold
+            put(x, y, cloth, s)
+    for y in range(7, 14):
+        for x in range(0, 9):
+            if y >= 12:
+                put(x, y, hem, 4 if y == 12 else 3)         # the hem band
+                continue
+            s = 3 if y < 10 else 2
+            if stripes and x % 3 == 1:
+                s += 1
+            elif x % 3 == 2:
+                s -= 1
+            put(x, y, cloth, s)
+    img.save(os.path.join(OUT, name + "_skirt.png"))
+
+
 def gloves(L, slim, leather, cuff_rows=3):
     (rarm, larm), _ = arm_boxes(slim)
     for arm, right in ((rarm, True), (larm, False)):
@@ -388,6 +452,40 @@ ICON_SHAPES = {
         "................",
         "................",
         "................"],
+    "skirt": [
+        "................",
+        "................",
+        "................",
+        ".....bbbbbb.....",
+        ".....aaAaaa.....",
+        ".....aaAaaa.....",
+        "....aaaAaaaa....",
+        "....aaaAaaaa....",
+        "...aaaaAaaaaa...",
+        "...aaaaAaaaaa...",
+        "..aaaaaAaaaaaa..",
+        "..aaaaaAaaaaaa..",
+        ".aaaaaaAaaaaaaa.",
+        ".ccccccccccccc..",
+        "................",
+        "................"],
+    "dress": [
+        "......cccc......",
+        ".....aaccaa.....",
+        "....aaaaaaaa....",
+        "...aa.aaaa.aa...",
+        "...aa.adda.aa...",
+        "...aa.aaaa.aa...",
+        "...cc.adda.cc...",
+        "......aaaa......",
+        ".....aaAaaa.....",
+        ".....aaAaaa.....",
+        "....aaaAaaaa....",
+        "....aaaAaaaa....",
+        "...aaaaAaaaaa...",
+        "..aaaaaAaaaaaa..",
+        "..cccccccccccc..",
+        "................"],
     "gloves": [
         "................",
         "................",
@@ -529,6 +627,21 @@ def make_all(grey=False):
               {"a": (pin, 3), "A": (pin, 4), "b": (pin, 2)}, arms=False)
     body_item("black_trousers", "trousers", lambda L, slim: trousers(L, blk), "trousers",
               {"a": (blk, 3), "A": (blk, 4), "b": (blk, 2)}, arms=False)
+
+    slate, ochre, braid, cream = cloth(C((62, 74, 104))), cloth(C((150, 110, 60))), C((30, 28, 34)), C((232, 222, 200))
+    body_item("walking_skirt", "trousers", lambda L, slim: waistband(L, slate), "skirt",
+              {"a": (slate, 3), "A": (slate, 4), "b": (slate, 2), "c": (braid, 3)}, arms=False)
+    skirt_panels("walking_skirt", slate, braid)
+    body_item("striped_skirt", "trousers", lambda L, slim: waistband(L, ochre), "skirt",
+              {"a": (ochre, 3), "A": (ochre, 5), "b": (ochre, 2), "c": (cream, 3)}, arms=False)
+    skirt_panels("striped_skirt", ochre, cream, stripes=True)
+    rose, lace, mourn, crape, jet = cloth(C((172, 108, 118))), C((236, 230, 220)), cloth(C((34, 30, 38))), C((20, 18, 24)), C((120, 116, 132))
+    body_item("day_dress", "shirt", lambda L, slim: bodice(L, slim, rose, lace, BRASS_R), "dress",
+              {"a": (rose, 3), "A": (rose, 4), "c": (lace, 3), "d": (BRASS_R, 4)})
+    skirt_panels("day_dress", rose, lace)
+    body_item("mourning_dress", "shirt", lambda L, slim: bodice(L, slim, mourn, crape, jet), "dress",
+              {"a": (mourn, 3), "A": (mourn, 4), "c": (crape, 3), "d": (jet, 4)})
+    skirt_panels("mourning_dress", mourn, crape)
 
     ox, rb = cloth(C((32, 28, 30))), cloth(C((96, 60, 38)))
     body_item("oxford_shoes", "shoes", lambda L, slim: shoes(L, ox, 2), "shoes",

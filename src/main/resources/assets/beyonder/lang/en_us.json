@@ -1625,5 +1625,9 @@
   "tooltip.beyonder.rifle.rounds": "Takes rifle cartridges only. Aimed it shoots true and far; from the hip it goes wide.",
   "key.beyonder.dodge": "Dodge",
   "message.beyonder.dodge.tired": "Too tired to dodge.",
-  "screen.beyonder.menu.guide.dodge": "Left Alt dodges the way you're moving, or backwards when you're standing still. For a moment blows can't touch you. It costs stamina."
+  "screen.beyonder.menu.guide.dodge": "Left Alt dodges the way you're moving, or backwards when you're standing still. For a moment blows can't touch you. It costs stamina.",
+  "item.beyonder.walking_skirt": "Walking Skirt",
+  "item.beyonder.striped_skirt": "Striped Skirt",
+  "item.beyonder.day_dress": "Day Dress",
+  "item.beyonder.mourning_dress": "Mourning Dress"
 }

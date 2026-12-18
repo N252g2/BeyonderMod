@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "beyonder:pinstripe_trousers",
-    "beyonder:black_trousers"
+    "beyonder:black_trousers",
+    "beyonder:walking_skirt",
+    "beyonder:striped_skirt"
   ]
 }

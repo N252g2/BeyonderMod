@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "beyonder:item/clothing/mourning_dress"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "beyonder:dyed": 1
+      },
+      "model": "beyonder:item/mourning_dress_dyed"
+    }
+  ]
+}

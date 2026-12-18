@@ -273,12 +273,17 @@ public final class BeyonderItems {
     public static final DeferredItem<ClothingItem> WHITE_GLOVES = clothing("white_gloves", Equipment.Slot.GLOVES, ClothingItem.Hat.NONE, true);
     public static final DeferredItem<ClothingItem> PINSTRIPE_TROUSERS = clothing("pinstripe_trousers", Equipment.Slot.TROUSERS, ClothingItem.Hat.NONE, false);
     public static final DeferredItem<ClothingItem> BLACK_TROUSERS = clothing("black_trousers", Equipment.Slot.TROUSERS, ClothingItem.Hat.NONE, false);
+    // skirts and dresses: their skirts are real cloth that swings (client.SkirtCloth)
+    public static final DeferredItem<ClothingItem> WALKING_SKIRT = skirt("walking_skirt", Equipment.Slot.TROUSERS, false, 0.08F);
+    public static final DeferredItem<ClothingItem> STRIPED_SKIRT = skirt("striped_skirt", Equipment.Slot.TROUSERS, false, 0.12F);
+    public static final DeferredItem<ClothingItem> DAY_DRESS = skirt("day_dress", Equipment.Slot.SHIRT, true, 0.16F);
+    public static final DeferredItem<ClothingItem> MOURNING_DRESS = skirt("mourning_dress", Equipment.Slot.SHIRT, true, 0.12F);
     public static final DeferredItem<ClothingItem> OXFORD_SHOES = clothing("oxford_shoes", Equipment.Slot.SHOES, ClothingItem.Hat.NONE, false);
     public static final DeferredItem<ClothingItem> RIDING_BOOTS = clothing("riding_boots", Equipment.Slot.SHOES, ClothingItem.Hat.NONE, false);
 
     public static final List<DeferredItem<ClothingItem>> CLOTHING = List.of(TOP_HAT, BOWLER_HAT, FLAT_CAP, FROCK_COAT,
             OVERCOAT, TWEED_JACKET, BURGUNDY_WAISTCOAT, BROCADE_WAISTCOAT, LEATHER_GLOVES, WHITE_GLOVES,
-            PINSTRIPE_TROUSERS, BLACK_TROUSERS, OXFORD_SHOES, RIDING_BOOTS);
+            PINSTRIPE_TROUSERS, BLACK_TROUSERS, WALKING_SKIRT, STRIPED_SKIRT, DAY_DRESS, MOURNING_DRESS, OXFORD_SHOES, RIDING_BOOTS);
 
     private static DeferredItem<MeleeWeaponItem> weapon(String name, Tiers tier, int damage, float speed, float knockback,
             Movesets.Category category, Equipment.Kind kind, Item.Properties properties) {
@@ -287,6 +292,10 @@ public final class BeyonderItems {
 
     private static DeferredItem<ClothingItem> clothing(String name, Equipment.Slot slot, ClothingItem.Hat hat, boolean sleeves) {
         return Beyonder.ITEMS.registerItem(name, p -> new ClothingItem(p, slot, hat, sleeves));
+    }
+
+    private static DeferredItem<ClothingItem> skirt(String name, Equipment.Slot slot, boolean sleeves, float rest) {
+        return Beyonder.ITEMS.registerItem(name, p -> new ClothingItem(p, slot, ClothingItem.Hat.NONE, sleeves, rest));
     }
 
     public static List<DeferredItem<? extends Item>> tabItems() {

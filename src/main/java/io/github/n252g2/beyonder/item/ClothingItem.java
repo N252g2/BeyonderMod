@@ -31,12 +31,33 @@ public class ClothingItem extends Item {
     private final Equipment.Slot slot;
     private final Hat hat;
     private final boolean sleeves;
+    /** For skirts and dresses: how far the skirt flares at rest (radians); NaN for anything without one. */
+    private final float skirtRest;
 
     public ClothingItem(Properties properties, Equipment.Slot slot, Hat hat, boolean sleeves) {
+        this(properties, slot, hat, sleeves, Float.NaN);
+    }
+
+    /** A skirt, or a dress with one: the skirt is real cloth (client.SkirtLayer), flaring this much at rest. */
+    public ClothingItem(Properties properties, Equipment.Slot slot, Hat hat, boolean sleeves, float skirtRest) {
         super(properties.stacksTo(1));
         this.slot = slot;
         this.hat = hat;
         this.sleeves = sleeves;
+        this.skirtRest = skirtRest;
+    }
+
+    public boolean hasSkirt() {
+        return !Float.isNaN(skirtRest);
+    }
+
+    public float skirtRest() {
+        return hasSkirt() ? skirtRest : 0.0F;
+    }
+
+    /** The skirt's cloth panels (textures/clothing/<name>_skirt.png, with _trim and _dye beside it). */
+    public ResourceLocation skirtTexture(String layer) {
+        return Beyonder.id("textures/clothing/" + BuiltInRegistries.ITEM.getKey(this).getPath() + "_skirt" + layer + ".png");
     }
 
     public Equipment.Slot slot() {

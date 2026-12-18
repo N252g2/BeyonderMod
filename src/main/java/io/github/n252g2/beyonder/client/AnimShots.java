@@ -164,12 +164,12 @@ final class AnimShots {
             case 1 -> new ItemStack[] {item(BeyonderItems.TOP_HAT.get()), item(BeyonderItems.BURGUNDY_WAISTCOAT.get()),
                     item(BeyonderItems.FROCK_COAT.get()), item(BeyonderItems.WHITE_GLOVES.get()), item(BeyonderItems.PINSTRIPE_TROUSERS.get()),
                     item(BeyonderItems.OXFORD_SHOES.get())};
-            case 2 -> new ItemStack[] {ItemStack.EMPTY, item(BeyonderItems.BROCADE_WAISTCOAT.get()), dyed(BeyonderItems.OVERCOAT.get(), 0x2C3E78),
-                    item(BeyonderItems.WHITE_GLOVES.get()), item(BeyonderItems.BLACK_TROUSERS.get()), item(BeyonderItems.RIDING_BOOTS.get())};
+            case 2 -> new ItemStack[] {ItemStack.EMPTY, item(BeyonderItems.DAY_DRESS.get()), ItemStack.EMPTY,
+                    item(BeyonderItems.WHITE_GLOVES.get()), ItemStack.EMPTY, item(BeyonderItems.OXFORD_SHOES.get())};
             case 3 -> new ItemStack[] {dyed(BeyonderItems.FLAT_CAP.get(), 0x8C2A2A), ItemStack.EMPTY, ItemStack.EMPTY,
                     item(BeyonderItems.LEATHER_GLOVES.get()), item(BeyonderItems.BLACK_TROUSERS.get()), item(BeyonderItems.RIDING_BOOTS.get())};
-            case 4 -> new ItemStack[] {ItemStack.EMPTY, item(BeyonderItems.BROCADE_WAISTCOAT.get()), item(BeyonderItems.TWEED_JACKET.get()),
-                    ItemStack.EMPTY, item(BeyonderItems.PINSTRIPE_TROUSERS.get()), item(BeyonderItems.OXFORD_SHOES.get())};
+            case 4 -> new ItemStack[] {ItemStack.EMPTY, item(BeyonderItems.BROCADE_WAISTCOAT.get()), dyed(BeyonderItems.OVERCOAT.get(), 0x2C3E78),
+                    ItemStack.EMPTY, dyed(BeyonderItems.WALKING_SKIRT.get(), 0x4A2A5A), item(BeyonderItems.OXFORD_SHOES.get())};
             default -> new ItemStack[] {item(BeyonderItems.BOWLER_HAT.get()), item(BeyonderItems.BROCADE_WAISTCOAT.get()),
                     item(BeyonderItems.TWEED_JACKET.get()), ItemStack.EMPTY, item(BeyonderItems.BLACK_TROUSERS.get()),
                     item(BeyonderItems.OXFORD_SHOES.get())};

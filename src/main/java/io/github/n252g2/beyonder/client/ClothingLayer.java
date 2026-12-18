@@ -213,6 +213,15 @@ public class ClothingLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
                 model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(item.texture(slim, "_dye"))), light, overlay, dye);
             }
         }
+        // a skirt is real cloth, hung from the waist (a dress's skirt over a skirt's, if both are worn)
+        for (Equipment.Slot slot : new Equipment.Slot[] {Equipment.Slot.SHIRT, Equipment.Slot.TROUSERS}) {
+            ClothingItem item = visible(player, slot);
+            if (item != null && item.hasSkirt()) {
+                SkirtLayer.render(pose, buffers, light, overlay, player, getParentModel(), item, ClothingItem.dye(worn(player, slot)),
+                        partialTick, ageInTicks);
+                break;
+            }
+        }
     }
 
     /** First person: sleeves and gloves on the arm you see. */
