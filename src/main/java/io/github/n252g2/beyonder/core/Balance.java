@@ -243,4 +243,18 @@ public final class Balance {
     public static int townsfolkAtNight() {
         return get(BeyonderConfig.TOWNSFOLK_AT_NIGHT);
     }
+
+    // ------------------------------------------------------------------ outbreaks
+
+    public static boolean outbreaksEnabled() {
+        return get(BeyonderConfig.OUTBREAKS_ENABLED);
+    }
+
+    public static float outbreakChance() {
+        return (float) get(BeyonderConfig.OUTBREAK_CHANCE);
+    }
+
+    public static int outbreakWaves() {
+        return get(BeyonderConfig.OUTBREAK_WAVES);
+    }
 }

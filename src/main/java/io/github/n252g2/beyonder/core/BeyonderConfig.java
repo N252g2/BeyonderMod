@@ -64,6 +64,10 @@ public final class BeyonderConfig {
     static final ModConfigSpec.BooleanValue TOWNSFOLK_ENABLED;
     static final ModConfigSpec.IntValue TOWNSFOLK_BY_DAY;
     static final ModConfigSpec.IntValue TOWNSFOLK_AT_NIGHT;
+    // outbreaks
+    static final ModConfigSpec.BooleanValue OUTBREAKS_ENABLED;
+    static final ModConfigSpec.DoubleValue OUTBREAK_CHANCE;
+    static final ModConfigSpec.IntValue OUTBREAK_WAVES;
     static final ModConfigSpec.DoubleValue COMBAT_GUARD_COST;
     static final ModConfigSpec.DoubleValue COMBAT_PARRY_SCALE;
     static final ModConfigSpec.IntValue COMBAT_PARRY_LOCKOUT;
@@ -191,6 +195,16 @@ public final class BeyonderConfig {
                 .defineInRange("byDay", 14, 0, 60);
         TOWNSFOLK_AT_NIGHT = b.comment("At night, passers-by kept within 40 blocks of each player in the city.")
                 .defineInRange("atNight", 4, 0, 60);
+        b.pop();
+
+        b.comment("Monster outbreaks: on a crimson night a breach may tear open on a street of Tingen near someone in the city,",
+                "and the Corrupted pour out in waves. Holding it pays every defender in silver.").push("outbreaks");
+        OUTBREAKS_ENABLED = b.comment("Whether outbreaks happen at all (ops can still open one with /beyonder outbreak start).")
+                .define("enabled", true);
+        OUTBREAK_CHANCE = b.comment("The chance of an outbreak on each crimson night with someone in the city.")
+                .defineInRange("chance", 0.75, 0.0, 1.0);
+        OUTBREAK_WAVES = b.comment("How many waves come out of the breach (the last brings a champion).")
+                .defineInRange("waves", 3, 1, 10);
         b.pop();
 
         SPEC = b.build();

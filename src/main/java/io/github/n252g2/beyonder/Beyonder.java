@@ -42,6 +42,7 @@ import io.github.n252g2.beyonder.pathway.warrior.WarriorPathway;
 import io.github.n252g2.beyonder.server.BeyonderLoot;
 import io.github.n252g2.beyonder.server.BeyonderServerEvents;
 import io.github.n252g2.beyonder.server.CrimsonNights;
+import io.github.n252g2.beyonder.server.Outbreaks;
 import io.github.n252g2.beyonder.server.ReplaceLootModifier;
 import io.github.n252g2.beyonder.social.Social;
 import io.github.n252g2.beyonder.stats.PlayerStats;
@@ -117,6 +118,7 @@ public class Beyonder {
         BeyonderServerEvents.register();
         BeyonderLoot.register();
         CrimsonNights.register();
+        Outbreaks.register();
         Corruption.register();
         SealedArtifacts.register();
         Social.register();

@@ -43,6 +43,7 @@ public final class BeyonderCommands {
                 .then(CityCommand.node())
                 .then(StatsCommand.node())
                 .then(FogCommand.node())
+                .then(Outbreaks.node())
                 .then(Commands.literal("tarot").then(Commands.literal("accept")
                         .executes(ctx -> Divination.accept(ctx.getSource().getPlayerOrException()))))
                 .then(Commands.literal("status")
