@@ -29,6 +29,8 @@ public final class SkirtLayer {
     private SkirtLayer() {}
 
     private static final Map<LivingEntity, SkirtCloth> CLOTH = new WeakHashMap<>();
+    /** The panels' widths at rest: a little wider than the gap between them, so they overlap. */
+    static final float UPPER_WIDTH = 2.7F, LOWER_WIDTH = 3.8F;
     private static ModelPart upper, lower;
 
     private static void build() {
@@ -36,7 +38,7 @@ public final class SkirtLayer {
             return;
         }
         MeshDefinition mesh = new MeshDefinition();
-        float uw = 2.7F, lw = 3.8F; // a little wider than the gap between panels, so they overlap
+        float uw = UPPER_WIDTH, lw = LOWER_WIDTH;
         mesh.getRoot().addOrReplaceChild("upper", CubeListBuilder.create().texOffs(0, 0)
                 .addBox(-uw / 2, 0.0F, -0.25F, uw, SkirtCloth.UPPER, 0.5F), PartPose.ZERO);
         mesh.getRoot().addOrReplaceChild("lower", CubeListBuilder.create().texOffs(0, 7)
@@ -73,13 +75,31 @@ public final class SkirtLayer {
             pose.translate(-SkirtCloth.WAIST_X * Mth.sin(a) * r / 16.0F, 0.0F, -SkirtCloth.WAIST_Z * Mth.cos(a) * r / 16.0F);
             pose.mulPose(Axis.YP.rotation(a));
             pose.mulPose(Axis.XP.rotation(-cloth.up[i]));
+            // as the skirt flares its rim grows, so each panel widens to keep meeting its neighbours
+            float outUpper = SkirtCloth.UPPER * Mth.sin(cloth.up[i]);
+            float outLower = outUpper + SkirtCloth.LOWER * Mth.sin(cloth.up[i] + cloth.low[i]);
+            pose.pushPose();
+            pose.scale(widen(a, outUpper, UPPER_WIDTH), 1.0F, 1.0F);
             draw(upper, pose, buffers, light, overlay, item, dye, plain);
+            pose.popPose();
             pose.translate(0.0F, SkirtCloth.UPPER / 16.0F, 0.0F);
             pose.mulPose(Axis.XP.rotation(-cloth.low[i]));
+            pose.scale(widen(a, outLower, LOWER_WIDTH), 1.0F, 1.0F);
             draw(lower, pose, buffers, light, overlay, item, dye, plain);
             pose.popPose();
         }
         pose.popPose();
+    }
+
+    /**
+     * How much wider a panel at this angle must be to reach its neighbours when its far edge has swung
+     * this far out (pixels): its share of the waist's ellipse, plus its share of the swing, with overlap.
+     */
+    static float widen(float angle, float out, float width) {
+        float step = Mth.TWO_PI / SkirtCloth.PANELS;
+        float waist = Mth.sqrt(Mth.square(SkirtCloth.WAIST_X * Mth.cos(angle)) + Mth.square(SkirtCloth.WAIST_Z * Mth.sin(angle)));
+        float need = step * (waist + Math.max(0.0F, out)) * 1.15F;
+        return Math.max(1.0F, need / width);
     }
 
     private static void draw(ModelPart part, PoseStack pose, MultiBufferSource buffers, int light, int overlay, ClothingItem item,
