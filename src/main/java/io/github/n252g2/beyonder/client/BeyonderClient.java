@@ -3,6 +3,7 @@ package io.github.n252g2.beyonder.client;
 import io.github.n252g2.beyonder.Beyonder;
 import io.github.n252g2.beyonder.client.combat.CombatAnimator;
 import io.github.n252g2.beyonder.client.combat.CombatClient;
+import io.github.n252g2.beyonder.client.combat.DodgeKey;
 import io.github.n252g2.beyonder.client.corrupted.CorruptedRenderers;
 import io.github.n252g2.beyonder.client.map.ExploredMap;
 import io.github.n252g2.beyonder.client.menu.BeyonderMenuScreen;
@@ -67,6 +68,7 @@ public class BeyonderClient {
         NeoForge.EVENT_BUS.addListener(SpiritVision::onClientTick);
         NeoForge.EVENT_BUS.addListener(AbilityKeys::onClientTick);
         NeoForge.EVENT_BUS.addListener(EmoteKeys::onClientTick);
+        NeoForge.EVENT_BUS.addListener(DodgeKey::onClientTick);
         NeoForge.EVENT_BUS.addListener(AbilityKeys::onClientTickPre);
         NeoForge.EVENT_BUS.addListener(PotionVision::onClientTick);
         NeoForge.EVENT_BUS.addListener(PotionVision::onCameraAngles);
@@ -126,6 +128,7 @@ public class BeyonderClient {
         event.register(AbilityKeys.USE);
         event.register(AbilityKeys.NEXT);
         event.register(EmoteKeys.WHEEL);
+        event.register(DodgeKey.DODGE);
         event.register(EquipmentClient.DRAW);
         event.register(EquipmentClient.SWAP);
         for (var key : EquipmentClient.BELT) {

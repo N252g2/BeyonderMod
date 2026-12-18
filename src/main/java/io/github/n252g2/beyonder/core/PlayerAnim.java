@@ -4,7 +4,9 @@ package io.github.n252g2.beyonder.core;
 public enum PlayerAnim {
     DRAW(10), SHEATHE(10), SWAP(8), RECOIL(5), RELOAD(40), CAST(12), DRINK(16),
     /** A gesture made on purpose (core.Emote, its ordinal as the variant); the body animator plays it. */
-    EMOTE(1);
+    EMOTE(1),
+    /** A dodge: its way as the variant (0 back, 1 left, 2 right, 3 forward). */
+    DODGE(8);
 
     // CAST variants
     public static final int CAST_CARD = 0, CAST_AIR_BULLET = 1, CAST_FLAME = 2, CAST_PAPER = 3, CAST_DIVINE = 4, CAST_OTHER = 5;

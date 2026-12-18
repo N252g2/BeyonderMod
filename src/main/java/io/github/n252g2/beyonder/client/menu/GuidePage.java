@@ -70,6 +70,7 @@ public final class GuidePage extends MenuPage {
             {"/beyonder status", "screen.beyonder.menu.guide.status"},
             {"/beyonder fog honorific <card>", "screen.beyonder.menu.guide.honorific"},
             {"/emote <name>", "screen.beyonder.menu.guide.emote"},
+            {"Left Alt", "screen.beyonder.menu.guide.dodge"},
         };
         for (String[] c : commands) {
             MenuStyle.text(g, c[0], cx, cy, MenuStyle.BRASS_HI);

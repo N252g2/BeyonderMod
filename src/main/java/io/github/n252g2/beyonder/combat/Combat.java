@@ -5,11 +5,14 @@ import io.github.n252g2.beyonder.combat.Moveset.Attack;
 import io.github.n252g2.beyonder.core.Balance;
 import io.github.n252g2.beyonder.core.Characters;
 import io.github.n252g2.beyonder.core.Equipment;
+import io.github.n252g2.beyonder.core.EquipmentRules;
+import io.github.n252g2.beyonder.core.PlayerAnim;
 import io.github.n252g2.beyonder.mixin.LivingEntityAccessor;
 import io.github.n252g2.beyonder.net.CombatActionPayload;
 import io.github.n252g2.beyonder.net.CombatAnimPayload;
 import io.github.n252g2.beyonder.social.Parties;
 import io.github.n252g2.beyonder.social.SocialData;
+import io.github.n252g2.beyonder.stats.PlayerStats;
 import io.github.n252g2.beyonder.stats.Stamina;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -18,11 +21,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
@@ -78,7 +84,16 @@ public final class Combat {
         long riposteUntil = -1L;
         long lockedUntil = -1L;
         long blockedAt = -1000L;
+        long dodgedAt = -1000L;
     }
+
+    /**
+     * The dodge: a quick hop in the direction you're moving (backwards if you're not), untouchable by
+     * blows for {@link #DODGE_UNTOUCHABLE} ticks, for {@link #DODGE_COST} stamina, once every
+     * {@link #DODGE_EVERY} ticks; only on the ground, not while guarding, swinging or staggered.
+     */
+    public static final float DODGE_COST = 4.0F, DODGE_SPEED = 0.95F, DODGE_LIFT = 0.22F;
+    public static final int DODGE_UNTOUCHABLE = 7, DODGE_EVERY = 16;
 
     private static final Map<UUID, State> STATES = new HashMap<>();
     /** Players whose strike is being dealt right now (so the usual attack hooks know). */
@@ -128,6 +143,7 @@ public final class Combat {
             case CombatActionPayload.FEINT -> feint(player);
             case CombatActionPayload.GUARD_ON -> guard(player, true);
             case CombatActionPayload.GUARD_OFF -> guard(player, false);
+            case CombatActionPayload.DODGE -> dodge(player, a.combo());
             default -> {}
         }
     }
@@ -135,6 +151,41 @@ public final class Combat {
     private static boolean able(ServerPlayer player) {
         return player.isAlive() && !player.isSpectator() && Characters.created(player) && Movesets.active(player)
                 && !staggered(player);
+    }
+
+    /** Dodges toward a yaw (degrees). Returns whether the dodge happened. */
+    public static boolean dodge(ServerPlayer player, float yaw) {
+        if (!player.isAlive() || player.isSpectator() || !Characters.created(player) || staggered(player)
+                || !player.onGround() || player.isPassenger() || player.isInWater() || player.isFallFlying()) {
+            return false;
+        }
+        State s = state(player);
+        long now = player.level().getGameTime();
+        if (s.guarding || now - s.dodgedAt < DODGE_EVERY || now - s.startedAt < Math.round(s.duration * 0.6F)
+                || PlayerStats.get(player).winded()) {
+            return false;
+        }
+        if (!player.isCreative() && Stamina.current(player) < DODGE_COST) {
+            player.displayClientMessage(Component.translatable("message.beyonder.dodge.tired").withStyle(ChatFormatting.GRAY), true);
+            return false;
+        }
+        Stamina.spend(player, DODGE_COST, false);
+        s.dodgedAt = now;
+        Vec3 dir = Vec3.directionFromRotation(0.0F, yaw);
+        player.setDeltaMovement(dir.x * DODGE_SPEED, DODGE_LIFT, dir.z * DODGE_SPEED);
+        player.hurtMarked = true; // tells the client its new motion
+        float rel = net.minecraft.util.Mth.wrapDegrees(yaw - player.getYRot());
+        int way = Math.abs(rel) < 45 ? 3 : Math.abs(rel) > 135 ? 0 : rel > 0 ? 1 : 2; // back, left, right, forward
+        EquipmentRules.anim(player, PlayerAnim.DODGE, way, true);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(),
+                SoundSource.PLAYERS, 0.7F, 1.6F);
+        return true;
+    }
+
+    /** Whether this player is in the untouchable moment of a dodge. */
+    public static boolean dodging(LivingEntity entity) {
+        State s = entity instanceof Player p ? STATES.get(p.getUUID()) : null;
+        return s != null && entity.level().getGameTime() - s.dodgedAt < DODGE_UNTOUCHABLE;
     }
 
     /** A swing begins: pay for it and show it to everyone watching. */
@@ -374,6 +425,13 @@ public final class Combat {
     /** Guarding and parrying, and the staggered can't hurt anyone. */
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
         DamageSource src = event.getSource();
+        if (event.getEntity() instanceof ServerPlayer dodger && dodging(dodger) && src.getEntity() != null
+                && !src.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            event.setCanceled(true); // slipped out of the way
+            dodger.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, dodger.getX(), dodger.getY() + 0.9,
+                    dodger.getZ(), 4, 0.2, 0.3, 0.2, 0.01);
+            return;
+        }
         if (src.getEntity() instanceof LivingEntity attacker && src.getDirectEntity() == attacker && staggered(attacker)
                 && !src.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             event.setCanceled(true);

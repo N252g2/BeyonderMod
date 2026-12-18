@@ -194,6 +194,7 @@ public final class PlayerAnimator {
                 case CAST -> cast(active.variant, p);
                 case DRINK -> new float[] {-1.95F, -0.55F, 0.0F, N, N, N};
                 case EMOTE -> null; // played by the body animator as a fidget
+                case DODGE -> new float[] {-0.35F, 0.0F, 0.85F, -0.35F, 0.0F, -0.85F}; // arms thrown out for balance
             };
             if (active.anim == PlayerAnim.RECOIL) {
                 float kick = (1.0F - p) * (1.0F - p) * 0.45F;

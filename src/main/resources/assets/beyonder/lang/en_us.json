@@ -1622,5 +1622,8 @@
   "item.beyonder.rifle_cartridge.desc": "A long brass cartridge for the rifle. Revolver rounds won't fit it.",
   "tooltip.beyonder.rifle.magazine": "Magazine: %s / %s",
   "tooltip.beyonder.rifle.magazine_silver": "Magazine: %s / %s",
-  "tooltip.beyonder.rifle.rounds": "Takes rifle cartridges only. Aimed it shoots true and far; from the hip it goes wide."
+  "tooltip.beyonder.rifle.rounds": "Takes rifle cartridges only. Aimed it shoots true and far; from the hip it goes wide.",
+  "key.beyonder.dodge": "Dodge",
+  "message.beyonder.dodge.tired": "Too tired to dodge.",
+  "screen.beyonder.menu.guide.dodge": "Left Alt dodges the way you're moving, or backwards when you're standing still. For a moment blows can't touch you. It costs stamina."
 }
