@@ -177,6 +177,16 @@ code reads from there.
 - **Dyed clothes**: every clothing item is in `minecraft:dyeable`, so vanilla's dye recipe colours it.
   `tools/gen_clothing.py` writes each texture's `_trim` (untinted) and `_dye` (grey cloth, tinted) layers;
   `ClothingLayer` and the `beyonder:dyed` item model override use them when a piece has a dye.
+- **Skirts and dresses** (`ClothingItem.skirtRest`): a skirt is a ring of 14 real cloth panels, each an
+  upper and a lower piece on damped springs (`client/SkirtCloth`, one per wearer, drawn by
+  `client/SkirtLayer`). The wind of walking blows them back, turning swings them out, falling lifts them,
+  neighbouring panels pull each other along, and the legs push clear whatever panel is in their way
+  (`legNeed`: the leg's foot level with the hem, past the panel's far face). Textures: the 16x16
+  `_skirt.png` written by `skirt_panels` in `tools/gen_clothing.py` (rows 0-5 the upper piece, 7-13 the
+  lower, the hem at 12-13).
+- **The dodge** (`Combat.dodge`, key Left Alt in `client/combat/DodgeKey`): a hop the way you're
+  walking (back if still) for stamina, untouchable by blows from anything for a moment; one per
+  `DODGE_EVERY` ticks.
 - **Outbreaks** (`server/Outbreaks`): once a crimson night (config 'outbreaks') a breach opens on a city
   street near someone in Tingen and the Corrupted come out in waves (the last with a champion). Its
   creatures carry the tag `beyonder_outbreak` and are discarded if it closes unheld or the server
@@ -244,7 +254,8 @@ Clothing: `tools/gen_clothing.py` draws the overlay and icon; register with `clo
 
 Hand-made: register in `TingenBlocks` (block, then its item), with blockstate, models, loot table and
 `block.beyonder.<name>`. City set: add it to `tools/gen_city_blocks.py` (it writes everything but
-the Java) and register it in `CityBlocks`.
+the Java) and register it in `CityBlocks`. Doors and indoor furniture are in `tools/gen_furniture.py`
+(same helpers). A `TingenFacingBlock.Kind` with a `seat` height can be sat on (`FogSeat.sit`).
 
 ### Add or change a city building
 
