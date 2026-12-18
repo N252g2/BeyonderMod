@@ -9,11 +9,13 @@ import json
 import os
 import random
 import sys
+import zlib
 
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(__file__))
-from gen_city_blocks import (ASSETS, DATA, bs, element, horizontal, item_model, loot, model, new, planks,  # noqa: E402
+from gen_city_blocks import element as _element  # noqa: E402
+from gen_city_blocks import (ASSETS, DATA, bs, horizontal, item_model, loot, model, new, planks,  # noqa: E402
                              rgb, save, wjson)
 
 WALNUT = (92, 58, 36)
@@ -30,7 +32,7 @@ def door(name, wood, top_glass=False, knob=True):
     """A four-panel Victorian door, as its bottom and top halves (16x16 each)."""
     for half in ("bottom", "top"):
         img, px = new()
-        rnd = random.Random(hash(name + half) & 0xffff)
+        rnd = random.Random(zlib.crc32((name + half).encode()))
         for y in range(16):
             for x in range(16):
                 k = 1.0 + (rnd.random() - 0.5) * 0.06
@@ -154,6 +156,31 @@ def door_json(name):
             {"condition": "minecraft:block_state_property", "block": f"beyonder:{name}", "properties": {"half": "lower"}}]}],
                    "conditions": [{"condition": "minecraft:survives_explosion"}]}],
         "random_sequence": f"beyonder:blocks/{name}"})
+
+
+def _fit(lo, hi):
+    """Slides a UV span into the 0-16 sprite (pieces taller than a block would sample the atlas beyond it)."""
+    span = hi - lo
+    shift = -(lo // 16) * 16
+    lo, hi = lo + shift, hi + shift
+    if hi > 16:
+        lo, hi = 16 - span, 16
+    return lo, hi
+
+
+def element(frm, to, tex, **kw):
+    """gen_city_blocks.element with each face's UVs written out and kept inside the sprite."""
+    e = _element(frm, to, tex, **kw)
+    (x1, y1, z1), (x2, y2, z2) = frm, to
+    default = {"down": (x1, 16 - z2, x2, 16 - z1), "up": (x1, z1, x2, z2),
+               "north": (16 - x2, 16 - y2, 16 - x1, 16 - y1), "south": (x1, 16 - y2, x2, 16 - y1),
+               "west": (z1, 16 - y2, z2, 16 - y1), "east": (16 - z2, 16 - y2, 16 - z1, 16 - y1)}
+    for face, f in e["faces"].items():
+        u1, v1, u2, v2 = default[face]
+        u1, u2 = _fit(u1, u2)
+        v1, v2 = _fit(v1, v2)
+        f["uv"] = [round(u1, 3), round(v1, 3), round(u2, 3), round(v2, 3)]
+    return e
 
 
 def furniture_json():
