@@ -21,7 +21,7 @@ public final class DodgeGameTests {
 
     @GameTest(template = "empty")
     public static void aDodgeSlipsTheBlow(GameTestHelper h) {
-        h.assertTrue(Math.abs(Combat.dodgeYaw(0.0F, 0.0F, 0.0F) - 180.0F) < 0.01F, "standing still, you step back");
+        h.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees(Combat.dodgeYaw(0.0F, 0.0F, 0.0F) - 180.0F)) < 0.01F, "standing still, you step back");
         h.assertTrue(Math.abs(Combat.dodgeYaw(30.0F, 1.0F, 0.0F) - 30.0F) < 0.01F, "forward is where you face");
         ServerPlayer p = TestPlayers.quiet(h);
         Characters.get(p).create("Dodger " + p.getUUID().toString().substring(0, 4), Background.HISTORY_GRADUATE, Appearance.defaults());
