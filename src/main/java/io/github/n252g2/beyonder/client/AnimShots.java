@@ -489,7 +489,8 @@ final class AnimShots {
         Vec3 room = stage.add(44, 0, 0);
         STEPS.add(new Step(24, () -> server.execute(() -> {
             net.minecraft.server.level.ServerLevel level = server.overworld();
-            BlockPos o = BlockPos.containing(room);
+            BlockPos o = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    BlockPos.containing(room)); // on the ground
             net.minecraft.world.level.block.state.BlockState chair = CityBlocks.PARLOUR_CHAIR.get().defaultBlockState();
             var facing = net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING;
             level.setBlockAndUpdate(o, CityBlocks.PARLOUR_TABLE.get().defaultBlockState());
@@ -507,7 +508,7 @@ final class AnimShots {
             }
             ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
             if (sp != null) {
-                sp.teleportTo(level, room.x + 0.5, room.y + 0.6, room.z + 5.5, 180.0F, 18.0F);
+                sp.teleportTo(level, o.getX() + 0.5, o.getY(), o.getZ() + 4.5, 180.0F, 20.0F);
             }
         }), new int[] {22}, "parlour"));
     }
