@@ -66,6 +66,7 @@ public class BeyonderClient {
         NeoForge.EVENT_BUS.addListener(GradingRenderer::onRenderStage);
         NeoForge.EVENT_BUS.addListener(SpiritVision::onClientTick);
         NeoForge.EVENT_BUS.addListener(AbilityKeys::onClientTick);
+        NeoForge.EVENT_BUS.addListener(EmoteKeys::onClientTick);
         NeoForge.EVENT_BUS.addListener(AbilityKeys::onClientTickPre);
         NeoForge.EVENT_BUS.addListener(PotionVision::onClientTick);
         NeoForge.EVENT_BUS.addListener(PotionVision::onCameraAngles);
@@ -124,6 +125,7 @@ public class BeyonderClient {
         event.register(SpiritVision.KEY);
         event.register(AbilityKeys.USE);
         event.register(AbilityKeys.NEXT);
+        event.register(EmoteKeys.WHEEL);
         event.register(EquipmentClient.DRAW);
         event.register(EquipmentClient.SWAP);
         for (var key : EquipmentClient.BELT) {

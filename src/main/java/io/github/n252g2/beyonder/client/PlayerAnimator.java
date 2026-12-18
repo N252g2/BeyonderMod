@@ -7,6 +7,7 @@ import io.github.n252g2.beyonder.anim.Motion;
 import io.github.n252g2.beyonder.anim.Pose;
 import io.github.n252g2.beyonder.anim.Rig;
 import io.github.n252g2.beyonder.client.combat.CombatAnimator;
+import io.github.n252g2.beyonder.core.Emote;
 import io.github.n252g2.beyonder.core.Equipment;
 import io.github.n252g2.beyonder.core.Equipment.Kind;
 import io.github.n252g2.beyonder.core.PlayerAnim;
@@ -79,7 +80,13 @@ public final class PlayerAnimator {
         while ((p = ClientInbox.pollAnim()) != null) {
             Entity e = mc.level.getEntity(p.entityId());
             PlayerAnim anim = PlayerAnim.byId(p.anim());
-            if (e != null && anim != null) {
+            if (e != null && anim == PlayerAnim.EMOTE) {
+                Emote emote = Emote.byId(p.variant());
+                Motion m = e instanceof LivingEntity living ? BodyMotion.of(living) : null;
+                if (emote != null && m != null) {
+                    m.play(emote.fidget(BodyMotion.bearing((LivingEntity) e)));
+                }
+            } else if (e != null && anim != null) {
                 start(e, anim, p.variant());
             }
         }
@@ -186,6 +193,7 @@ public final class PlayerAnimator {
                 case RELOAD -> reload(p, active.ticks);
                 case CAST -> cast(active.variant, p);
                 case DRINK -> new float[] {-1.95F, -0.55F, 0.0F, N, N, N};
+                case EMOTE -> null; // played by the body animator as a fidget
             };
             if (active.anim == PlayerAnim.RECOIL) {
                 float kick = (1.0F - p) * (1.0F - p) * 0.45F;

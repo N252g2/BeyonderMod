@@ -38,6 +38,7 @@ public final class BeyonderCommands {
 
     static void register(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
+        EmoteCommand.register(d);
         d.register(Commands.literal("beyonder")
                 .then(BuildCommand.node())
                 .then(CityCommand.node())

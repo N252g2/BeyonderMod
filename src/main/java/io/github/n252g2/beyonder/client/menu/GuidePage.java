@@ -69,6 +69,7 @@ public final class GuidePage extends MenuPage {
             {"/company create <tag> <name>", "screen.beyonder.menu.guide.company"},
             {"/beyonder status", "screen.beyonder.menu.guide.status"},
             {"/beyonder fog honorific <card>", "screen.beyonder.menu.guide.honorific"},
+            {"/emote <name>", "screen.beyonder.menu.guide.emote"},
         };
         for (String[] c : commands) {
             MenuStyle.text(g, c[0], cx, cy, MenuStyle.BRASS_HI);

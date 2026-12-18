@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import io.github.n252g2.beyonder.core.Ability;
+import io.github.n252g2.beyonder.core.Emote;
 import io.github.n252g2.beyonder.core.Pathway;
 import io.github.n252g2.beyonder.net.BeyonderSyncPayload;
 import io.github.n252g2.beyonder.net.ClientInbox;
@@ -15,6 +16,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -68,9 +71,30 @@ public class AbilityWheelScreen extends Screen {
     /** A page of the wheel: up to eight powers, and the pathways they come from. */
     private record Page(List<WheelEntry> entries, List<Pathway> pathways) {}
 
+    /** The key held to keep the wheel open; what choosing a slot does; whether pages go by pathway. */
+    private final KeyMapping hold;
+    private final Consumer<WheelEntry> chooser;
+    private final boolean byPathway;
+
     public AbilityWheelScreen(List<WheelEntry> entries) {
-        super(Component.translatable("screen.beyonder.wheel"));
+        this(Component.translatable("screen.beyonder.wheel"), entries, AbilityKeys.NEXT, AbilityKeys::choose, true);
+    }
+
+    /** The emote wheel (hold H): the gestures of core.Emote, made in your bearing's manner. */
+    public static AbilityWheelScreen emotes() {
+        List<WheelEntry> list = new ArrayList<>();
+        for (Emote e : Emote.values()) {
+            list.add(new WheelEntry(Component.translatable(e.key()).getString(), "/emote " + e.id(), null, false));
+        }
+        return new AbilityWheelScreen(Component.translatable("screen.beyonder.emotes"), list, EmoteKeys.WHEEL, EmoteKeys::choose, false);
+    }
+
+    private AbilityWheelScreen(Component title, List<WheelEntry> entries, KeyMapping hold, Consumer<WheelEntry> chooser, boolean byPathway) {
+        super(title);
         this.entries = entries;
+        this.hold = hold;
+        this.chooser = chooser;
+        this.byPathway = byPathway;
         paginate();
         page = pages.isEmpty() ? 0 : Math.floorMod(lastPage, pages.size());
         Minecraft mc = Minecraft.getInstance();
@@ -93,6 +117,12 @@ public class AbilityWheelScreen extends Screen {
     }
 
     private void paginate() {
+        if (!byPathway) {
+            for (int i = 0; i < entries.size(); i += PER_PAGE) {
+                pages.add(new Page(List.copyOf(entries.subList(i, Math.min(entries.size(), i + PER_PAGE))), List.of(Pathway.NONE)));
+            }
+            return;
+        }
         Pathway own = own();
         Map<Pathway, List<WheelEntry>> groups = new LinkedHashMap<>();
         groups.put(own, new ArrayList<>()); // your own pathway (and Spirit Vision) first
@@ -162,8 +192,8 @@ public class AbilityWheelScreen extends Screen {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        int key = AbilityKeys.NEXT.getKey().getValue();
-        if (AbilityKeys.NEXT.getKey().getType() == InputConstants.Type.KEYSYM
+        int key = hold.getKey().getValue();
+        if (hold.getKey().getType() == InputConstants.Type.KEYSYM
                 && !InputConstants.isKeyDown(mc.getWindow().getWindow(), key)) {
             chooseAndClose();
         }
@@ -171,7 +201,7 @@ public class AbilityWheelScreen extends Screen {
 
     @Override
     public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        if (AbilityKeys.NEXT.matches(keyCode, scanCode)) {
+        if (hold.matches(keyCode, scanCode)) {
             chooseAndClose();
             return true;
         }
@@ -234,7 +264,7 @@ public class AbilityWheelScreen extends Screen {
     private void chooseAndClose() {
         List<WheelEntry> list = shown();
         if (hovered >= 0 && hovered < list.size()) {
-            AbilityKeys.choose(list.get(hovered));
+            chooser.accept(list.get(hovered));
         }
         onClose();
     }
@@ -320,7 +350,7 @@ public class AbilityWheelScreen extends Screen {
             g.drawCenteredString(font, focus.detail(), cx, ty, MUTED);
         } else {
             g.drawCenteredString(font, Component.translatable("screen.beyonder.wheel.point"), cx, cy - 8, MUTED);
-            g.drawCenteredString(font, Component.translatable("screen.beyonder.wheel.release", AbilityKeys.NEXT.getTranslatedKeyMessage()),
+            g.drawCenteredString(font, Component.translatable("screen.beyonder.wheel.release", hold.getTranslatedKeyMessage()),
                     cx, cy + 3, MUTED);
         }
 

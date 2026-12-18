@@ -1604,5 +1604,17 @@
   "bossbar.beyonder.outbreak": "Outbreak %s · wave %s of %s · %s left",
   "command.beyonder.outbreak.busy": "An outbreak is already open.",
   "command.beyonder.outbreak.none": "No outbreak is open.",
-  "command.beyonder.outbreak.status": "Outbreak %s at %s %s %s: wave %s of %s, %s creatures left, %s defenders so far."
+  "command.beyonder.outbreak.status": "Outbreak %s at %s %s %s: wave %s of %s, %s creatures left, %s defenders so far.",
+  "key.beyonder.emotes": "Emote wheel (hold)",
+  "screen.beyonder.emotes": "Emotes",
+  "emote.beyonder.bow": "Bow",
+  "emote.beyonder.wave": "Wave",
+  "emote.beyonder.salute": "Salute",
+  "emote.beyonder.shrug": "Shrug",
+  "emote.beyonder.point": "Point",
+  "emote.beyonder.clap": "Clap",
+  "emote.beyonder.cheer": "Cheer",
+  "emote.beyonder.think": "Think",
+  "command.beyonder.emote.unknown": "There's no emote called %s.",
+  "screen.beyonder.menu.guide.emote": "Make a gesture in your bearing's manner: bow, wave, salute, shrug, point, clap, cheer or think. Or hold H for the emote wheel."
 }

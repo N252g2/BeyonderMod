@@ -10,6 +10,7 @@ import io.github.n252g2.beyonder.content.BeyonderItems;
 import io.github.n252g2.beyonder.core.Appearance;
 import io.github.n252g2.beyonder.core.Background;
 import io.github.n252g2.beyonder.core.Characters;
+import io.github.n252g2.beyonder.core.Emote;
 import io.github.n252g2.beyonder.fog.FogRoles;
 import io.github.n252g2.beyonder.fog.GrayFog;
 import io.github.n252g2.beyonder.fog.Vessel;
@@ -213,6 +214,17 @@ final class AnimShots {
                 }
             }
         }, new int[] {18, 30}, "fidget_b"));
+        // emotes, each in the stand-in's bearing's manner
+        for (Emote emote : new Emote[] {Emote.BOW, Emote.WAVE, Emote.CHEER}) {
+            STEPS.add(new Step(56, () -> {
+                for (int i = 0; i < CAST.size(); i++) {
+                    Motion m = BodyMotion.of(CAST.get(i));
+                    if (m != null) {
+                        m.play(emote.fidget(Bearing.of(i)));
+                    }
+                }
+            }, new int[] {24}, "emote_" + emote.id()));
+        }
         scene(mc, server, "walk", 30, new int[] {20, 23, 26}, (m, t) -> stride(m, WALK, 0));
         scene(mc, server, "run", 30, new int[] {20, 22, 24}, (m, t) -> {
             m.sprinting = true;

@@ -108,7 +108,75 @@ public enum Fidget {
             k(0.25F).head(0.05F, 1.05F, 0).twist(0.3F),
             k(0.55F).head(0.05F, 1.1F, 0).twist(0.32F),
             k(0.8F).head(0, 0.2F, 0),
-            k(1.0F).head(0, 0, 0)));
+            k(1.0F).head(0, 0, 0))),
+
+    // ================================================================ emotes (core.Emote picks one per bearing)
+    BOW(50, false, false, null, keys(
+            k(0.0F).head(0, 0, 0),
+            k(0.3F).head(0.35F, 0, 0).lean(0.42F),
+            k(0.65F).head(0.35F, 0, 0).lean(0.42F),
+            k(1.0F).head(0, 0, 0))),
+    BOW_GENTLEMAN(60, true, true, null, keys(            // a hand to the heart, the other behind the back, and low
+            k(0.0F).right(-6, 11, 0).left(6, 11, 0),
+            k(0.25F).right(-1.5F, 3, -4.5F).left(2.5F, 9, 3.5F).head(0.1F, 0, 0),
+            k(0.45F).right(-1.5F, 3.5F, -5).left(2.5F, 9, 3.5F).head(0.4F, 0, 0).lean(0.55F),
+            k(0.72F).right(-1.5F, 3.5F, -5).left(2.5F, 9, 3.5F).head(0.4F, 0, 0).lean(0.55F),
+            k(1.0F).right(-6, 11, 0).left(6, 11, 0))),
+    CURTSY(60, true, true, null, keys(                   // the skirt held out a little, head and shoulders dipped
+            k(0.0F).right(-0.5F, 9, -3.5F).left(0.5F, 9, -3.5F),
+            k(0.3F).right(-5, 12, -1.5F).left(5, 12, -1.5F).head(0.3F, 0, 0.05F).lean(0.14F),
+            k(0.68F).right(-5.5F, 12.5F, -1.5F).left(5.5F, 12.5F, -1.5F).head(0.42F, 0, 0.08F).lean(0.2F),
+            k(1.0F).right(-0.5F, 9, -3.5F).left(0.5F, 9, -3.5F))),
+    NOD_KNUCKLE(36, true, false, null, keys(             // a knuckle to the brow and a short nod
+            k(0.0F).right(-6, 11, 0),
+            k(0.3F).right(-3, -6, -6.5F).head(0.25F, 0, 0).lean(0.1F),
+            k(0.55F).right(-3, -6, -6.5F).head(0.3F, 0, 0).lean(0.12F),
+            k(1.0F).right(-6, 11, 0))),
+    BOW_SCHOLAR(55, true, false, null, keys(             // a hand on the chest, a modest bow
+            k(0.0F).right(-0.5F, 9, 3.5F),
+            k(0.3F).right(-1.5F, 3, -4.5F).head(0.3F, 0, 0).lean(0.25F),
+            k(0.68F).right(-1.5F, 3, -4.5F).head(0.32F, 0, 0).lean(0.28F),
+            k(1.0F).right(-0.5F, 9, 3.5F))),
+    WAVE(50, true, false, new Wiggle(Wiggle.RZ, 0.28F, 1.1F, 0.25F, 0.8F), keys(
+            k(0.0F).right(-6, 11, 0),
+            k(0.22F).right(-8, -8, -2).head(-0.05F, 0, 0.05F),
+            k(0.82F).right(-8, -8, -2).head(-0.05F, 0, 0.05F),
+            k(1.0F).right(-6, 11, 0))),
+    WAVE_SMALL(45, true, false, new Wiggle(Wiggle.RZ, 0.2F, 1.3F, 0.25F, 0.8F), keys(
+            k(0.0F).right(-0.5F, 9, -3.5F),
+            k(0.25F).right(-4, -2, -6).head(0.0F, 0.1F, 0.08F),
+            k(0.8F).right(-4, -2, -6).head(0.0F, 0.1F, 0.08F),
+            k(1.0F).right(-0.5F, 9, -3.5F))),
+    WAVE_BIG(50, true, false, new Wiggle(Wiggle.RZ, 0.35F, 0.9F, 0.22F, 0.82F), keys(
+            k(0.0F).right(-6, 11, 0),
+            k(0.2F).right(-6, -14, -1).head(-0.15F, 0, 0),
+            k(0.84F).right(-6, -14, -1).head(-0.15F, 0, 0),
+            k(1.0F).right(-6, 11, 0))),
+    SALUTE(40, true, false, null, keys(
+            k(0.0F).right(-6, 11, 0),
+            k(0.25F).right(-2.5F, -6.5F, -5.5F).head(-0.05F, 0, 0).lean(-0.03F),
+            k(0.75F).right(-2.5F, -6.5F, -5.5F).head(-0.05F, 0, 0).lean(-0.03F),
+            k(1.0F).right(-6, 11, 0))),
+    SHRUG(40, true, true, null, keys(
+            k(0.0F).right(-6, 11, 0).left(6, 11, 0),
+            k(0.3F).right(-7, 7, -5).left(7, 7, -5).head(-0.05F, 0, 0.18F),
+            k(0.65F).right(-7, 7, -5).left(7, 7, -5).head(-0.05F, 0, 0.18F),
+            k(1.0F).right(-6, 11, 0).left(6, 11, 0))),
+    POINT(45, true, false, null, keys(
+            k(0.0F).right(-6, 11, 0),
+            k(0.25F).right(-4, -1, -14).head(0.0F, 0.05F, 0).twist(0.1F),
+            k(0.78F).right(-4, -1, -14).head(0.0F, 0.05F, 0).twist(0.1F),
+            k(1.0F).right(-6, 11, 0))),
+    CLAP(50, true, true, new Wiggle(Wiggle.RY, 0.18F, 2.2F, 0.2F, 0.85F), keys(
+            k(0.0F).right(-6, 11, 0).left(6, 11, 0),
+            k(0.2F).right(-1, 4, -8).left(1, 4, -8).head(0.05F, 0, 0),
+            k(0.85F).right(-1, 4, -8).left(1, 4, -8).head(0.05F, 0, 0),
+            k(1.0F).right(-6, 11, 0).left(6, 11, 0))),
+    CHEER(45, true, true, new Wiggle(Wiggle.RX, 0.12F, 1.6F, 0.25F, 0.8F), keys(
+            k(0.0F).right(-6, 11, 0).left(6, 11, 0),
+            k(0.22F).right(-5, -15, -1).left(5, -15, -1).head(-0.3F, 0, 0).lean(-0.08F),
+            k(0.8F).right(-5, -15, -1).left(5, -15, -1).head(-0.3F, 0, 0).lean(-0.08F),
+            k(1.0F).right(-6, 11, 0).left(6, 11, 0)));
 
     /** A quick repeated movement on one channel between two moments of the fidget. */
     public record Wiggle(int channel, float amount, float speed, float from, float to) {
