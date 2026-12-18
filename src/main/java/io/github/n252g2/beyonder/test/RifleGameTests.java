@@ -3,6 +3,7 @@ package io.github.n252g2.beyonder.test;
 import io.github.n252g2.beyonder.Beyonder;
 import io.github.n252g2.beyonder.content.BeyonderItems;
 import io.github.n252g2.beyonder.core.Equipment;
+import io.github.n252g2.beyonder.core.EquipmentRules;
 import io.github.n252g2.beyonder.item.RevolverItem;
 import io.github.n252g2.beyonder.item.RifleItem;
 import net.minecraft.core.BlockPos;
@@ -43,8 +44,10 @@ public final class RifleGameTests {
     public static void anAimedShotLands(GameTestHelper h) {
         ServerPlayer p = TestPlayers.quiet(h);
         Zombie zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 1, 7));
-        ItemStack rifle = new ItemStack(BeyonderItems.RIFLE.get());
-        p.setItemInHand(InteractionHand.MAIN_HAND, rifle);
+        Equipment.get(p).items().set(Equipment.Slot.WEAPON.ordinal(), new ItemStack(BeyonderItems.RIFLE.get()));
+        EquipmentRules.draw(p); // guns only work drawn
+        ItemStack rifle = p.getMainHandItem();
+        h.assertTrue(rifle.is(BeyonderItems.RIFLE.get()), "the rifle is drawn");
         p.getInventory().add(new ItemStack(BeyonderItems.RIFLE_CARTRIDGE.get(), 5));
         RevolverItem.reload(p, rifle);
         p.getCooldowns().removeCooldown(rifle.getItem());
@@ -56,8 +59,8 @@ public final class RifleGameTests {
         p.startUsingItem(InteractionHand.MAIN_HAND); // aimed
         float before = zombie.getHealth();
         RevolverItem.fire(p, rifle);
-        h.assertTrue(!zombie.isAlive() || zombie.getHealth() <= before - 15.0F, "the shot lands hard: " + zombie.getHealth());
         h.assertTrue(RevolverItem.cylinder(rifle).length() == 4, "one cartridge spent");
+        h.assertTrue(!zombie.isAlive() || zombie.getHealth() <= before - 15.0F, "the shot lands hard: " + zombie.getHealth());
         h.succeed();
     }
 }
