@@ -270,6 +270,12 @@ public final class Face {
             case CHIN_RUB -> mid ? new int[] {-1, LEFT, BROWS_SAD} : null;
             case ADJUST_SPECTACLES -> t > 0.3F && t < 0.65F ? new int[] {HALF, AHEAD, -1} : null;
             case PONDER -> t > 0.2F && t < 0.85F ? new int[] {-1, RIGHT, BROWS_RAISED} : null;
+            // emotes
+            case BOW, BOW_GENTLEMAN, BOW_SCHOLAR, NOD_KNUCKLE -> mid ? new int[] {HALF, AHEAD, -1} : null;
+            case CURTSY, WAVE, WAVE_SMALL, WAVE_BIG, CLAP -> mid ? new int[] {HAPPY, AHEAD, -1} : null;
+            case CHEER -> mid ? new int[] {HAPPY, AHEAD, BROWS_RAISED} : null;
+            case SHRUG -> mid ? new int[] {-1, AHEAD, BROWS_RAISED} : null;
+            case SALUTE, POINT -> mid ? new int[] {-1, AHEAD, -1} : null;
         };
     }
 }
