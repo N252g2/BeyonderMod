@@ -1,7 +1,6 @@
 package io.github.n252g2.beyonder.test;
 
 import io.github.n252g2.beyonder.Beyonder;
-import io.github.n252g2.beyonder.client.combat.DodgeKey;
 import io.github.n252g2.beyonder.combat.Combat;
 import io.github.n252g2.beyonder.core.Appearance;
 import io.github.n252g2.beyonder.core.Background;
@@ -22,8 +21,8 @@ public final class DodgeGameTests {
 
     @GameTest(template = "empty")
     public static void aDodgeSlipsTheBlow(GameTestHelper h) {
-        h.assertTrue(Math.abs(DodgeKey.yaw(0.0F, 0.0F, 0.0F) - 180.0F) < 0.01F, "standing still, you step back");
-        h.assertTrue(Math.abs(DodgeKey.yaw(30.0F, 1.0F, 0.0F) - 30.0F) < 0.01F, "forward is where you face");
+        h.assertTrue(Math.abs(Combat.dodgeYaw(0.0F, 0.0F, 0.0F) - 180.0F) < 0.01F, "standing still, you step back");
+        h.assertTrue(Math.abs(Combat.dodgeYaw(30.0F, 1.0F, 0.0F) - 30.0F) < 0.01F, "forward is where you face");
         ServerPlayer p = TestPlayers.quiet(h);
         Characters.get(p).create("Dodger " + p.getUUID().toString().substring(0, 4), Background.HISTORY_GRADUATE, Appearance.defaults());
         p.setOnGround(true);

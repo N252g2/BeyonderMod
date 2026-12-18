@@ -1,6 +1,7 @@
 package io.github.n252g2.beyonder.client.combat;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.n252g2.beyonder.combat.Combat;
 import io.github.n252g2.beyonder.net.CombatActionPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -19,13 +20,6 @@ public final class DodgeKey {
 
     private DodgeKey() {}
 
-    /** The yaw (degrees) a dodge goes toward for this much forward and sideways input (left positive). */
-    public static float yaw(float playerYaw, float forward, float left) {
-        if (Math.abs(forward) < 0.05F && Math.abs(left) < 0.05F) {
-            forward = -1.0F; // standing still: step back
-        }
-        return playerYaw + (float) Math.toDegrees(Math.atan2(-left, forward));
-    }
 
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
@@ -34,7 +28,7 @@ public final class DodgeKey {
             if (player == null || mc.screen != null || !player.onGround()) {
                 continue;
             }
-            float yaw = yaw(player.getYRot(), player.input.forwardImpulse, player.input.leftImpulse);
+            float yaw = Combat.dodgeYaw(player.getYRot(), player.input.forwardImpulse, player.input.leftImpulse);
             PacketDistributor.sendToServer(new CombatActionPayload(CombatActionPayload.DODGE, Math.round(yaw), false));
         }
     }

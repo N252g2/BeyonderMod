@@ -153,6 +153,14 @@ public final class Combat {
                 && !staggered(player);
     }
 
+    /** The yaw (degrees) a dodge goes toward for this much forward and sideways input (left positive). */
+    public static float dodgeYaw(float playerYaw, float forward, float left) {
+        if (Math.abs(forward) < 0.05F && Math.abs(left) < 0.05F) {
+            forward = -1.0F; // standing still: step back
+        }
+        return playerYaw + (float) Math.toDegrees(Math.atan2(-left, forward));
+    }
+
     /** Dodges toward a yaw (degrees). Returns whether the dodge happened. */
     public static boolean dodge(ServerPlayer player, float yaw) {
         if (!player.isAlive() || player.isSpectator() || !Characters.created(player) || staggered(player)
