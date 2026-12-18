@@ -6,6 +6,11 @@
     "beyonder:weathered_plank_stairs",
     "beyonder:weathered_plank_slab",
     "beyonder:dark_timber",
-    "beyonder:crate"
+    "beyonder:crate",
+    "beyonder:walnut_door",
+    "beyonder:green_door",
+    "beyonder:parlour_chair",
+    "beyonder:parlour_table",
+    "beyonder:bookcase"
   ]
 }

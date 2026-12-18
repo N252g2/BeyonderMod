@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "beyonder:block/parlour_chair"
+    },
+    "facing=east": {
+      "model": "beyonder:block/parlour_chair",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "beyonder:block/parlour_chair",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "beyonder:block/parlour_chair",
+      "y": 270
+    }
+  }
+}

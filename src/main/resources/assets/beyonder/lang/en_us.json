@@ -1629,5 +1629,10 @@
   "item.beyonder.walking_skirt": "Walking Skirt",
   "item.beyonder.striped_skirt": "Striped Skirt",
   "item.beyonder.day_dress": "Day Dress",
-  "item.beyonder.mourning_dress": "Mourning Dress"
+  "item.beyonder.mourning_dress": "Mourning Dress",
+  "block.beyonder.walnut_door": "Walnut Door",
+  "block.beyonder.green_door": "Green Door",
+  "block.beyonder.parlour_chair": "Parlour Chair",
+  "block.beyonder.parlour_table": "Parlour Table",
+  "block.beyonder.bookcase": "Bookcase"
 }

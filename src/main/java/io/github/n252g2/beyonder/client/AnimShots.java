@@ -7,6 +7,7 @@ import io.github.n252g2.beyonder.anim.Motion;
 import io.github.n252g2.beyonder.client.combat.CombatAnimator;
 import io.github.n252g2.beyonder.combat.Clip;
 import io.github.n252g2.beyonder.content.BeyonderItems;
+import io.github.n252g2.beyonder.content.CityBlocks;
 import io.github.n252g2.beyonder.core.Appearance;
 import io.github.n252g2.beyonder.core.Background;
 import io.github.n252g2.beyonder.core.Characters;
@@ -30,6 +31,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -482,6 +484,32 @@ final class AnimShots {
                 }
             });
         }, new int[] {}, "settle"));
+
+        // a parlour: the doors, a table between two chairs, a bookcase
+        Vec3 room = stage.add(44, 0, 0);
+        STEPS.add(new Step(24, () -> server.execute(() -> {
+            net.minecraft.server.level.ServerLevel level = server.overworld();
+            BlockPos o = BlockPos.containing(room);
+            net.minecraft.world.level.block.state.BlockState chair = CityBlocks.PARLOUR_CHAIR.get().defaultBlockState();
+            var facing = net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING;
+            level.setBlockAndUpdate(o, CityBlocks.PARLOUR_TABLE.get().defaultBlockState());
+            level.setBlockAndUpdate(o.west(), chair.setValue(facing, net.minecraft.core.Direction.EAST));
+            level.setBlockAndUpdate(o.east(), chair.setValue(facing, net.minecraft.core.Direction.WEST));
+            level.setBlockAndUpdate(o.north(2), CityBlocks.BOOKCASE.get().defaultBlockState().setValue(facing, net.minecraft.core.Direction.SOUTH));
+            level.setBlockAndUpdate(o.north(2).above(), CityBlocks.BOOKCASE.get().defaultBlockState().setValue(facing, net.minecraft.core.Direction.SOUTH));
+            for (var entry : java.util.List.of(java.util.Map.entry(o.north(2).west(2), CityBlocks.WALNUT_DOOR.get()),
+                    java.util.Map.entry(o.north(2).east(2), CityBlocks.GREEN_DOOR.get()))) {
+                var door = entry.getValue().defaultBlockState().setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.SOUTH);
+                level.setBlock(entry.getKey(), door.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                        net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER), 2);
+                level.setBlock(entry.getKey().above(), door.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                        net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2);
+            }
+            ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+            if (sp != null) {
+                sp.teleportTo(level, room.x + 0.5, room.y + 0.6, room.z + 5.5, 180.0F, 18.0F);
+            }
+        }), new int[] {22}, "parlour"));
     }
 
     /** A scene for the whole cast: front three-quarter, then the same again from the side. */

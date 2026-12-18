@@ -9,6 +9,7 @@ import java.util.function.Supplier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -16,6 +17,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -97,6 +99,19 @@ public final class CityBlocks {
     public static final DeferredBlock<TingenFacingBlock> POST_BOX = facing("post_box", TingenFacingBlock.Kind.POST_BOX,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(3.0F, 6.0F).sound(SoundType.METAL)
                     .noOcclusion().requiresCorrectToolForDrops());
+
+    // ------------------------------------------------------------------ doors and parlour furniture (tools/gen_furniture.py)
+
+    public static final DeferredBlock<DoorBlock> WALNUT_DOOR = block("walnut_door", p -> new DoorBlock(BlockSetType.OAK, p),
+            wood(MapColor.COLOR_BROWN).strength(3.0F).noOcclusion().pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<DoorBlock> GREEN_DOOR = block("green_door", p -> new DoorBlock(BlockSetType.OAK, p),
+            wood(MapColor.COLOR_GREEN).strength(3.0F).noOcclusion().pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<TingenFacingBlock> PARLOUR_CHAIR = facing("parlour_chair", TingenFacingBlock.Kind.CHAIR,
+            wood(MapColor.COLOR_BROWN).strength(1.5F).noOcclusion());
+    public static final DeferredBlock<TingenFacingBlock> PARLOUR_TABLE = facing("parlour_table", TingenFacingBlock.Kind.TABLE,
+            wood(MapColor.COLOR_BROWN).strength(2.0F).noOcclusion());
+    public static final DeferredBlock<TingenFacingBlock> BOOKCASE = facing("bookcase", TingenFacingBlock.Kind.BOOKCASE,
+            wood(MapColor.COLOR_BROWN).strength(1.5F));
 
     /** The block items, in creative-tab order. */
     public static List<DeferredItem<BlockItem>> tabItems() {

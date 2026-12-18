@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "beyonder:block/walnut",
+    "front": "beyonder:block/bookcase_front",
+    "side": "beyonder:block/walnut"
+  }
+}

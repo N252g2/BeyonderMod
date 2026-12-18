@@ -1,12 +1,15 @@
 package io.github.n252g2.beyonder.block;
 
 import com.mojang.serialization.MapCodec;
+import io.github.n252g2.beyonder.fog.FogSeat;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -14,12 +17,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * The city's facing blocks: shop awnings, the wall-bracket gas lamp, gravestones and the clock face.
+ * The city's facing blocks: shop awnings, the wall-bracket gas lamp, gravestones, the clock face, park
+ * benches and the parlour furniture (chairs, tables, bookcases). Benches and chairs seat you (fog.FogSeat).
  * {@code facing} is the direction the block shows its front (for wall-hung blocks: away from the wall).
  */
 public class TingenFacingBlock extends HorizontalDirectionalBlock {
@@ -32,16 +37,29 @@ public class TingenFacingBlock extends HorizontalDirectionalBlock {
         GRAVESTONE(false, box(2, 0, 4, 14, 14, 12)),
         /** A clock dial set into stone; a full block. */
         CLOCK(false, Shapes.block()),
-        /** Slatted park bench between iron ends; you sit facing {@code facing}. */
-        BENCH(false, Shapes.or(box(0, 0, 3, 16, 7.5, 12), box(0, 0, 11, 16, 15, 13.5))),
+        /** Slatted park bench between iron ends; you sit facing {@code facing} (right click). */
+        BENCH(false, Shapes.or(box(0, 0, 3, 16, 7.5, 12), box(0, 0, 11, 16, 15, 13.5)), 0.38),
         /** A red pillar box. */
-        POST_BOX(false, box(3, 0, 3, 13, 16, 13));
+        POST_BOX(false, box(3, 0, 3, 13, 16, 13)),
+        /** A parlour chair: velvet seat, carved back; you sit facing {@code facing} (right click). */
+        CHAIR(false, Shapes.or(box(2.5, 0, 2.5, 13.5, 9, 13.5), box(2.5, 9, 11.5, 13.5, 22, 13.5)), 0.42),
+        /** A round parlour table on a pedestal. */
+        TABLE(false, Shapes.or(box(1, 13, 1, 15, 15, 15), box(6, 0, 6, 10, 13, 10), box(3, 0, 3, 13, 2, 13))),
+        /** A walnut bookcase full of books; the books face {@code facing}. */
+        BOOKCASE(false, Shapes.block());
 
         final boolean wallHung;
+        /** For seats: how high above the block's foot the sitter's hips are (blocks); NaN for anything else. */
+        public final double seat;
         final Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
 
         Kind(boolean wallHung, VoxelShape north) {
+            this(wallHung, north, Double.NaN);
+        }
+
+        Kind(boolean wallHung, VoxelShape north, double seat) {
             this.wallHung = wallHung;
+            this.seat = seat;
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 shapes.put(d, rotate(north, d));
             }
@@ -80,6 +98,22 @@ public class TingenFacingBlock extends HorizontalDirectionalBlock {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return kind.shapes.get(state.getValue(FACING));
+    }
+
+    public Kind kind() {
+        return kind;
+    }
+
+    /** Benches and chairs: right click to sit (crouch to stand). */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (Double.isNaN(kind.seat)) {
+            return InteractionResult.PASS;
+        }
+        if (!level.isClientSide && !player.isPassenger()) {
+            FogSeat.sit(player, pos);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override

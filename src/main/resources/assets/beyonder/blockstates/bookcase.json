@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "beyonder:block/bookcase"
+    },
+    "facing=east": {
+      "model": "beyonder:block/bookcase",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "beyonder:block/bookcase",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "beyonder:block/bookcase",
+      "y": 270
+    }
+  }
+}
