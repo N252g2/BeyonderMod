@@ -5,6 +5,7 @@ import io.github.n252g2.beyonder.item.BeyonderPotionItem;
 import io.github.n252g2.beyonder.item.CrimsonGreatswordItem;
 import io.github.n252g2.beyonder.item.MeleeWeaponItem;
 import io.github.n252g2.beyonder.item.RevolverItem;
+import io.github.n252g2.beyonder.item.RifleItem;
 import io.github.n252g2.beyonder.item.StaffItem;
 import java.util.Locale;
 import net.minecraft.core.component.DataComponents;
@@ -135,6 +136,9 @@ public final class Equipment {
                 return FISTS;
             }
             Item item = stack.getItem();
+            if (item instanceof RifleItem) {
+                return STAFF; // a long gun: held in both hands, slung on the back (it still fires as a gun)
+            }
             if (item instanceof RevolverItem) {
                 return GUN;
             }

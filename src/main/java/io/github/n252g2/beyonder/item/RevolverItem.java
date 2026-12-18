@@ -48,12 +48,18 @@ import net.minecraft.world.phys.Vec3;
  */
 public class RevolverItem extends Item {
     /** How a gun handles. Every gun shares the revolver's controls and animations. */
-    public record Stats(float damage, int fireTicks, int reloadTicks, int capacity, float hipSpread, float adsSpread, float kick) {}
+    public record Stats(float damage, int fireTicks, int reloadTicks, int capacity, float hipSpread, float adsSpread, float kick,
+            double range) {
+        /** A handgun's stats: it reaches {@link #RANGE} blocks. */
+        public Stats(float damage, int fireTicks, int reloadTicks, int capacity, float hipSpread, float adsSpread, float kick) {
+            this(damage, fireTicks, reloadTicks, capacity, hipSpread, adsSpread, kick, RANGE);
+        }
+    }
 
     public static final Stats REVOLVER = new Stats(9.0F, 9, 40, 6, 3.0F, 0.35F, 2.6F);
     public static final int CAPACITY = 6;
     public static final int RELOAD_TICKS = 40;
-    private static final double RANGE = 64.0;
+    static final double RANGE = 64.0;
     private static final String KEY = "Cylinder";
 
     private final Stats stats;
@@ -85,6 +91,26 @@ public class RevolverItem extends Item {
 
     /** Hook: extra sound layered on the shot. */
     protected void shotSound(ServerLevel level, ServerPlayer player) {}
+
+    /** Hook: what a round loads as in this gun: 'L' ordinary, 'S' silver, or 0 if it doesn't take that stack. */
+    protected char load(ItemStack round) {
+        return round.is(BeyonderItems.SILVER_ROUND.get()) ? 'S' : round.is(BeyonderItems.REVOLVER_ROUND.get()) ? 'L' : 0;
+    }
+
+    /** Hook: how hard a hit shoves its target back. */
+    protected double knockback() {
+        return 0.25;
+    }
+
+    /** Hook: the tooltip line saying how many rounds are in it ("_silver" added when some are silver). */
+    protected String loadedKey() {
+        return "tooltip.beyonder.revolver.cylinder";
+    }
+
+    /** Hook: the tooltip line saying what it's loaded with. */
+    protected String roundsKey() {
+        return "tooltip.beyonder.revolver.rounds";
+    }
 
     // ------------------------------------------------------------------ aiming (hold use)
 
@@ -146,10 +172,11 @@ public class RevolverItem extends Item {
         Vfx.play(level, Vfx.Kind.MUZZLE, muzzle, dir, 0xFFE2A0, 1.0F);
         item.shotSound(level, player);
 
-        BlockHitResult block = level.clip(new ClipContext(eye, eye.add(dir.scale(RANGE)), ClipContext.Block.COLLIDER,
+        double range = st.range();
+        BlockHitResult block = level.clip(new ClipContext(eye, eye.add(dir.scale(range)), ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.NONE, player));
-        Vec3 limit = block.getType() == HitResult.Type.MISS ? eye.add(dir.scale(RANGE)) : block.getLocation();
-        AABB box = player.getBoundingBox().expandTowards(dir.scale(RANGE)).inflate(1.0);
+        Vec3 limit = block.getType() == HitResult.Type.MISS ? eye.add(dir.scale(range)) : block.getLocation();
+        AABB box = player.getBoundingBox().expandTowards(dir.scale(range)).inflate(1.0);
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, player, eye, limit, box,
                 e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator() && e != player);
         Vec3 stop = hit != null ? hit.getLocation() : limit;
@@ -172,7 +199,7 @@ public class RevolverItem extends Item {
             }
             target.invulnerableTime = 0; // fast follow-up shots all land
             target.hurt(player.damageSources().playerAttack(player), damage);
-            target.knockback(0.25, -dir.x, -dir.z);
+            target.knockback(item.knockback(), -dir.x, -dir.z);
             if (headshot) {
                 level.playSound(null, target.getX(), target.getEyeY(), target.getZ(), SoundEvents.ANVIL_LAND,
                         SoundSource.PLAYERS, 0.25F, 2.0F);
@@ -200,16 +227,15 @@ public class RevolverItem extends Item {
         }
         Inventory inv = player.getInventory();
         StringBuilder loaded = new StringBuilder(cylinder);
-        loadFrom(player.getOffhandItem(), loaded, capacity);
-        // the ammo pouch next, then the bag
-        loadFrom(Equipment.item(player, Equipment.Slot.AMMO_1), loaded, capacity);
-        loadFrom(Equipment.item(player, Equipment.Slot.AMMO_2), loaded, capacity);
-        for (int pass = 0; pass < 2 && loaded.length() < capacity; pass++) {
-            Item want = pass == 0 ? BeyonderItems.REVOLVER_ROUND.get() : BeyonderItems.SILVER_ROUND.get();
+        loadFrom(item, player.getOffhandItem(), loaded, capacity);
+        // the ammo pouch next, then the bag (ordinary rounds before silver)
+        loadFrom(item, Equipment.item(player, Equipment.Slot.AMMO_1), loaded, capacity);
+        loadFrom(item, Equipment.item(player, Equipment.Slot.AMMO_2), loaded, capacity);
+        for (char want : new char[] {'L', 'S'}) {
             for (int i = 0; i < inv.getContainerSize() && loaded.length() < capacity; i++) {
                 ItemStack s = inv.getItem(i);
-                if (s.is(want)) {
-                    loadFrom(s, loaded, capacity);
+                if (item.load(s) == want) {
+                    loadFrom(item, s, loaded, capacity);
                 }
             }
         }
@@ -230,13 +256,9 @@ public class RevolverItem extends Item {
                         SoundSource.PLAYERS, 0.45F, 2.0F));
     }
 
-    private static void loadFrom(ItemStack source, StringBuilder loaded, int capacity) {
-        char kind;
-        if (source.is(BeyonderItems.SILVER_ROUND.get())) {
-            kind = 'S';
-        } else if (source.is(BeyonderItems.REVOLVER_ROUND.get())) {
-            kind = 'L';
-        } else {
+    private static void loadFrom(RevolverItem gun, ItemStack source, StringBuilder loaded, int capacity) {
+        char kind = gun.load(source);
+        if (kind == 0) {
             return;
         }
         while (loaded.length() < capacity && !source.isEmpty()) {
@@ -257,20 +279,23 @@ public class RevolverItem extends Item {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
 
-    /** Rounds this player could load: ordinary and silver, in the ammo pouch or anywhere in the inventory. */
-    public static int reserve(Player player) {
+    /** Rounds this player could load into this gun, in the ammo pouch or anywhere in the inventory. */
+    public static int reserve(Player player, ItemStack gunStack) {
+        if (!(gunStack.getItem() instanceof RevolverItem gun)) {
+            return 0;
+        }
         int n = 0;
         for (var slot : new Equipment.Slot[] {
                 Equipment.Slot.AMMO_1, Equipment.Slot.AMMO_2}) {
             ItemStack s = Equipment.item(player, slot);
-            if (s.is(BeyonderItems.REVOLVER_ROUND.get()) || s.is(BeyonderItems.SILVER_ROUND.get())) {
+            if (gun.load(s) != 0) {
                 n += s.getCount();
             }
         }
         Inventory inv = player.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = inv.getItem(i);
-            if (s.is(BeyonderItems.REVOLVER_ROUND.get()) || s.is(BeyonderItems.SILVER_ROUND.get())) {
+            if (gun.load(s) != 0) {
                 n += s.getCount();
             }
         }
@@ -282,11 +307,11 @@ public class RevolverItem extends Item {
         String cylinder = cylinder(stack);
         long silver = cylinder.chars().filter(c -> c == 'S').count();
         tooltip.add((silver > 0
-                ? Component.translatable("tooltip.beyonder.revolver.cylinder_silver", cylinder.length(), stats.capacity(), silver)
-                : Component.translatable("tooltip.beyonder.revolver.cylinder", cylinder.length(), stats.capacity()))
+                ? Component.translatable(loadedKey() + "_silver", cylinder.length(), stats.capacity(), silver)
+                : Component.translatable(loadedKey(), cylinder.length(), stats.capacity()))
                 .withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.translatable("tooltip.beyonder.revolver.controls").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.beyonder.revolver.rounds").withStyle(ChatFormatting.DARK_AQUA));
+        tooltip.add(Component.translatable(roundsKey()).withStyle(ChatFormatting.DARK_AQUA));
     }
 
     @Override

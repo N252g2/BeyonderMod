@@ -1616,5 +1616,11 @@
   "emote.beyonder.cheer": "Cheer",
   "emote.beyonder.think": "Think",
   "command.beyonder.emote.unknown": "There's no emote called %s.",
-  "screen.beyonder.menu.guide.emote": "Make a gesture in your bearing's manner: bow, wave, salute, shrug, point, clap, cheer or think. Or hold H for the emote wheel."
+  "screen.beyonder.menu.guide.emote": "Make a gesture in your bearing's manner: bow, wave, salute, shrug, point, clap, cheer or think. Or hold H for the emote wheel.",
+  "item.beyonder.rifle": "Rifle",
+  "item.beyonder.rifle_cartridge": "Rifle Cartridge",
+  "item.beyonder.rifle_cartridge.desc": "A long brass cartridge for the rifle. Revolver rounds won't fit it.",
+  "tooltip.beyonder.rifle.magazine": "Magazine: %s / %s",
+  "tooltip.beyonder.rifle.magazine_silver": "Magazine: %s / %s",
+  "tooltip.beyonder.rifle.rounds": "Takes rifle cartridges only. Aimed it shoots true and far; from the hip it goes wide."
 }

@@ -16,6 +16,7 @@ import io.github.n252g2.beyonder.item.LoreItem;
 import io.github.n252g2.beyonder.item.MeleeWeaponItem;
 import io.github.n252g2.beyonder.item.PendulumItem;
 import io.github.n252g2.beyonder.item.RevolverItem;
+import io.github.n252g2.beyonder.item.RifleItem;
 import io.github.n252g2.beyonder.item.SealedArtifactItem;
 import io.github.n252g2.beyonder.item.StaffItem;
 import io.github.n252g2.beyonder.item.SwordCaneItem;
@@ -218,6 +219,10 @@ public final class BeyonderItems {
             LoreItem::new, new Item.Properties().stacksTo(64));
     public static final DeferredItem<LoreItem> SILVER_ROUND = Beyonder.ITEMS.registerItem("silver_round",
             LoreItem::new, new Item.Properties().stacksTo(64).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<RifleItem> RIFLE = Beyonder.ITEMS.registerItem("rifle",
+            RifleItem::new, new Item.Properties().stacksTo(1).durability(900));
+    public static final DeferredItem<LoreItem> RIFLE_CARTRIDGE = Beyonder.ITEMS.registerItem("rifle_cartridge",
+            LoreItem::new, new Item.Properties().stacksTo(64));
 
     public static final DeferredItem<DeathKnellItem> DEATH_KNELL = Beyonder.ITEMS.registerItem("death_knell",
             DeathKnellItem::new, new Item.Properties().stacksTo(1).durability(1200).rarity(Rarity.EPIC));
@@ -324,7 +329,7 @@ public final class BeyonderItems {
                 RAVAGER_HORN, MARSHAL_STAR));
         all.addAll(List.of(
                 COPPER_PENNY, SILVER_SOLI, GOLD_POUND,
-                REVOLVER, DEATH_KNELL, GAMBLERS_COIN, DROWNED_LANTERN, MOURNING_VEIL, REVOLVER_ROUND, SILVER_ROUND,
+                REVOLVER, RIFLE, DEATH_KNELL, GAMBLERS_COIN, DROWNED_LANTERN, MOURNING_VEIL, REVOLVER_ROUND, SILVER_ROUND, RIFLE_CARTRIDGE,
                 LONGSWORD, SWORD_CANE, CRIMSON_GREATSWORD, CRESCENT_STAFF,
                 DAGGER, RAPIER, SABRE, WAR_HAMMER, SPEAR, SCYTHE,
                 TOP_HAT, BOWLER_HAT, FLAT_CAP, FROCK_COAT, OVERCOAT, TWEED_JACKET, BURGUNDY_WAISTCOAT, BROCADE_WAISTCOAT,

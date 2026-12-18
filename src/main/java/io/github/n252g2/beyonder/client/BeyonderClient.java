@@ -161,7 +161,7 @@ public class BeyonderClient {
     }
 
     private static void onRegisterExtensions(RegisterClientExtensionsEvent event) {
-        event.registerItem(GunClient.EXTENSIONS, BeyonderItems.REVOLVER.get(), BeyonderItems.DEATH_KNELL.get());
+        event.registerItem(GunClient.EXTENSIONS, BeyonderItems.REVOLVER.get(), BeyonderItems.DEATH_KNELL.get(), BeyonderItems.RIFLE.get());
     }
 
     private static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {

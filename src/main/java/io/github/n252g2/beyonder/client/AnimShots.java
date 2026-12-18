@@ -264,10 +264,11 @@ final class AnimShots {
         }));
 
         // weapons drawn, in each bearing's manner
-        for (String[] kit : new String[][] {{"longsword", "blade"}, {"fists", "fists"}, {"revolver", "gun"}}) {
+        for (String[] kit : new String[][] {{"longsword", "blade"}, {"fists", "fists"}, {"revolver", "gun"}, {"rifle", "gun"}}) {
             ItemStack weapon = switch (kit[0]) {
                 case "longsword" -> new ItemStack(BeyonderItems.LONGSWORD.get());
                 case "revolver" -> new ItemStack(BeyonderItems.REVOLVER.get());
+                case "rifle" -> new ItemStack(BeyonderItems.RIFLE.get());
                 default -> ItemStack.EMPTY;
             };
             STEPS.add(new Step(20, () -> {
@@ -283,7 +284,7 @@ final class AnimShots {
                 face(THREE_QUARTER);
             }, new int[] {18}, kit[0] + "_stance_front"));
             STEPS.add(new Step(8, () -> face(SIDE), new int[] {6}, kit[0] + "_stance_side"));
-            if (!kit[0].equals("revolver")) {
+            if (!kit[1].equals("gun")) {
                 STEPS.add(new Step(10, () -> {
                     face(THREE_QUARTER);
                     CAST.forEach(d -> CombatAnimator.guard(d, true));

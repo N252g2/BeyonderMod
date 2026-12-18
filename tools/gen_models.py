@@ -254,6 +254,54 @@ def death_knell():
     }, center_z(els), GUN_DISPLAY)
 
 
+RIFLE_DISPLAY = {
+    "firstperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.42, 0.42, 0.42]},
+    "firstperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.42, 0.42, 0.42]},
+    # held at the wrist of the stock, about ten units behind the centre
+    "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 1.0, -6.0], "scale": [0.6, 0.6, 0.6]},
+    "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 1.0, -6.0], "scale": [0.6, 0.6, 0.6]},
+    "gui": {"rotation": [12, -90, 0], "translation": [0, 0.6, 0], "scale": [0.42, 0.42, 0.42]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.4, 0.4, 0.4]},
+    "fixed": {"rotation": [0, -90, 0], "translation": [0, 1, 0], "scale": [0.5, 0.5, 0.5]},
+    "head": {"rotation": [0, 0, 0], "translation": [0, 6, 0], "scale": [0.6, 0.6, 0.6]},
+}
+
+
+def rifle():
+    """A bolt-action rifle: a long blued barrel bedded in a walnut stock, brass bands and butt plate."""
+    S, D, W, B, A = "#steel", "#dark", "#wood", "#brass", "#silver"
+    wrist = {"angle": -10.0, "axis": "x", "origin": [8, 9.8, 13.0]}
+    butt = {"angle": -12.5, "axis": "x", "origin": [8, 9.4, 16.0]}
+    els = [
+        box("barrel", [7.5, 9.6, -14.0], [8.5, 10.6, 8.0], S, faces={"north": D}),
+        box("bore", [7.75, 9.85, -14.1], [8.25, 10.35, -14.0], D),
+        box("muzzle", [7.4, 9.5, -14.0], [8.6, 10.7, -13.2], S),
+        box("front_sight", [7.85, 10.6, -13.0], [8.15, 11.25, -12.2], A),
+        box("forestock", [7.15, 8.2, -7.0], [8.85, 9.8, 8.0], W),
+        box("forestock_nose", [7.3, 8.5, -8.2], [8.7, 9.6, -7.0], W),
+        box("band_front", [7.05, 8.1, -6.4], [8.95, 10.8, -5.7], B),
+        box("band_back", [7.05, 8.1, 1.0], [8.95, 10.8, 1.7], B),
+        box("receiver", [7.2, 8.4, 8.0], [8.8, 10.9, 13.0], S),
+        box("rear_sight", [7.5, 10.9, 8.5], [8.5, 11.1, 9.6], S),
+        box("rear_notch_l", [7.5, 11.1, 9.0], [7.8, 11.5, 9.4], S),
+        box("rear_notch_r", [8.2, 11.1, 9.0], [8.5, 11.5, 9.4], S),
+        box("bolt", [8.8, 9.9, 11.8], [10.2, 10.3, 12.3], S),
+        box("bolt_knob", [10.0, 9.6, 11.6], [10.7, 10.4, 12.4], D),
+        box("magazine", [7.3, 7.5, 8.6], [8.7, 8.4, 9.8], D),
+        box("guard_front", [7.75, 7.0, 10.0], [8.25, 8.4, 10.4], B),
+        box("guard_bottom", [7.75, 6.8, 10.0], [8.25, 7.2, 12.6], B),
+        box("guard_back", [7.75, 6.8, 12.2], [8.25, 8.4, 12.6], B),
+        box("trigger", [7.85, 7.4, 11.0], [8.15, 8.4, 11.4], A),
+        box("wrist", [7.25, 7.0, 13.0], [8.75, 9.8, 16.5], W, rotation=dict(wrist)),
+        box("butt", [7.0, 4.6, 16.0], [9.0, 9.4, 22.5], W, rotation=dict(butt)),
+        box("butt_plate", [6.95, 4.5, 22.4], [9.05, 9.5, 23.0], B, rotation=dict(butt)),
+    ]
+    write("rifle", {
+        "particle": "beyonder:item/gun/steel", "steel": "beyonder:item/gun/steel", "dark": "beyonder:item/gun/dark",
+        "wood": "beyonder:item/weapon/ash_shaft", "brass": "beyonder:item/weapon/brass_fitting", "silver": "beyonder:item/gun/silver",
+    }, center_z(els), RIFLE_DISPLAY)
+
+
 # ---------------------------------------------------------------- blades and staves
 
 def longsword():
@@ -548,6 +596,7 @@ def scythe():
 if __name__ == "__main__":
     revolver()
     death_knell()
+    rifle()
     longsword()
     sword_cane(False)
     sword_cane(True)

@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import io.github.n252g2.beyonder.core.Equipment;
 import io.github.n252g2.beyonder.core.Equipment.Kind;
 import io.github.n252g2.beyonder.core.PlayerAnim;
+import io.github.n252g2.beyonder.item.RevolverItem;
 import io.github.n252g2.beyonder.net.ClientInbox;
 import io.github.n252g2.beyonder.net.EquipStatePayload;
 import net.minecraft.client.Minecraft;
@@ -174,7 +175,7 @@ public class SheathLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<A
      * hanging blade.
      */
     private void wear(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, ItemStack stack, Mount mount) {
-        boolean gun = Kind.of(stack) == Kind.GUN;
+        boolean gun = stack.getItem() instanceof RevolverItem; // guns are modelled lying down, barrel forward (a rifle too)
         pose.pushPose();
         getParentModel().body.translateAndRotate(pose);
         switch (mount) {

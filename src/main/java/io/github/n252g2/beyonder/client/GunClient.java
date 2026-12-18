@@ -120,7 +120,7 @@ public final class GunClient {
             player.displayClientMessage(Component.translatable("message.beyonder.gun.full").withStyle(ChatFormatting.GRAY), true);
             return;
         }
-        if (RevolverItem.reserve(player) == 0) {
+        if (RevolverItem.reserve(player, stack) == 0) {
             player.displayClientMessage(Component.translatable("message.beyonder.gun.no_rounds").withStyle(ChatFormatting.GRAY), true);
             return;
         }
@@ -177,7 +177,7 @@ public final class GunClient {
             }
         }
         Font font = mc.font;
-        String count = cylinder.length() + " / " + RevolverItem.reserve(mc.player);
+        String count = cylinder.length() + " / " + RevolverItem.reserve(mc.player, stack);
         g.drawString(font, count, x + 58, y + 4, cylinder.isEmpty() ? 0xFFB3202C : 0xFFE6DCC6, true);
         if (reloadTicks > 0) {
             float p = 1.0F - reloadTicks / (float) reloadAnim;
