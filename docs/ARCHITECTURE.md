@@ -177,6 +177,16 @@ code reads from there.
 - **Dyed clothes**: every clothing item is in `minecraft:dyeable`, so vanilla's dye recipe colours it.
   `tools/gen_clothing.py` writes each texture's `_trim` (untinted) and `_dye` (grey cloth, tinted) layers;
   `ClothingLayer` and the `beyonder:dyed` item model override use them when a piece has a dye.
+- **Outbreaks** (`server/Outbreaks`): once a crimson night (config 'outbreaks') a breach opens on a city
+  street near someone in Tingen and the Corrupted come out in waves (the last with a champion). Its
+  creatures carry the tag `beyonder_outbreak` and are discarded if it closes unheld or the server
+  restarts. Defenders (struck one, or close by at the end) are paid. Ops: `/beyonder outbreak`.
+- **Emotes** (`core/Emote`): each emote picks a `Fidget` by bearing; `/emote` (or the emote wheel, H)
+  sends `PlayerAnim.EMOTE` and clients play the fidget. A new emote: its fidgets in `anim/Fidget`, a
+  face in `anim/Face.fidgetFace`, and a lang key `emote.beyonder.<id>`.
+- **Guns** (`item/RevolverItem`): a gun's `Stats` (damage, fire and reload ticks, capacity, spread, kick,
+  range) and hooks for what it loads (`load`), knockback and tooltips. The rifle (`item/RifleItem`)
+  takes rifle cartridges; `Equipment.Kind` treats it as a long weapon (two hands, on the back).
 
 Every number above can be tuned in `serverconfig/beyonder-server.toml` without a rebuild.
 
